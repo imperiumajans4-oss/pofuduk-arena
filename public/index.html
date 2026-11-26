@@ -239,6 +239,7 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
+scene.background = new THREE.Color('#ff9e7a');   // gökyüzü çizilemezse bile ekran siyah kalmasın
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
 const HORIZON = new THREE.Color('#ffb38a');
 scene.fog = new THREE.Fog(HORIZON, 45, 150);
@@ -559,7 +560,8 @@ function onMsg(m, slow){
       if (players.has(info.id)) continue;
       const obj = makePof(info); scene.add(obj);
       const tag = document.createElement('div'); tag.className = 'tag' + (info.id === myId ? ' me' : ''); tag.textContent = info.name; $('#names').appendChild(tag);
-      players.set(info.id, { info, obj, tag, x: 0, z: 0, y: 0, m: 1, yaw: 0, vx: 0, vz: 0, ko: 0, st: 1, cd: 0, hopT: Math.random() * 5, squash: 0, prevAlive: true });
+      obj.visible = false;
+      players.set(info.id, { info, obj, tag, x: 0, z: 0, y: 0, m: 1, rs: radiusOf(1), yaw: 0, vx: 0, vz: 0, ko: 0, st: 1, cd: 0, hopT: Math.random() * 5, squash: 0, prevAlive: true });
     }
     return;
   }
@@ -743,7 +745,7 @@ function frame(now){
       } else { p.x = s.x; p.z = s.z; }
       p.y = s.y; p.vx = s.vx; p.vz = s.vz;
       const o = p.obj, u = o.userData; o.visible = true;
-      const r = radiusOf(p.m); p.rs = lerp(p.rs || r, r, 1 - Math.pow(.002, dt));
+      const r = radiusOf(p.m); p.rs = lerp(Number.isFinite(p.rs) ? p.rs : r, r, 1 - Math.pow(.002, dt));
       o.position.set(p.x, p.y, p.z); o.scale.setScalar(p.rs);
       // dönme: gittiği yöne bak
       const sp = Math.hypot(p.vx, p.vz);
@@ -768,7 +770,8 @@ function frame(now){
       else { p.tag.style.display = ''; p.tag.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; }
     }
     // kamera: kendi Pof'unu takip et, büyüdükçe uzaklaş
-    const mine = players.get(myId);
+    let mine = players.get(myId);
+    if (mine && !mine.obj.visible) mine = null;   // konumu henüz gelmediyse kamerayı merkeze tut
     const fx0 = mine ? clamp(mine.x, -20, 20) * .8 : 0, fz0 = mine ? clamp(mine.z, -20, 20) * .8 : 0;
     const zoom = mine ? 1 + (mine.rs - .7) * .35 : 1.2;
     const portrait = innerHeight > innerWidth;
@@ -776,6 +779,7 @@ function frame(now){
     camLook.lerp(v3, 1 - Math.pow(.02, dt));
     camPos.set(camLook.x, (portrait ? 22 : 15) * zoom, camLook.z + (portrait ? 15 : 12) * zoom);
     camera.position.lerp(camPos, 1 - Math.pow(.02, dt));
+    if (!Number.isFinite(camera.position.x + camera.position.y + camera.position.z + camLook.x + camLook.z)) { camLook.set(0, 0, 0); camera.position.set(0, 22, 15); }
     if (shake > 0 && !reduceMotion){ camera.position.x += (Math.random() - .5) * shake; camera.position.y += (Math.random() - .5) * shake; shake = Math.max(0, shake - dt * 1.6); }
     camera.lookAt(camLook.x, 0, camLook.z - 1);
     sunL.position.set(camLook.x - 14, 26, camLook.z + 10); sunL.target.position.set(camLook.x, 0, camLook.z);
