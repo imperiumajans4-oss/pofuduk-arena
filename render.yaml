@@ -1,0 +1,9 @@
+# Render.com için hazır ayar: "New > Blueprint" ile bu depo seçilince sunucu kendiliğinden kurulur.
+services:
+  - type: web
+    name: pofuduk-arena
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
