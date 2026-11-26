@@ -55,6 +55,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .btn{font:800 20px var(--display);padding:12px 16px;border-radius:18px;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
   box-shadow:0 5px 0 #c23a5b,0 10px 20px rgba(255,93,115,.35);transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c23a5b}
+.btn.war{background:linear-gradient(180deg,#8d7bff,#5b45d6);box-shadow:0 5px 0 #3d2c9e,0 10px 20px rgba(91,69,214,.35);font-size:18px;padding:10px 14px}
+.btn.war:active{box-shadow:0 2px 0 #3d2c9e}
+.btn.war .new{font:800 10px var(--body);background:#ffe066;color:var(--ink);border-radius:999px;padding:2px 6px;vertical-align:3px;letter-spacing:.06em}
 .btn.alt{background:var(--card-2);color:var(--ink);box-shadow:0 4px 0 #d7c8ec;font-size:16px;padding:10px 14px}
 .btn.alt:active{box-shadow:0 1px 0 #d7c8ec}
 .friends{display:flex;gap:8px}
@@ -190,6 +193,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="howto" data-i-html="howto"></div>
     <div class="cta">
       <button class="btn" id="play" data-i="play">Hızlı Oyna</button>
+      <button class="btn war" id="war"><span aria-hidden="true">🏝️💥</span> <span data-i="war">Ada Savaşı</span> <span class="new" data-i="new">YENİ</span></button>
       <div class="friends">
         <button class="btn alt" id="create" data-i="create">Oda kur</button>
         <button class="btn alt" id="showjoin" data-i="withcode">Kodla katıl</button>
@@ -251,7 +255,7 @@ const T = {
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
-    pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
+    pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Ada Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
     games:'Oyun seç', pickgame:'Oyun seç', pickhint:'Seçince yeni tur hemen başlar', close:'Kapat', mixN:'Karışık', mixR:'Her tur farklı bir oyun', nexts:'Sıradaki oyun: {m}', minigame:'Mini oyun', mode:'{m}',
     m_island:'Ada Kapışması', r_island:'Baloncuk ye, büyü, rakipleri adadan düşür. Taçlıyı düşürene +300!',
     m_paint:'Boya Kapışması', r_paint:'Bastığın taşlar senin rengine boyanır. Pof! ile etrafı boya. En çok taş kazanır!',
@@ -265,7 +269,7 @@ const T = {
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
-    pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
+    pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Island War', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
     games:'Pick game', pickgame:'Pick a game', pickhint:'A new round starts right away', close:'Close', mixN:'Mixed', mixR:'A different game every round', nexts:'Next game: {m}', minigame:'Mini game', mode:'{m}',
     m_island:'Island Brawl', r_island:'Eat bubbles, grow and knock rivals off the island. Knock out the king for +300!',
     m_paint:'Paint Battle', r_paint:'Tiles you walk on turn your color. Pof! splashes paint around you. Most tiles wins!',
@@ -763,6 +767,7 @@ function showIntro(md, secs){
 }
 function showErr(k){ const e = $('#err'); e.textContent = t(k); e.classList.remove('hidden'); setTimeout(() => e.classList.add('hidden'), 3500); }
 $('#play').onclick = () => start({});
+$('#war').onclick = () => { store.set('name', (me.name || '').trim() || $('#nm').placeholder); location.href = '/savas.html'; };
 $('#create').onclick = () => start({ create: true });
 $('#joinbtn').onclick = () => { const c = $('#code').value; if (c.length !== 4) return showErr('noroom'); start({ room: c }); };
 $('#code').onkeydown = e => { if (e.key === 'Enter') $('#joinbtn').click(); };
