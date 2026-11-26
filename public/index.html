@@ -137,10 +137,31 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .lock{position:absolute;right:-4px;bottom:-6px;background:var(--ink);color:#fff;font:800 10px var(--body);padding:2px 5px;border-radius:999px;white-space:nowrap;pointer-events:none}
 .pk.locked svg,.sw.locked{opacity:.45}
 .endcard .earn{margin-top:6px;font-weight:800;color:#c98a00;font-size:15px}
+/* mini oyun tanıtım kartı */
+#intro{position:fixed;inset:0;display:grid;place-items:center;padding:16px;pointer-events:none}
+.introcard{background:var(--card);border-radius:28px;padding:18px 20px 16px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 50px rgba(20,8,40,.5);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
+.introcard .ic{font-size:54px;line-height:1}
+.introcard .kick{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:6px}
+.introcard h2{font-family:var(--display);font-size:32px;line-height:1;margin-top:2px}
+.introcard p{color:var(--ink-2);font-weight:700;font-size:15px;line-height:1.4;margin-top:8px}
+.introcard .cd{font-family:var(--display);font-weight:800;font-size:40px;color:var(--accent);line-height:1;margin-top:8px}
+/* oda sahibi: oyun seçme */
+.chip .gm{font-size:12px;font-weight:800;background:var(--ink);color:#fff;border-radius:999px;padding:3px 9px}
+#modes{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(30,18,55,.55);backdrop-filter:blur(3px);z-index:5}
+.modesheet{background:var(--card);border-radius:26px;padding:16px;width:100%;max-width:400px;box-shadow:0 18px 50px rgba(20,8,40,.5);display:flex;flex-direction:column;gap:7px}
+.modesheet h2{font-family:var(--display);font-size:26px;line-height:1;text-align:center;margin-bottom:2px}
+.modesheet .hint{text-align:center;color:var(--muted);font-weight:700;font-size:13px;margin-bottom:4px}
+.mo{display:flex;align-items:center;gap:12px;text-align:left;background:var(--card-2);border-radius:16px;padding:8px 12px;border:2px solid transparent}
+.mo[aria-pressed="true"]{border-color:var(--ink);background:#fff}
+.mo .ic{font-size:28px;width:34px;text-align:center;flex:0 0 auto}
+.mo b{display:block;font-family:var(--display);font-size:18px;line-height:1.1}
+.mo span span{display:block;font-size:12.5px;color:var(--ink-2);font-weight:700;line-height:1.3}
+.endcard .nextmode{margin-top:4px;font-weight:800;color:var(--ink);font-size:14px}
 @media (max-height:780px){ .howto{display:none} .sheet{gap:9px;padding:14px} .btn{padding:10px 14px} }
 @media (max-height:640px){ .logo{font-size:36px} .logo small{margin-top:6px} }
 @media (min-width:760px){ .pofbtn{width:118px;height:118px} .pofbtn .core{width:96px;height:96px} }
-@media (orientation:portrait){ .feed{top:calc(150px + var(--safe-t))} .timer small{font-size:11px;max-width:30vw;margin-inline:auto} }
+@media (orientation:portrait){ .feed{top:calc(150px + var(--safe-t))} .timer small{font-size:11px;max-width:38vw;margin-inline:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .score{top:calc(74px + var(--safe-t))} .chip .gm .tx{display:none} .hudtop{grid-template-columns:auto 1fr auto} .board{min-width:0;max-width:40vw} }
 @media (prefers-reduced-motion:reduce){ .feed div{animation-duration:4s} }
 </style>
 <script type="importmap">
@@ -186,7 +207,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="hud" class="hidden">
   <div class="names" id="names"></div>
   <div class="hudtop">
-    <div class="chip" id="roomchip"><span id="roomtxt"></span><button class="mute" id="mute" aria-label="Ses">🔊</button></div>
+    <div class="chip" id="roomchip"><span id="roomtxt"></span><button class="gm hidden" id="gmbtn" aria-label="Oyun seç"><span aria-hidden="true">🎮</span> <span class="tx" data-i="games">Oyun seç</span></button><button class="mute" id="mute" aria-label="Ses">🔊</button></div>
     <div class="timer" id="timer">1:30<small id="timersub"></small></div>
     <div class="board"><ol id="board"></ol></div>
   </div>
@@ -202,7 +223,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   </button>
 </div>
 <div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div></div>
-<div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><div class="next" id="next"></div></div></div>
+<div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><div class="nextmode" id="nextmode"></div><div class="next" id="next"></div></div></div>
+<div id="intro" class="hidden"><div class="introcard"><div class="ic" id="iic"></div><div class="kick" id="ikick"></div><h2 id="iname"></h2><p id="irule"></p><div class="cd" id="icd"></div></div></div>
+<div id="modes" class="hidden" role="dialog" aria-modal="true"><div class="modesheet"><h2 data-i="pickgame">Oyun seç</h2><div class="hint" data-i="pickhint">Seçince yeni tur hemen başlar</div><div id="modelist"></div><button class="btn alt" id="modesclose" data-i="close">Kapat</button></div></div>
 <div id="conn" class="hidden"><div class="endcard"><h2 data-i="lost">Bağlantı koptu</h2><p data-i="lostp">İnternet bağlantını kontrol et ve tekrar dene.</p><button class="btn" id="retry" data-i="back">Ana ekrana dön</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="loading hidden" id="loading"></div>
@@ -228,14 +251,28 @@ const T = {
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
-    pofready:'hazır', pofneed:'balon ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme' },
+    pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
+    games:'Oyun seç', pickgame:'Oyun seç', pickhint:'Seçince yeni tur hemen başlar', close:'Kapat', mixN:'Karışık', mixR:'Her tur farklı bir oyun', nexts:'Sıradaki oyun: {m}', minigame:'Mini oyun', mode:'{m}',
+    m_island:'Ada Kapışması', r_island:'Baloncuk ye, büyü, rakipleri adadan düşür. Taçlıyı düşürene +300!',
+    m_paint:'Boya Kapışması', r_paint:'Bastığın taşlar senin rengine boyanır. Pof! ile etrafı boya. En çok taş kazanır!',
+    m_egg:'Altın Yumurta', r_egg:'Yumurtayı kap ve tut: tuttuğun her an puan! Taşıyan yavaşlar, çarpıp düşürt.',
+    m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
+    m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
+    s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! +50', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
   en: { tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Quick Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. Knock rivals off (+100), knock out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof!', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
-    pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs' },
+    pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
+    games:'Pick game', pickgame:'Pick a game', pickhint:'A new round starts right away', close:'Close', mixN:'Mixed', mixR:'A different game every round', nexts:'Next game: {m}', minigame:'Mini game', mode:'{m}',
+    m_island:'Island Brawl', r_island:'Eat bubbles, grow and knock rivals off the island. Knock out the king for +300!',
+    m_paint:'Paint Battle', r_paint:'Tiles you walk on turn your color. Pof! splashes paint around you. Most tiles wins!',
+    m_egg:'Golden Egg', r_egg:'Grab the egg and keep it: points every moment you hold it! The carrier is slower, ram them to make it drop.',
+    m_jelly:'Jelly Rain', r_jelly:'Dodge the shadows! Falling jellies break the tiles. Fall and you are out, last one standing wins.',
+    m_balloon:'Hot Balloon', r_balloon:'Touch someone to pass the balloon before it pops. If it pops on you, −30!',
+    s_paint:'tiles', egot:'{a} grabbed the egg!', youegg:'You have the egg!', youeggSub:'Run and hold it, points every moment!', edrop:'{a} dropped the egg', bgot:'{a} has the balloon!', youbl:'You have the balloon!', youblSub:'Touch someone to pass it!', pop:'POP! {a} −30', last:'{a} is the last one! +50', out:'You are out!', outSub:'You play again next round', jelly:'Jelly incoming!' },
 };
 const store = { get(k, d){ try { const v = localStorage.getItem('pof-' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v){ try { localStorage.setItem('pof-' + k, JSON.stringify(v)); } catch {} } };
@@ -323,15 +360,25 @@ const edge = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 8, 120), new THREE.M
 edge.rotation.x = PI / 2; edge.position.y = .04; scene.add(edge);
 const dummy = new THREE.Object3D();
 let arenaR = R_START;
-function resetTiles(){ tiles.forEach(tl => { tl.fall = 0; tl.y = 0; tl.vy = 0; tl.rx = tl.rz = 0; }); rock.scale.set(1, 1, 1); }
+// Mini oyun durumu: hangi oyun oynanıyor, her taşın değeri (boyada sahibi, jölede -1 = kırık)
+let mode = 'island';
+const tileVal = new Array(tiles.length).fill(0);
+const paintCols = new Map(), WHITE = new THREE.Color('#ffffff');
+function paintCol(id){
+  let c = paintCols.get(id);
+  if (!c){ const p = players.get(id), hex = p ? p.info.color : '#bbbbbb'; c = new THREE.Color(hex === '#f4f1ea' ? '#9d8bc4' : hex).offsetHSL(0, .08, -.07); paintCols.set(id, c); }
+  return c;
+}
+function resetTiles(){ tiles.forEach(tl => { tl.fall = 0; tl.y = 0; tl.vy = 0; tl.rx = tl.rz = 0; }); tileVal.fill(0); rock.scale.set(1, 1, 1); }
 function updateTiles(dt, now){
   for (let i = 0; i < tiles.length; i++){
     const tl = tiles[i];
     let col = tl.base;
-    if (!tl.fall && tl.d > arenaR + .55) { tl.fall = 1; tl.vy = -1 - Math.random() * 2; tl.rx = (Math.random() - .5) * 2; tl.rz = (Math.random() - .5) * 2; }
+    if (!tl.fall && (tl.d > arenaR + .55 || tileVal[i] === -1)) { tl.fall = 1; tl.vy = -1 - Math.random() * 2; tl.rx = (Math.random() - .5) * 2; tl.rz = (Math.random() - .5) * 2; }
     let shake = 0;
     if (tl.fall){ tl.vy -= 18 * dt; tl.y += tl.vy * dt; }
-    else if (tl.d > arenaR - .9) { shake = .05; col = WARN; }
+    else if (arenaR < R_START - .05 && tl.d > arenaR - .9) { shake = .05; col = WARN; }
+    else if (mode === 'paint' && tileVal[i] > 0) col = paintCol(tileVal[i]);
     if (tl.y < -60) { dummy.scale.setScalar(0); } else dummy.scale.setScalar(1);
     dummy.position.set(tl.x + (shake ? Math.sin(now * 40 + i) * shake : 0), tl.y, tl.z);
     dummy.rotation.set(tl.fall ? tl.rx * (-tl.y) * .08 : 0, 0, tl.fall ? tl.rz * (-tl.y) * .08 : 0);
@@ -483,6 +530,71 @@ const kingCrown = new THREE.Group();
 }
 let crownId = null;
 
+// Altın Yumurta
+const eggObj = new THREE.Group();
+{
+  const em = new THREE.MeshStandardMaterial({ color: '#ffd23f', metalness: .55, roughness: .2, emissive: '#ffa600', emissiveIntensity: .55 });
+  const e = new THREE.Mesh(new THREE.SphereGeometry(.42, 28, 20), em); e.scale.set(1, 1.32, 1); e.position.y = .6; e.castShadow = true; eggObj.add(e);
+  for (const [a, b] of [[.6, .3], [2.4, -.1], [4.2, .45], [5.4, .05]]){ const d = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshBasicMaterial({ color: '#fff6c8', toneMapped: false })); d.position.set(Math.cos(a) * .41, .6 + b * .5, Math.sin(a) * .41); eggObj.add(d); }
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(.55, .55, 16, 20, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe066', transparent: true, opacity: .16, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  beam.position.y = 8; eggObj.add(beam);
+  const halo = new THREE.Mesh(new THREE.RingGeometry(.6, .85, 32), new THREE.MeshBasicMaterial({ color: '#ffe066', transparent: true, opacity: .6, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+  halo.rotation.x = -PI / 2; halo.position.y = .05; eggObj.add(halo);
+  eggObj.userData = { beam, halo, egg: e };
+  eggObj.visible = false; scene.add(eggObj);
+}
+let eggS = null;   // [x, z, tutanın id'si]
+
+// Sıcak Balon
+const blObj = new THREE.Group();
+{
+  const bm = new THREE.MeshPhysicalMaterial({ color: '#ff3d55', roughness: .25, clearcoat: 1, clearcoatRoughness: .15, emissive: '#ff0000', emissiveIntensity: 0 });
+  const b = new THREE.Mesh(new THREE.SphereGeometry(.55, 28, 20), bm); b.scale.set(1, 1.15, 1); blObj.add(b);
+  const k = new THREE.Mesh(new THREE.ConeGeometry(.1, .14, 10), bm); k.position.y = -.66; k.rotation.x = PI; blObj.add(k);
+  const str = new THREE.Mesh(new THREE.CylinderGeometry(.012, .012, 1.1, 4), new THREE.MeshBasicMaterial({ color: '#ffffff' })); str.position.y = -1.25; blObj.add(str);
+  const sh = new THREE.Mesh(new THREE.SphereGeometry(.12, 10, 8), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .7 })); sh.position.set(-.22, .3, .3); sh.scale.set(1, 1.6, 1); blObj.add(sh);
+  blObj.userData = { mat: bm, ball: b };
+  blObj.visible = false; scene.add(blObj);
+}
+let blS = null;    // [tutanın id'si, 0..1 ne kadar şişti]
+
+// Jöle Yağmuru: gökten düşen jöleler + yerde uyarı gölgesi
+const JW = 1.4;
+const JCOLS = ['#ff7eb6', '#7ee0c3', '#ffb86b', '#a98bff', '#6fd3ff'];
+const jellyGeo = new THREE.SphereGeometry(1, 28, 16, 0, TAU, 0, PI / 2);
+const jshadowGeo = new THREE.CircleGeometry(1.75, 32);
+const jellies = new Map();
+function syncJellies(list, at){
+  const seen = new Set();
+  for (const [id, x, z, tl] of list){
+    seen.add(id);
+    let j = jellies.get(id);
+    if (!j){
+      const col = JCOLS[id % JCOLS.length];
+      const body = new THREE.Mesh(jellyGeo, new THREE.MeshPhysicalMaterial({ color: col, roughness: .15, transparent: true, opacity: .82, clearcoat: 1, emissive: col, emissiveIntensity: .25 }));
+      body.scale.set(1.5, 1.1, 1.5); body.castShadow = true;
+      const shadow = new THREE.Mesh(jshadowGeo, new THREE.MeshBasicMaterial({ color: '#ff3355', transparent: true, opacity: 0, depthWrite: false }));
+      shadow.rotation.x = -PI / 2; shadow.position.set(x, .06, z);
+      const ring = new THREE.Mesh(new THREE.RingGeometry(1.6, 1.75, 40), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false, side: THREE.DoubleSide }));
+      ring.rotation.x = -PI / 2; ring.position.set(x, .07, z);
+      scene.add(body, shadow, ring);
+      j = { body, shadow, ring, x, z }; jellies.set(id, j);
+    }
+    j.t = tl; j.at = at;
+  }
+  for (const [id, j] of jellies) if (!seen.has(id)){ scene.remove(j.body, j.shadow, j.ring); j.body.material.dispose(); j.shadow.material.dispose(); j.ring.material.dispose(); jellies.delete(id); }
+}
+function updateJellies(now){
+  for (const j of jellies.values()){
+    const tl = Math.max(0, j.t - (now - j.at) / 1000), k = 1 - tl / JW;   // k: 0 → 1 (yere değdi)
+    j.body.position.set(j.x, .1 + 24 * Math.pow(tl / JW, 1.6), j.z);
+    j.body.rotation.y = now / 400;
+    j.shadow.material.opacity = .15 + k * .45;
+    j.shadow.scale.setScalar(.4 + k * .6);
+    j.ring.material.opacity = (Math.sin(now / (60 + 120 * (1 - k))) > 0 ? .9 : .3);
+  }
+}
+
 /* =============================================================
    6) EFEKTLER: Pof! şok dalgası, çarpma yıldızı, balon patlaması
    ============================================================= */
@@ -531,6 +643,11 @@ const sfx = {
   level: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .14, 'triangle', .1, i * .07)); },
   crown: () => { [784, 988, 1175].forEach((f, i) => tone(f, f * 1.01, .2, 'sine', .1, i * .09)); },
   final: () => { tone(220, 880, .5, 'sawtooth', .08); },
+  pop: () => { tone(1400, 60, .5, 'sawtooth', .22); tone(300, 40, .6, 'square', .1); },
+  pass: () => { tone(700, 1300, .1, 'triangle', .12); },
+  jelly: () => { tone(160, 40, .4, 'sine', .25); tone(420, 140, .25, 'triangle', .1, .02); },
+  egg: () => { [880, 1175, 1568].forEach((f, i) => tone(f, f, .12, 'triangle', .1, i * .05)); },
+  whistle: () => { tone(1100, 1500, .35, 'sine', .1); },
 };
 // Arka plan müziği: küçük, neşeli bir döngü (dosya yok, telefonda üretiliyor)
 const music = { on: false, step: 0, next: 0, fast: false };
@@ -621,6 +738,29 @@ $('#showjoin').onclick = () => { $('#joinrow').classList.toggle('hidden'); if (!
 $('#code').oninput = () => { $('#code').value = $('#code').value.toUpperCase().replace(/[^A-Z]/g, ''); };
 const urlCode = new URLSearchParams(location.search).get('oda') || new URLSearchParams(location.search).get('room');
 if (urlCode){ $('#joinrow').classList.remove('hidden'); $('#code').value = urlCode.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
+// Oda sahibi için oyun seçme penceresi
+const MODE_IC = { mix: '🔀', island: '🏝️', paint: '🎨', egg: '🥚', jelly: '🍮', balloon: '🎈' };
+let roomPick = 'mix', hostId = null;
+function buildModes(){
+  $('#modelist').innerHTML = ['mix', 'island', 'paint', 'egg', 'jelly', 'balloon'].map(k =>
+    `<button class="mo" data-mo="${k}" aria-pressed="${k === roomPick}"><span class="ic">${MODE_IC[k]}</span><span><b>${k === 'mix' ? t('mixN') : t('m_' + k)}</b><span>${k === 'mix' ? t('mixR') : t('r_' + k)}</span></span></button>`).join('');
+  $('#modelist').style.cssText = 'display:flex;flex-direction:column;gap:7px';
+}
+$('#gmbtn').onclick = e => { e.stopPropagation(); buildModes(); $('#modes').classList.remove('hidden'); };
+$('#modesclose').onclick = () => $('#modes').classList.add('hidden');
+$('#modelist').onclick = e => {
+  const b = e.target.closest('[data-mo]'); if (!b || !ws || ws.readyState !== 1) return;
+  ws.send(JSON.stringify({ t: 'mode', m: b.dataset.mo })); roomPick = b.dataset.mo; $('#modes').classList.add('hidden');
+};
+function updateHostUi(){ $('#gmbtn').classList.toggle('hidden', roomPublic || hostId !== myId); }
+// Turun başında oyun tanıtım kartı (3-2-1)
+let introUntil = 0;
+function showIntro(md, secs){
+  $('#iic').textContent = MODE_IC[md] || '🏝️'; $('#ikick').textContent = t('minigame');
+  $('#iname').textContent = t('m_' + md); $('#irule').textContent = t('r_' + md);
+  introUntil = performance.now() + secs * 1000; $('#icd').textContent = Math.ceil(secs);
+  $('#intro').classList.remove('hidden'); $('#center').classList.add('hidden'); sfx.whistle();
+}
 function showErr(k){ const e = $('#err'); e.textContent = t(k); e.classList.remove('hidden'); setTimeout(() => e.classList.add('hidden'), 3500); }
 $('#play').onclick = () => start({});
 $('#create').onclick = () => start({ create: true });
@@ -656,16 +796,20 @@ function onMsg(m, slow){
     if (!roomPublic){
       const u = location.origin + location.pathname + '?oda=' + roomCode;
       history.replaceState(null, '', '?oda=' + roomCode);
-      $('#roomchip').onclick = e => { if (e.target.id === 'mute') return; navigator.clipboard?.writeText(u).then(() => toast(t('copied'))).catch(() => {}); };
+      $('#roomchip').onclick = e => { if (e.target.id === 'mute' || e.target.closest('#gmbtn')) return; navigator.clipboard?.writeText(u).then(() => toast(t('copied'))).catch(() => {}); };
       toast(t('room') + ': ' + roomCode + ' · ' + t('share'));
     }
     snaps.length = 0; resetTiles(); music.on = true; finalOn = m.phase === 'play' && m.time <= 20; music.fast = finalOn;
-    setTimeout(() => flash(t('go'), t('tip')), 300);
+    mode = m.mode || 'island'; hostId = m.host ?? null; roomPick = m.pick || 'mix'; updateHostUi();
+    if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
+    if (m.phase === 'intro') showIntro(mode, Math.max(1, m.time));
+    else setTimeout(() => flash(MODE_IC[mode] + ' ' + t('m_' + mode), t('r_' + mode)), 300);
     return;
   }
   if (m.t === 'roster'){
+    if ('host' in m){ hostId = m.host; updateHostUi(); }
     const ids = new Set(m.list.map(p => p.id));
-    for (const [id, p] of players) if (!ids.has(id)){ scene.remove(p.obj); p.tag.remove(); players.delete(id); }
+    for (const [id, p] of players) if (!ids.has(id)){ scene.remove(p.obj); p.tag.remove(); players.delete(id); paintCols.delete(id); }
     for (const info of m.list){
       if (players.has(info.id)) continue;
       const obj = makePof(info); scene.add(obj);
@@ -675,14 +819,21 @@ function onMsg(m, slow){
     }
     return;
   }
-  if (m.t === 'round'){ phase = 'play'; finalOn = false; music.fast = false; arenaR = R_START; snaps.length = 0; resetTiles(); $('#endc').classList.add('hidden'); flash(t('newround'), ''); return; }
-  if (m.t === 'end'){ phase = 'break'; showEnd(m.res, m.next); return; }
+  if (m.t === 'round'){
+    phase = 'intro'; mode = m.mode || 'island'; roomPick = m.pick || roomPick; finalOn = false; music.fast = false; arenaR = R_START; snaps.length = 0;
+    resetTiles(); eggS = blS = null; syncJellies([], 0); pred.ok = false;
+    $('#endc').classList.add('hidden'); $('#modes').classList.add('hidden'); showIntro(mode, m.intro || 3); return;
+  }
+  if (m.t === 'end'){ phase = 'break'; introUntil = 0; $('#intro').classList.add('hidden'); syncJellies([], 0); showEnd(m.res, m.next); $('#nextmode').textContent = m.nm ? t('nexts', { m: MODE_IC[m.nm] + ' ' + t('m_' + m.nm) }) : ''; return; }
   if (m.t === 'pong'){ rtt = lerp(rtt, performance.now() - m.c, .3); return; }
   if (m.t === 's'){
     m.at = performance.now(); snaps.push(m); if (snaps.length > 30) snaps.shift();
-    phase = m.ph; timeLeft = m.tm; arenaR = m.R;
+    phase = m.ph; timeLeft = m.tm; arenaR = m.R; if (m.mo) mode = m.mo;
     syncBubbles(m.b);
-    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; } }
+    if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
+    if (m.tc) for (const [i, v] of m.tc) tileVal[i] = v;
+    eggS = m.eg || null; blS = m.bl || null; syncJellies(m.jl || [], m.at);
+    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; p.out = !!row[11]; } }
     crownId = m.cr ?? null;
     if (m.ph === 'play' && m.tm <= 20 && !finalOn){ finalOn = true; music.fast = true; flash(t('final'), t('finalSub')); sfx.final(); }
     if (m.ev) for (const e of m.ev) onEvent(e);
@@ -706,6 +857,31 @@ function onEvent(e){
     if (d < 9) { sfx.pof(); shake = Math.max(shake, e.id === myId ? .35 : .5 * (1 - d / 9)); }
   }
   else if (e.k === 'bump'){ spawnPuffs(e.x, e.z, 5, '#fff3b0', 3, .9); const mine = players.get(myId); if (mine && Math.hypot(mine.x - e.x, mine.z - e.z) < 6) sfx.bump(e.s); }
+  else if (e.k === 'go'){ introUntil = 0; $('#intro').classList.add('hidden'); flash(t('go'), MODE_IC[mode] + ' ' + t('m_' + mode)); sfx.level(); }
+  else if (e.k === 'egot' && p){
+    spawnRing(p.x, p.z, 2.5, '#ffe066', .5); spawnPuffs(p.x, p.z, 8, '#ffe066', 4, 1);
+    if (e.id === myId){ sfx.egg(); flash(t('youegg'), t('youeggSub')); } else feed(t('egot', { a: p.info.name }));
+  }
+  else if (e.k === 'edrop' && p){ spawnPuffs(p.x, p.z, 10, '#ffd23f', 5, 1); feed(t('edrop', { a: p.info.name })); if (e.id === myId) sfx.fall(); }
+  else if (e.k === 'bgot' && p){ if (e.id === myId){ sfx.pass(); flash(t('youbl'), t('youblSub')); } else feed(t('bgot', { a: p.info.name })); }
+  else if (e.k === 'bpass' && p){
+    spawnPuffs(p.x, p.z, 6, '#ff3d55', 3, 1.4); sfx.pass();
+    if (e.id === myId) flash(t('youbl'), t('youblSub'));
+    const f = players.get(e.from); if (f && e.from === myId && e.n) floatPts(f, e.n, false);
+  }
+  else if (e.k === 'pop' && p){
+    spawnRing(e.x, e.z, 5, '#ff3d55', .6, .2); spawnRing(e.x, e.z, 3.5, '#ffffff', .4, .25); spawnPuffs(e.x, e.z, 22, '#ff3d55', 8, 2);
+    feed(t('pop', { a: p.info.name })); p.squash = -.5;
+    const mine = players.get(myId); const d = mine ? Math.hypot(mine.x - e.x, mine.z - e.z) : 99;
+    sfx.pop(); if (d < 10) shake = Math.max(shake, e.id === myId ? .6 : .5 * (1 - d / 10));
+    if (e.n && e.id === myId) floatPts(p, e.n, false);
+  }
+  else if (e.k === 'jl'){
+    spawnRing(e.x, e.z, 3.2, '#ff9ed1', .5, .15); spawnPuffs(e.x, e.z, 14, JCOLS[(Math.random() * 5) | 0], 6, .6);
+    const mine = players.get(myId); const d = mine ? Math.hypot(mine.x - e.x, mine.z - e.z) : 99;
+    if (d < 12){ sfx.jelly(); shake = Math.max(shake, .45 * (1 - d / 12)); }
+  }
+  else if (e.k === 'last' && p){ feed(t('last', { a: p.info.name })); if (e.n) floatPts(p, e.n, true); if (e.id === myId) sfx.crown(); }
   else if (e.k === 'ko'){
     const w = players.get(e.who), b = e.by != null ? players.get(e.by) : null;
     if (!w) return;
@@ -774,7 +950,7 @@ let fellAt = 0;
 function floatPts(p, n, gold){
   v3.set(p.x, (p.rs || .7) * 2.2 + .3, p.z).project(camera);
   if (v3.z > 1) return;
-  const d = document.createElement('div'); d.className = 'pts' + (gold ? ' gold' : ''); d.textContent = '+' + n;
+  const d = document.createElement('div'); d.className = 'pts' + (gold ? ' gold' : ''); d.textContent = (n > 0 ? '+' : '') + n;
   d.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
   $('#names').appendChild(d); setTimeout(() => d.remove(), 1000);
 }
@@ -803,7 +979,7 @@ function updateHud(){
   const s = Math.max(0, Math.ceil(timeLeft));
   $('#timer').firstChild.nodeValue = phase === 'play' ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '—';
   const shrinking = phase === 'play' && arenaR < R_START - .05 && arenaR > 6.05;
-  $('#timersub').textContent = shrinking ? t('shrinking') : '';
+  $('#timersub').textContent = shrinking ? t('shrinking') : (MODE_IC[mode] || '') + ' ' + t('m_' + mode);
   $('#timer').classList.toggle('warn', phase === 'play' && s <= 10);
   $('#timer').classList.toggle('final', phase === 'play' && s <= 20);
   if (phase === 'play' && s <= 5 && s !== lastSec && s > 0) sfx.tick();
@@ -813,13 +989,15 @@ function updateHud(){
   if (mine && !rows.includes(mine)) rows = rows.slice(0, 4).concat(mine);
   $('#board').innerHTML = rows.map(p => `<li class="${p.info.id === myId ? 'me' : ''}"><span class="d" style="background:${p.info.color}"></span><span class="n">${p.info.id === crownId ? '👑 ' : list.indexOf(p) + 1 + '. '}${esc(p.info.name)}</span><span class="k">${p.score}</span></li>`).join('');
   if (mine){
-    const sc = $('#score'); sc.firstChild.nodeValue = mine.score; sc.lastChild.textContent = t('pts');
+    const sc = $('#score'); sc.firstChild.nodeValue = mine.score; sc.lastChild.textContent = mode === 'paint' ? t('s_paint') : t('pts');
     if (mine.score !== lastScore){ sc.classList.add('bump'); setTimeout(() => sc.classList.remove('bump'), 150); lastScore = mine.score; }
     const charge = clamp((mine.m - 1) / (M_MAX - 1), 0, 1), ok = mine.m >= POF_MIN && mine.cd <= 0 && mine.st > 0;
     $('#ring').style.strokeDashoffset = 289 * (1 - charge);
     pofBtn.classList.toggle('off', !ok);
     $('#poflbl').textContent = mine.m >= POF_MIN ? t('pofready') : t('pofneed');
-    if (mine.st === 0 && fellAt){ const n = Math.max(1, Math.ceil(3 - (performance.now() - fellAt) / 1000)); $('#cbig').textContent = t('fell'); $('#csm').textContent = t('back3', { n }); $('#center').classList.remove('hidden'); }
+    if (introUntil){ const n = Math.ceil((introUntil - performance.now()) / 1000); if (n > 0) $('#icd').textContent = n; else { introUntil = 0; $('#intro').classList.add('hidden'); } }
+    if (mine.out && phase === 'play'){ $('#cbig').textContent = t('out'); $('#csm').textContent = t('outSub'); $('#center').classList.remove('hidden'); }
+    else if (mine.st === 0 && fellAt){ const n = Math.max(1, Math.ceil(3 - (performance.now() - fellAt) / 1000)); $('#cbig').textContent = t('fell'); $('#csm').textContent = t('back3', { n }); $('#center').classList.remove('hidden'); }
     else if (performance.now() > flashT) $('#center').classList.add('hidden');
   }
 }
@@ -864,8 +1042,11 @@ function updateArrows(){
     el.style.display = 'block';
     el.style.transform = `translate(${mx + Math.cos(a) * rad}px,${my + Math.sin(a) * rad}px) rotate(${a + PI / 2}rad)`;
   };
-  const king = crownId != null && crownId !== myId ? players.get(crownId) : null;
-  place(aK, king && king.st > 0 ? king : null, 95);
+  // altın ok: oyunun hedefi (taçlı / yumurta / yumurtayı taşıyan)
+  let goal = null;
+  if (mode === 'egg' && eggS){ if (eggS[2] && eggS[2] !== myId){ const h = players.get(eggS[2]); if (h && h.st > 0) goal = h; } else if (!eggS[2]) goal = { x: eggS[0], z: eggS[1], rs: .6 }; }
+  else if (mode !== 'balloon'){ const king = crownId != null && crownId !== myId ? players.get(crownId) : null; if (king && king.st > 0) goal = king; }
+  place(aK, goal, 95);
   let near = null, nd = 1e9;
   for (const [id, p] of players){ if (id === myId || id === crownId || p.st === 0) continue; const d = Math.hypot(p.x - mine.x, p.z - mine.z); if (d < nd){ nd = d; near = p; } }
   place(aR, near, 70);
@@ -904,8 +1085,9 @@ function frame(now){
           const sx = row[1] + row[5] * lead, sz = row[2] + row[6] * lead;
           if (!pred.ok || p.st === 0 || Math.hypot(sx - pred.x, sz - pred.z) > 3.5){ Object.assign(pred, { x: sx, z: sz, vx: row[5], vz: row[6], ok: p.st !== 0 }); }
           else {
-            let ix = input.x, iz = input.z; const il = Math.hypot(ix, iz); if (il > 1){ ix /= il; iz /= il; }
-            const acc = 44 / Math.pow(p.m, .35);
+            let ix = phase === 'play' ? input.x : 0, iz = phase === 'play' ? input.z : 0; const il = Math.hypot(ix, iz); if (il > 1){ ix /= il; iz /= il; }
+            const mul = mode === 'egg' && eggS && eggS[2] === myId ? .72 : mode === 'balloon' && blS && blS[0] === myId ? 1.12 : 1;
+            const acc = 44 / Math.pow(p.m, .35) * mul;
             pred.vx += ix * acc * dt; pred.vz += iz * acc * dt;
             const drag = Math.exp(-5.5 * dt); pred.vx *= drag; pred.vz *= drag;
             pred.x += pred.vx * dt; pred.z += pred.vz * dt;
@@ -946,13 +1128,39 @@ function frame(now){
       if (st >= 4){ u.parts.orbit.rotation.y += dt * 2.2;
         if (hop < .03 && (p.wasHop || 0) > .1 && sp > 1){ spawnPuffs(p.x, p.z, 4, '#e8dcff', 2, .15); if (id === myId) shake = Math.max(shake, .12); } }
       p.wasHop = hop;
-      if (id === crownId && p.st > 0){ kingCrown.visible = true; kingCrown.position.set(p.x, p.y + (p.rs * 2.15 + hop * p.rs) + .35 + Math.sin(now / 300) * .08, p.z); kingCrown.scale.setScalar(.8 + p.rs * .45); kingCrown.rotation.y += dt * 1.5; }
+      if (id === crownId && p.st > 0 && mode !== 'egg' && mode !== 'balloon'){ kingCrown.visible = true; kingCrown.position.set(p.x, p.y + (p.rs * 2.15 + hop * p.rs) + .35 + Math.sin(now / 300) * .08, p.z); kingCrown.scale.setScalar(.8 + p.rs * .45); kingCrown.rotation.y += dt * 1.5; }
       // isim etiketi
       v3.set(p.x, p.y + p.rs * 2.35 + hop * p.rs + .25, p.z).project(camera);
       if (v3.z > 1 || p.y < -6) p.tag.style.display = 'none';
       else { p.tag.style.display = ''; p.tag.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; }
     }
-    if (crownId == null || !players.has(crownId) || players.get(crownId).st === 0) kingCrown.visible = false;
+    if (crownId == null || !players.has(crownId) || players.get(crownId).st === 0 || mode === 'egg' || mode === 'balloon') kingCrown.visible = false;
+    // yumurta: yerde ışık sütunuyla parlar, tutulunca taşıyanın üstünde durur
+    if (mode === 'egg' && eggS && phase !== 'break'){
+      const u = eggObj.userData, h = eggS[2] ? players.get(eggS[2]) : null;
+      eggObj.visible = true;
+      if (h && h.st > 0){
+        eggObj.position.set(h.x, h.y + h.rs * 2.2 + .15 + Math.sin(now / 200) * .08, h.z); eggObj.scale.setScalar(.75);
+        u.beam.visible = u.halo.visible = false;
+      } else {
+        eggObj.position.x = lerp(eggObj.position.x, eggS[0], 1 - Math.pow(.001, dt)); eggObj.position.z = lerp(eggObj.position.z, eggS[1], 1 - Math.pow(.001, dt));
+        eggObj.position.y = Math.abs(Math.sin(now / 260)) * .25; eggObj.scale.setScalar(1);
+        u.beam.visible = u.halo.visible = true; u.halo.scale.setScalar(1 + Math.sin(now / 200) * .15);
+      }
+      u.egg.rotation.y = now / 500;
+    } else eggObj.visible = false;
+    // sıcak balon: tutanın üstünde şişer, patlamaya yakın yanıp söner
+    if (mode === 'balloon' && blS && blS[0] && phase === 'play'){
+      const h = players.get(blS[0]), k = blS[1];
+      if (h && h.st > 0){
+        blObj.visible = true;
+        const sc = .7 + k * 1.0;
+        blObj.position.set(h.x + Math.sin(now / 300) * .15, h.y + h.rs * 2.6 + 1.5 + sc * .4, h.z + Math.cos(now / 340) * .15);
+        blObj.scale.setScalar(sc * (1 + Math.sin(now / (k > .7 ? 45 : 120)) * .03 * (1 + k * 3)));
+        blObj.userData.mat.emissiveIntensity = k > .6 ? (Math.sin(now / (160 - k * 130)) > 0 ? .9 : 0) : 0;
+      } else blObj.visible = false;
+    } else blObj.visible = false;
+    updateJellies(now);
     updateArrows();
     // kamera: kendi Pof'unu takip et, büyüdükçe uzaklaş
     let mine = players.get(myId);
@@ -973,7 +1181,7 @@ function frame(now){
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-window.__pof = () => { const p = players.get(myId); return p && { x: p.x, z: p.z, st: p.st }; };   // test yardımcısı
+window.__pof = () => { const p = players.get(myId); return p && { x: p.x, z: p.z, st: p.st, mode, egg: eggObj.visible, bl: blObj.visible, jel: jellies.size }; };   // test yardımcısı
 applyLang();
 requestAnimationFrame(frame);
 </script>

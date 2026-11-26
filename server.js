@@ -17,10 +17,9 @@ const VENDOR = path.join(__dirname, 'node_modules', 'three');
 /* ------------------------------------------------------------------ */
 const TICK = 1 / 30;            // fizik adımı (saniye)
 const SEND_EVERY = 1;           // her adımda gönder => 30 mesaj/sn (daha akıcı)
-const ROUND_TIME = +process.env.ROUND_TIME || 90; // tur süresi
 const BREAK_TIME = 7;           // turlar arası sonuç ekranı
+const INTRO = 3;                // her turun başında oyun tanıtım kartı (sn)
 const R_START = 15, R_END = 6;  // platform yarıçapı (başta / sonda)
-const SHRINK_FROM = Math.min(20, ROUND_TIME * .2);         // platform kaçıncı saniyeden itibaren küçülsün
 const MAX_PLAYERS = 10;         // oda başına oyuncu
 const MIN_FILL = 4;             // odada en az bu kadar oyuncu olsun (eksikse bot)
 const BUBBLES = 22;
@@ -30,10 +29,21 @@ const STAGES = [1, 1.6, 2.6, 3.8];
 const stageOf = m => m >= STAGES[3] ? 4 : m >= STAGES[2] ? 3 : m >= STAGES[1] ? 2 : 1;
 const POF_MIN = STAGES[1];      // Pof! için en az 2. aşama gerekir
 const FINAL_TIME = 20;          // son 20 saniye: puanlar 2 kat
-const PTS = { bubble: 1, big: 5, ko: 100, crownKo: 300 };
+const PTS = { bubble: 1, big: 5, ko: 100, crownKo: 300, koMini: 30 };
 const POF_COOLDOWN = 1.2;
 const RESPAWN = 3;
 const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;
+
+// Mini oyunlar: her tur sıradaki oyuna geçilir
+//  island  = Ada Kapışması (ada küçülür, düşür)
+//  paint   = Boya Kapışması (en çok taşı boya)
+//  egg     = Altın Yumurta (yumurtayı tut, puan topla)
+//  jelly   = Jöle Yağmuru (düşen jölelerden kaç, son kalan kazanır)
+//  balloon = Sıcak Balon (balonu patlamadan başkasına ver)
+const MODES = ['island', 'paint', 'egg', 'jelly', 'balloon'];
+const MODE_TIME = { island: 90, paint: 60, egg: 75, jelly: 75, balloon: 75 };
+const roundTime = mode => +process.env.ROUND_TIME || MODE_TIME[mode];
+const JELLY_WARN = 1.4, JELLY_R = 1.75, JELLY_PUSH = 3;
 
 const BOT_NAMES = ['Lokum', 'Fıstık', 'Pamuk', 'Boncuk', 'Mochi', 'Bubbles', 'Zıpzıp', 'Puffy', 'Köpük', 'Jelly'];
 const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea'];
@@ -44,6 +54,25 @@ const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[(Math.random() * arr.length) | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const r2 = v => Math.round(v * 100) / 100;
+
+/* ------------------------------------------------------------------ */
+/* Ada taşları: telefondaki altıgen taşlarla birebir aynı sıra         */
+/* (boyama ve kırılan taşlar için)                                      */
+/* ------------------------------------------------------------------ */
+const HEX = 0.95;
+const TILES = [], TILE_KEY = new Map();
+for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++) {
+  const x = HEX * 1.5 * q, z = HEX * Math.sqrt(3) * (r + q / 2), d = Math.hypot(x, z);
+  if (d < R_START + 0.6) { TILE_KEY.set(q + ',' + r, TILES.length); TILES.push({ x, z, d }); }
+}
+function tileAt(x, z) {
+  const qf = x / (1.5 * HEX), rf = z / (Math.sqrt(3) * HEX) - qf / 2, sf = -qf - rf;
+  let q = Math.round(qf), r = Math.round(rf); const s = Math.round(sf);
+  const dq = Math.abs(q - qf), dr = Math.abs(r - rf), ds = Math.abs(s - sf);
+  if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s;
+  const i = TILE_KEY.get(q + ',' + r);
+  return i == null ? -1 : i;
+}
 
 /* ------------------------------------------------------------------ */
 /* Oda                                                                  */
@@ -63,22 +92,39 @@ class Room {
     this.code = code; this.isPublic = isPublic;
     this.players = new Map();
     this.bubbles = []; this.bubbleId = 1;
-    this.tick = 0;
+    this.tick = 0; this.ev = [];
+    this.pick = 'mix'; this.modeIdx = 0; this.nextMode = MODES[0]; this.host = null;
     this.startRound();
   }
   humans() { let n = 0; for (const p of this.players.values()) if (!p.bot) n++; return n; }
+  computeNext() {
+    if (this.pick !== 'mix') return this.pick;
+    this.modeIdx = (this.modeIdx + 1) % MODES.length;
+    return MODES[this.modeIdx];
+  }
 
   startRound() {
-    this.phase = 'play'; this.t = ROUND_TIME; this.R = R_START;
+    this.mode = this.nextMode; this.time = roundTime(this.mode);
+    this.phase = 'intro'; this.t = INTRO; this.R = R_START;
+    this.tv = new Array(TILES.length).fill(0); this.tc = []; this.paint = new Map();
+    this.egg = { x: 0, z: 0, vx: 0, vz: 0, holder: null, acc: 0 };
+    this.bl = { holder: null, fuse: 1, fuse0: 1, wait: 1.2, cd: 0 };
+    this.jellies = []; this.jellyT = 1.5; this.jid = 1; this.survive = 0;
     this.bubbles = [];
     for (let i = 0; i < BUBBLES; i++) this.spawnBubble();
-    for (const p of this.players.values()) { p.ko = 0; p.falls = 0; p.score = 0; this.respawn(p); }
+    for (const p of this.players.values()) { p.ko = 0; p.falls = 0; p.score = 0; p.out = false; p.eggCd = 0; this.respawn(p); }
     this.crown = null;
-    this.broadcast({ t: 'round', time: ROUND_TIME });
+    this.broadcast({ t: 'round', mode: this.mode, time: this.time, intro: INTRO, pick: this.pick });
   }
+  tileOk(x, z) { const i = tileAt(x, z); return i >= 0 && this.tv[i] !== -1; }
   spawnBubble() {
-    const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (this.R - 1.2);
-    this.bubbles.push({ id: this.bubbleId++, x: Math.cos(a) * d, z: Math.sin(a) * d, big: Math.random() < 0.12 });
+    let x = 0, z = 0;
+    for (let k = 0; k < 12; k++) {
+      const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (this.R - 1.2);
+      x = Math.cos(a) * d; z = Math.sin(a) * d;
+      if (this.tileOk(x, z)) break;
+    }
+    this.bubbles.push({ id: this.bubbleId++, x, z, big: Math.random() < 0.12 });
   }
   award(p, n) {
     if (this.phase !== 'play') return 0;
@@ -86,19 +132,32 @@ class Room {
     p.score += n; return n;
   }
   respawn(p) {
-    // boş bir yer bul
-    let best = null, bestD = -1;
-    for (let k = 0; k < 12; k++) {
+    // boş (ve sağlam taşlı) bir yer bul
+    let best = { x: 0, z: 0 }, bestD = -1;
+    for (let k = 0; k < 16; k++) {
       const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (this.R * 0.7);
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
+      if (!this.tileOk(x, z)) continue;
       let near = 99;
       for (const o of this.players.values()) if (o !== p && o.alive) near = Math.min(near, Math.hypot(o.x - x, o.z - z));
       if (near > bestD) { bestD = near; best = { x, z }; }
     }
     Object.assign(p, { x: best.x, z: best.z, vx: 0, vz: 0, m: M_START, alive: true, y: 0, fallT: 0, lastHit: null, lastHitT: 0, cd: 0, spawnT: 1.2 });
   }
-  addPlayer(p) { this.players.set(p.id, p); this.respawn(p); this.sendRoster(); }
-  removePlayer(id) { this.players.delete(id); this.sendRoster(); }
+  addPlayer(p) {
+    this.players.set(p.id, p);
+    if (this.phase === 'play' && this.mode === 'jelly') { p.out = true; p.alive = false; p.fallT = 0; p.vy = 0; p.y = -80; p.x = p.z = p.vx = p.vz = 0; p.m = M_START; p.cd = 0; p.spawnT = 0; }
+    else this.respawn(p);
+    if (!this.isPublic && !p.bot && this.host == null) this.host = p.id;
+    this.sendRoster();
+  }
+  removePlayer(id) {
+    this.players.delete(id);
+    if (this.egg.holder === id) this.egg.holder = null;
+    if (this.bl.holder === id) this.bl.holder = null;
+    if (this.host === id) { this.host = null; for (const p of this.players.values()) if (!p.bot) { this.host = p.id; break; } }
+    this.sendRoster();
+  }
 
   balanceBots() {
     const humans = this.humans();
@@ -108,7 +167,8 @@ class Room {
       for (let i = bots.length; i < want; i++) {
         const used = new Set([...this.players.values()].map(p => p.name));
         const name = BOT_NAMES.find(n => !used.has(n)) || 'Pof';
-        this.addPlayer(newPlayer({ name, color: pick(COLORS), hat: pick(HATS), eyes: pick(EYES) }, null, true));
+        const usedC = new Set([...this.players.values()].map(p => p.color)), free = COLORS.filter(c => !usedC.has(c));
+        this.addPlayer(newPlayer({ name, color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES) }, null, true));
       }
     } else if (bots.length > want) {
       bots.slice(want).forEach(b => this.removePlayer(b.id));
@@ -117,42 +177,77 @@ class Room {
 
   sendRoster() {
     const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, bot: p.bot }));
-    this.broadcast({ t: 'roster', list });
+    this.broadcast({ t: 'roster', list, host: this.host });
   }
   broadcast(msg) {
     const s = JSON.stringify(msg);
     for (const p of this.players.values()) if (p.ws && p.ws.readyState === 1) p.ws.send(s);
   }
 
+  /* ---------------- mini oyun yardımcıları ---------------- */
+  paintAround(x, z, rad, p) {
+    for (let i = 0; i < TILES.length; i++) {
+      const tl = TILES[i];
+      if (Math.abs(tl.x - x) > rad + 1 || Math.abs(tl.z - z) > rad + 1) continue;
+      if (this.tv[i] === p.id || Math.hypot(tl.x - x, tl.z - z) > rad) continue;
+      const old = this.tv[i];
+      if (old > 0) this.paint.set(old, (this.paint.get(old) || 1) - 1);
+      this.tv[i] = p.id; this.paint.set(p.id, (this.paint.get(p.id) || 0) + 1);
+      this.tc.push([i, p.id]);
+    }
+  }
+  dropEgg(h, nx, nz) {
+    const E = this.egg; if (E.holder !== h.id) return;
+    E.holder = null; E.x = h.x; E.z = h.z; E.vx = nx * 7; E.vz = nz * 7; h.eggCd = 1.2;
+    this.ev.push({ k: 'edrop', id: h.id });
+  }
+  passBalloon(from, to) {
+    const B = this.bl; B.holder = to.id; B.cd = 0.7;
+    const n = this.award(from, 10);
+    this.ev.push({ k: 'bpass', from: from.id, id: to.id, n });
+  }
+
   /* ---------------- tek fizik adımı ---------------- */
   step(dt) {
     this.tick++;
-    const events = [];
-    if (this.phase === 'play') {
+    const events = this.ev = []; this.tc = [];
+    const mode = this.mode;
+    if (this.phase === 'intro') {
       this.t -= dt;
-      const el = ROUND_TIME - this.t;
-      const k = clamp((el - SHRINK_FROM) / (ROUND_TIME - SHRINK_FROM - 8), 0, 1);
-      this.R = R_START + (R_END - R_START) * (k * k * (3 - 2 * k));
+      if (this.t <= 0) { this.phase = 'play'; this.t = this.time; events.push({ k: 'go' }); }
+    } else if (this.phase === 'play') {
+      this.t -= dt;
+      if (mode === 'island') {
+        const el = this.time - this.t, from = Math.min(20, this.time * .2);
+        const k = clamp((el - from) / (this.time - from - 8), 0, 1);
+        this.R = R_START + (R_END - R_START) * (k * k * (3 - 2 * k));
+      }
       if (this.t <= 0) { this.endRound(); return; }
     } else {
       this.t -= dt;
-      if (this.t <= 0) this.startRound();
+      if (this.t <= 0) { this.startRound(); return; }
       // sonuç ekranında da karakterler hafifçe yüzsün diye fizik devam eder
     }
+    const playing = this.phase === 'play';
     const list = [...this.players.values()];
     for (const p of list) if (p.bot) botThink(this, p, dt);
+    const E = this.egg, B = this.bl;
 
     // hareket
     for (const p of list) {
       if (!p.alive) {
-        p.fallT += dt; p.vy -= 22 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.z += p.vz * dt;
-        if (p.fallT >= RESPAWN) this.respawn(p);
+        p.fallT += dt;
+        if (p.y > -80) { p.vy -= 22 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.z += p.vz * dt; }
+        if (p.fallT >= RESPAWN && !p.out) this.respawn(p);
         continue;
       }
-      p.cd = Math.max(0, p.cd - dt); p.spawnT = Math.max(0, p.spawnT - dt);
-      let ix = p.in.x, iz = p.in.z; const il = Math.hypot(ix, iz);
+      p.cd = Math.max(0, p.cd - dt); p.spawnT = Math.max(0, p.spawnT - dt); p.eggCd = Math.max(0, (p.eggCd || 0) - dt);
+      let ix = playing ? p.in.x : 0, iz = playing ? p.in.z : 0; const il = Math.hypot(ix, iz);
       if (il > 1) { ix /= il; iz /= il; }
-      const acc = 44 / Math.pow(p.m, 0.35);   // telefondaki tahminle aynı formül
+      let mul = 1;
+      if (mode === 'egg' && E.holder === p.id) mul = 0.72;        // yumurta taşıyan yavaşlar
+      if (mode === 'balloon' && B.holder === p.id) mul = 1.12;    // balonu olan biraz hızlanır (yakalasın diye)
+      const acc = 44 / Math.pow(p.m, 0.35) * mul;   // telefondaki tahminle aynı formül
       p.vx += ix * acc * dt; p.vz += iz * acc * dt;
       const drag = Math.exp(-5.5 * dt);
       p.vx *= drag; p.vz *= drag;
@@ -161,10 +256,11 @@ class Room {
       p.x += p.vx * dt; p.z += p.vz * dt;
 
       // Pof!
-      if (p.in.pof && p.cd <= 0 && p.m >= POF_MIN && this.phase === 'play') {
+      if (p.in.pof && p.cd <= 0 && p.m >= POF_MIN && playing) {
         p.in.pof = false; p.cd = POF_COOLDOWN;
         const power = p.m;
         const reach = radiusOf(p.m) + 2.2 + p.m * 0.5;
+        let passed = false;
         for (const o of list) {
           if (o === p || !o.alive || o.spawnT > 0) continue;
           const dx = o.x - p.x, dz = o.z - p.z, d = Math.hypot(dx, dz) || 0.01;
@@ -173,7 +269,10 @@ class Room {
           const imp = 13 * f * Math.sqrt(power) / Math.sqrt(o.m);
           o.vx += dx / d * imp; o.vz += dz / d * imp;
           o.lastHit = p.id; o.lastHitT = 3;
+          if (mode === 'egg' && E.holder === o.id) this.dropEgg(o, dx / d, dz / d);
+          if (mode === 'balloon' && B.holder === p.id && !passed) { this.passBalloon(p, o); passed = true; }
         }
+        if (mode === 'paint') this.paintAround(p.x, p.z, reach, p);
         p.m = Math.max(M_START, STAGES[stageOf(p.m) - 2] + 0.05);   // bir önceki aşamaya geri döner
         events.push({ k: 'pof', id: p.id, reach: r2(reach) });
       }
@@ -189,6 +288,11 @@ class Room {
       const rr = radiusOf(a.m) + radiusOf(b.m);
       if (d >= rr) continue;
       const nx = dx / d, nz = dz / d, over = rr - d, tot = a.m + b.m;
+      // Sıcak Balon: dokununca balon geçer
+      if (mode === 'balloon' && playing && B.cd <= 0) {
+        if (B.holder === a.id && b.spawnT <= 0) this.passBalloon(a, b);
+        else if (B.holder === b.id && a.spawnT <= 0) this.passBalloon(b, a);
+      }
       a.x -= nx * over * (b.m / tot); a.z -= nz * over * (b.m / tot);
       b.x += nx * over * (a.m / tot); b.z += nz * over * (a.m / tot);
       const rv = (b.vx - a.vx) * nx + (b.vz - a.vz) * nz;
@@ -201,6 +305,11 @@ class Room {
         b.vx += jimp * nx / b.m * spikeA; b.vz += jimp * nz / b.m * spikeA;
         if (a.spawnT <= 0) { b.lastHit = a.id; b.lastHitT = 3; }
         if (b.spawnT <= 0) { a.lastHit = b.id; a.lastHitT = 3; }
+        // Altın Yumurta: sert çarpılan, yumurtayı düşürür
+        if (mode === 'egg' && playing && -rv > 3) {
+          if (E.holder === a.id) this.dropEgg(a, -nx, -nz);
+          else if (E.holder === b.id) this.dropEgg(b, nx, nz);
+        }
         if (-rv > 4) events.push({ k: 'bump', x: r2((a.x + b.x) / 2), z: r2((a.z + b.z) / 2), s: r2(Math.min(1, -rv / 14)) });
       }
     }
@@ -215,20 +324,126 @@ class Room {
           const st0 = stageOf(p.m);
           p.m = Math.min(M_MAX, p.m + (b.big ? M_BUBBLE * 4 : M_BUBBLE));
           this.bubbles.splice(i, 1);
-          const n = this.award(p, b.big ? PTS.big : PTS.bubble);
+          const n = mode === 'island' ? this.award(p, b.big ? PTS.big : PTS.bubble) : 0;
           events.push({ k: 'eat', id: p.id, big: b.big, n });
           if (stageOf(p.m) > st0) events.push({ k: 'stage', id: p.id, s: stageOf(p.m) });
         }
       }
-      if (Math.hypot(p.x, p.z) > this.R + pr * 0.15) {
+      let fell = Math.hypot(p.x, p.z) > this.R + pr * 0.15;
+      if (!fell && mode === 'jelly') { const ti = tileAt(p.x, p.z); fell = ti < 0 || this.tv[ti] === -1; }
+      if (fell) {
         p.alive = false; p.fallT = 0; p.vy = 1.5; p.falls++;
         const killer = p.lastHit != null ? this.players.get(p.lastHit) : null;
-        let n = 0; const wasKing = this.crown === p.id;
-        if (killer && killer !== p && this.phase === 'play') { killer.ko++; n = this.award(killer, wasKing ? PTS.crownKo : PTS.ko); }
-        events.push({ k: 'ko', who: p.id, by: killer ? killer.id : null, n, king: wasKing });
+        let n = 0; const wasKing = this.crown === p.id && mode === 'island';
+        if (killer && killer !== p && playing) {
+          killer.ko++;
+          n = this.award(killer, mode === 'island' ? (wasKing ? PTS.crownKo : PTS.ko) : PTS.koMini);
+        }
+        if (mode === 'jelly' && playing) p.out = true;   // Jöle Yağmuru: düşen elenir
+        if (E.holder === p.id) { E.holder = null; E.x = 0; E.z = 0; E.vx = E.vz = 0; events.push({ k: 'ereset' }); }
+        events.push({ k: 'ko', who: p.id, by: killer ? killer.id : null, n, king: wasKing, out: !!p.out });
       }
     }
-    // platform küçüldükçe dışarıda kalan balonlar söner, yenileri gelir
+
+    /* ---------------- mini oyun kuralları ---------------- */
+    if (playing && mode === 'paint') {
+      for (const p of list) if (p.alive) this.paintAround(p.x, p.z, radiusOf(p.m) * 0.85 + 0.25, p);
+      for (const p of list) p.score = this.paint.get(p.id) || 0;
+    }
+    if (playing && mode === 'egg') {
+      if (E.holder != null) {
+        const h = this.players.get(E.holder);
+        if (!h || !h.alive) { E.holder = null; E.x = E.z = 0; }
+        else {
+          E.x = h.x; E.z = h.z; E.acc += dt;
+          while (E.acc >= 0.25) { E.acc -= 0.25; this.award(h, 1); }
+        }
+      } else {
+        E.x += E.vx * dt; E.z += E.vz * dt; const dr = Math.exp(-4 * dt); E.vx *= dr; E.vz *= dr;
+        const d = Math.hypot(E.x, E.z), lim = this.R - 1.5;
+        if (d > lim) { E.x *= lim / d; E.z *= lim / d; E.vx = -E.vx * .5; E.vz = -E.vz * .5; }
+        for (const p of list) {
+          if (!p.alive || p.eggCd > 0 || p.spawnT > 0) continue;
+          if (Math.hypot(p.x - E.x, p.z - E.z) < radiusOf(p.m) + 0.5) { E.holder = p.id; E.acc = 0; events.push({ k: 'egot', id: p.id }); break; }
+        }
+      }
+    }
+    if (playing && mode === 'jelly') {
+      const el = this.time - this.t;
+      this.jellyT -= dt;
+      if (this.jellyT <= 0) {
+        this.jellyT = 1.5 + (0.6 - 1.5) * clamp(el / this.time, 0, 1);
+        const n = el > this.time * 0.55 ? 2 : 1;
+        for (let k = 0; k < n; k++) {
+          let x = 0, z = 0;
+          const alive = list.filter(p => p.alive && !p.out);
+          if (alive.length && Math.random() < 0.5) { const p = pick(alive); x = p.x + rnd(-1.5, 1.5); z = p.z + rnd(-1.5, 1.5); }
+          else for (let tr = 0; tr < 20; tr++) { const i = (Math.random() * TILES.length) | 0; if (this.tv[i] === 0) { x = TILES[i].x; z = TILES[i].z; break; } }
+          this.jellies.push({ id: this.jid++, x, z, t: JELLY_WARN });
+        }
+      }
+      for (let k = this.jellies.length - 1; k >= 0; k--) {
+        const J = this.jellies[k]; J.t -= dt;
+        if (J.t > 0) continue;
+        this.jellies.splice(k, 1);
+        for (let i = 0; i < TILES.length; i++) {
+          if (this.tv[i] === -1) continue;
+          if (Math.hypot(TILES[i].x - J.x, TILES[i].z - J.z) < JELLY_R) { this.tv[i] = -1; this.tc.push([i, -1]); }
+        }
+        for (const p of list) {
+          if (!p.alive) continue;
+          const dx = p.x - J.x, dz = p.z - J.z, d = Math.hypot(dx, dz) || 0.01;
+          if (d > JELLY_PUSH + radiusOf(p.m)) continue;
+          const imp = 6 + 10 * (1 - d / (JELLY_PUSH + radiusOf(p.m)));
+          p.vx += dx / d * imp; p.vz += dz / d * imp;
+        }
+        this.bubbles = this.bubbles.filter(b => Math.hypot(b.x - J.x, b.z - J.z) > JELLY_R);
+        events.push({ k: 'jl', x: r2(J.x), z: r2(J.z) });
+      }
+      // hayatta kalan her saniye +2
+      this.survive += dt;
+      while (this.survive >= 1) { this.survive -= 1; for (const p of list) if (p.alive && !p.out) this.award(p, 2); }
+      const left = list.filter(p => !p.out);
+      const humansLeft = left.filter(p => !p.bot).length;
+      if (list.length > 1 && left.length <= 1) {
+        if (left[0]) events.push({ k: 'last', id: left[0].id, n: this.award(left[0], 50) });
+        this.sendState(events); this.endRound(); return;
+      }
+      if (this.humans() > 0 && humansLeft === 0) { this.sendState(events); this.endRound(); return; }
+    }
+    if (playing && mode === 'balloon') {
+      B.cd = Math.max(0, B.cd - dt);
+      if (B.holder == null) {
+        B.wait -= dt;
+        if (B.wait <= 0) {
+          const c = list.filter(p => p.alive && p.spawnT <= 0);
+          if (c.length) { const h = pick(c); B.holder = h.id; B.fuse0 = B.fuse = rnd(11, 17); B.cd = 0.8; events.push({ k: 'bgot', id: h.id }); }
+        }
+      } else {
+        let h = this.players.get(B.holder);
+        if (!h || !h.alive) {
+          const c = list.filter(p => p.alive && p !== h);
+          if (c.length) { h = pick(c); B.holder = h.id; B.cd = 0.8; events.push({ k: 'bgot', id: h.id }); } else { B.holder = null; h = null; }
+        }
+        if (h) {
+          B.fuse -= dt;
+          if (B.fuse <= 0) {
+            const loss = Math.min(h.score, 30); h.score -= loss;
+            for (const o of list) {
+              if (o === h || !o.alive) continue;
+              const dx = o.x - h.x, dz = o.z - h.z, d = Math.hypot(dx, dz) || 0.01;
+              if (d < 4.5) { const imp = 14 * (1 - d / 4.5) + 4; o.vx += dx / d * imp; o.vz += dz / d * imp; }
+              this.award(o, 20);
+            }
+            h.vx *= 0.2; h.vz *= 0.2;
+            events.push({ k: 'pop', id: h.id, x: r2(h.x), z: r2(h.z), n: -loss });
+            B.holder = null; B.wait = 2.2;
+          }
+        }
+      }
+    }
+
+    // platform küçüldükçe / taşlar kırıldıkça dışarıda kalan balonlar söner, yenileri gelir
     this.bubbles = this.bubbles.filter(b => Math.hypot(b.x, b.z) < this.R - 0.6);
     while (this.bubbles.length < BUBBLES) this.spawnBubble();
 
@@ -244,9 +459,15 @@ class Room {
 
   sendState(events) {
     const p = [];
-    for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : q.y), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd), q.score]);
+    for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : Math.max(-80, q.y)), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd), q.score, q.out ? 1 : 0]);
     const b = this.bubbles.map(x => [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0]);
-    this.broadcast({ t: 's', ph: this.phase, tm: r2(this.t), R: r2(this.R), cr: this.crown, p, b, ev: events.length ? events : undefined });
+    const msg = { t: 's', ph: this.phase, mo: this.mode, tm: r2(this.t), R: r2(this.R), cr: this.crown, p, b, ev: events.length ? events : undefined };
+    if (this.mode === 'egg') msg.eg = [r2(this.egg.x), r2(this.egg.z), this.egg.holder || 0];
+    if (this.mode === 'balloon') msg.bl = [this.bl.holder || 0, r2(clamp(1 - this.bl.fuse / this.bl.fuse0, 0, 1))];
+    if (this.mode === 'jelly') msg.jl = this.jellies.map(j => [j.id, r2(j.x), r2(j.z), r2(j.t)]);
+    if (this.tc.length) msg.tc = this.tc;
+    if ((this.mode === 'paint' || this.mode === 'jelly') && this.tick % 30 === 0) msg.tv = this.tv;
+    this.broadcast(msg);
   }
 
   endRound() {
@@ -254,24 +475,72 @@ class Room {
     const res = [...this.players.values()]
       .sort((a, b) => b.score - a.score || b.ko - a.ko || a.falls - b.falls)
       .map((p, i) => ({ id: p.id, name: p.name, ko: p.ko, falls: p.falls, score: p.score, stars: [5, 3, 2][i] || 1 }));
-    this.broadcast({ t: 'end', res, next: BREAK_TIME });
+    this.nextMode = this.computeNext();
+    this.jellies = [];
+    this.broadcast({ t: 'end', res, next: BREAK_TIME, mode: this.mode, nm: this.nextMode });
   }
 }
 
 /* ------------------------------------------------------------------ */
 /* Botlar: oda boş kalmasın diye basit yapay oyuncular                  */
 /* ------------------------------------------------------------------ */
+function nearestOther(room, p, filter) {
+  let best = null, bd = 1e9;
+  for (const o of room.players.values()) {
+    if (o === p || !o.alive || (filter && !filter(o))) continue;
+    const d = Math.hypot(o.x - p.x, o.z - p.z);
+    if (d < bd) { bd = d; best = o; }
+  }
+  return best ? { o: best, d: bd } : null;
+}
 function botThink(room, p, dt) {
   if (!p.alive) return;
   p.think = (p.think || 0) - dt;
   if (p.think > 0) return;
   p.think = rnd(0.15, 0.35);
-  const d0 = Math.hypot(p.x, p.z);
-  let tx = 0, tz = 0;
+  const d0 = Math.hypot(p.x, p.z), mode = room.mode;
+  let tx = 0, tz = 0, done = false;
+  const toward = (x, z) => { tx = x - p.x; tz = z - p.z; done = true; };
+  const away = (x, z) => { tx = p.x - x; tz = p.z - z; done = true; };
+  const near = nearestOther(room, p);
   // 1) kenara çok yakınsa merkeze dön
-  if (d0 > room.R - 2.2) { tx = -p.x; tz = -p.z; }
-  else {
-    // 2) kendinden küçük ve kenara yakın birini it, yoksa en yakın balona git
+  if (d0 > room.R - 2.2) { tx = -p.x; tz = -p.z; done = true; }
+  else if (mode === 'jelly') {
+    // düşecek jöleden kaç, önü kırık taşsa yön değiştir
+    for (const J of room.jellies) if (Math.hypot(J.x - p.x, J.z - p.z) < JELLY_PUSH + 1.2) { away(J.x, J.z); break; }
+    if (!done) {
+      let bb = null, bd = 1e9;
+      for (const b of room.bubbles) { const d = Math.hypot(b.x - p.x, b.z - p.z); if (d < bd && room.tileOk((b.x + p.x) / 2, (b.z + p.z) / 2)) { bd = d; bb = b; } }
+      if (bb) toward(bb.x, bb.z); else toward(0, 0);
+    }
+    const l = Math.hypot(tx, tz) || 1;
+    if (!room.tileOk(p.x + tx / l * 1.4, p.z + tz / l * 1.4)) {
+      for (let k = 0; k < 8; k++) { const a = rnd(0, Math.PI * 2); if (room.tileOk(p.x + Math.cos(a) * 1.6, p.z + Math.sin(a) * 1.6)) { tx = Math.cos(a); tz = Math.sin(a); break; } }
+    }
+  } else if (mode === 'egg') {
+    const E = room.egg;
+    if (E.holder === p.id) { if (near && near.d < 6) away(near.o.x, near.o.z); else toward(rnd(-3, 3), rnd(-3, 3)); if (d0 > room.R * 0.6) { tx += -p.x * .3; tz += -p.z * .3; } }
+    else if (E.holder == null) toward(E.x, E.z);
+    else { const h = room.players.get(E.holder); if (h) { toward(h.x, h.z); if (p.m >= POF_MIN + 0.3 && Math.hypot(h.x - p.x, h.z - p.z) < radiusOf(p.m) + 2.4 && Math.random() < 0.4) p.in.pof = true; } }
+  } else if (mode === 'balloon') {
+    const B = room.bl;
+    if (B.holder === p.id) { if (near) toward(near.o.x, near.o.z); }
+    else if (B.holder != null) { const h = room.players.get(B.holder); if (h && Math.hypot(h.x - p.x, h.z - p.z) < 7) { away(h.x, h.z); tx += -p.x * .08; tz += -p.z * .08; } }
+  } else if (mode === 'paint') {
+    // kendine ait olmayan en yakın taşa git
+    let bi = -1, bd = 1e9;
+    for (let k = 0; k < 14; k++) {
+      const i = (Math.random() * TILES.length) | 0, tl = TILES[i];
+      if (room.tv[i] === p.id || tl.d > room.R - 2) continue;
+      const d = Math.hypot(tl.x - p.x, tl.z - p.z) - (room.tv[i] > 0 ? 1.5 : 0);
+      if (d < bd) { bd = d; bi = i; }
+    }
+    if (p.target == null || room.tv[p.target] === p.id || Math.random() < 0.15) p.target = bi;
+    if (p.target >= 0) toward(TILES[p.target].x, TILES[p.target].z);
+    if (near && near.d < radiusOf(p.m) + 2.2 && p.m >= POF_MIN + 0.3 && Math.random() < 0.3) p.in.pof = true;
+  }
+  if (!done) {
+    // Ada Kapışması: kendinden küçük ve kenara yakın birini it, yoksa en yakın balona git
     let target = null, best = 1e9;
     for (const o of room.players.values()) {
       if (o === p || !o.alive || o.spawnT > 0) continue;
@@ -280,8 +549,8 @@ function botThink(room, p, dt) {
       const score = d + edge * 1.5 - (p.m - o.m) * 2 - (o.id === room.crown ? 4 : 0);
       if (p.m > o.m * 0.9 && d < 7 && score < best) { best = score; target = o; }
     }
-    if (target && Math.random() < 0.75) {
-      // rakibin arkasına değil, rakibi dışarı doğru itecek açıdan yaklaş
+    if (target && mode === 'island' && Math.random() < 0.75) {
+      // rakibi dışarı doğru itecek açıdan yaklaş
       const ox = target.x / (Math.hypot(target.x, target.z) || 1), oz = target.z / (Math.hypot(target.x, target.z) || 1);
       tx = target.x - ox * 0.6 - p.x; tz = target.z - oz * 0.6 - p.z;
       const d = Math.hypot(target.x - p.x, target.z - p.z);
@@ -293,7 +562,7 @@ function botThink(room, p, dt) {
     }
   }
   const l = Math.hypot(tx, tz) || 1;
-  const wob = rnd(-0.35, 0.35);
+  const wob = mode === 'jelly' ? rnd(-0.15, 0.15) : rnd(-0.35, 0.35);
   p.in.x = tx / l + wob; p.in.z = tz / l - wob;
 }
 
@@ -360,11 +629,17 @@ wss.on('connection', ws => {
         if (room.humans() >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'err', e: 'full' })); return; }
       } else room = findPublicRoom();
       me = newPlayer(m, ws);
-      ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase, time: room.t }));
+      if (!room.isPublic && room.host == null) room.host = me.id;
+      ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase, time: room.t, mode: room.mode, host: room.host, pick: room.pick, tv: room.tv }));
       room.addPlayer(me); room.balanceBots();
     } else if (m.t === 'in' && me) {
       me.in.x = clamp(+m.x || 0, -1, 1); me.in.z = clamp(+m.z || 0, -1, 1);
       if (m.p) me.in.pof = true;
+    } else if (m.t === 'mode' && me && room && !room.isPublic && room.host === me.id && (m.m === 'mix' || MODES.includes(m.m))) {
+      // Özel oda: oda sahibi oyunu seçer; seçince yeni tur hemen o oyunla başlar
+      room.pick = m.m;
+      room.nextMode = m.m === 'mix' ? room.computeNext() : m.m;
+      room.startRound();
     } else if (m.t === 'ping') ws.send(JSON.stringify({ t: 'pong', c: m.c }));
   });
   ws.on('close', () => {
