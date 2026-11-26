@@ -73,16 +73,17 @@ class WarRoom {
     this.players = new Map(); this.order = [];
     this.islands = []; this.huts = []; this.walls = []; this.sky = [];
     this.proj = null; this.pending = []; this.uid = 1; this.tick = 0;
-    this.phase = 'wait'; this.t = 1; this.elapsed = 0; this.ev = []; this.tilesDirty = false;
+    this.phase = 'wait'; this.t = 1; this.host = null; this.go = false; this.elapsed = 0; this.ev = []; this.tilesDirty = false;
   }
   humans() { let n = 0; for (const p of this.players.values()) if (!p.bot) n++; return n; }
   broadcast(m) { const s = JSON.stringify(m); for (const p of this.players.values()) if (p.ws && p.ws.readyState === 1) p.ws.send(s); }
   sendRoster() {
-    this.broadcast({ t: 'roster', list: [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, bot: p.bot })) });
+    this.broadcast({ t: 'roster', host: this.host, list: [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, bot: p.bot })) });
   }
   balanceBots() {
     const humans = this.humans(), bots = [...this.players.values()].filter(p => p.bot);
-    const want = humans === 0 ? 0 : Math.max(0, MIN_FILL - humans);
+    // özel odada kurucu 'Başlat'a basana kadar bot eklenmez, bekleme ekranında sadece arkadaşlar görünür
+    const want = humans === 0 || (!this.isPublic && !this.go) ? 0 : Math.max(0, MIN_FILL - humans);
     if (bots.length < want) {
       for (let i = bots.length; i < want; i++) {
         const used = new Set([...this.players.values()].map(p => p.name)), usedC = new Set([...this.players.values()].map(p => p.color));
@@ -96,10 +97,15 @@ class WarRoom {
       if (this.phase !== 'play') { bots.slice(want).forEach(b => this.players.delete(b.id)); this.sendRoster(); }
     }
   }
-  addPlayer(p) { this.players.set(p.id, p); this.sendRoster(); }
+  addPlayer(p) {
+    // aynı renkte iki Pof karışıklık yaratır: renk doluysa boştaki bir renge geç
+    const used = new Set([...this.players.values()].map(q => q.color));
+    if (used.has(p.color)) { const free = COLORS.filter(c => !used.has(c)); if (free.length) p.color = free[0]; }
+    this.players.set(p.id, p); if (!this.isPublic && !p.bot && this.host == null) this.host = p.id; this.sendRoster(); }
   removePlayer(id) {
     const p = this.players.get(id); if (!p) return;
     this.players.delete(id);
+    if (this.host === id) { const h = [...this.players.values()].find(q => !q.bot); this.host = h ? h.id : null; }
     if (this.phase === 'play' && this.turn && this.turn.id === id && !this.turn.shot) this.nextTurn();
     this.sendRoster();
   }
@@ -267,7 +273,7 @@ class WarRoom {
     this.ev = [];
     if (this.phase === 'wait') {
       this.t -= dt;
-      if (this.t <= 0 && this.humans() > 0) { this.balanceBots(); this.startRound(); }
+      if (this.t <= 0 && this.humans() > 0 && (this.isPublic || this.go)) { this.balanceBots(); this.startRound(); }
     } else if (this.phase === 'intro') {
       this.t -= dt;
       if (this.t <= 0) { this.phase = 'play'; this.nextTurn(); }
@@ -473,6 +479,7 @@ function attach(ws, m) {
       else if (q.t === 'aim') { if (room.myTurn(me)) me.aim = { a: +q.a || 0, p: clamp(+q.p || 0, 0, 1) }; }
       else if (q.t === 'fire') room.fire(me, q.a, q.p, q.item);
       else if (q.t === 'build') room.build(me, q.item);
+      else if (q.t === 'go') { if (me.id === room.host && room.phase === 'wait' && !room.go) { room.go = true; room.t = 0; } }
       else if (q.t === 'ping') ws.send(JSON.stringify({ t: 'pong', c: q.c }));
     },
     onClose() {

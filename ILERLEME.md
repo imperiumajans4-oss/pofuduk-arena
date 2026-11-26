@@ -16,5 +16,6 @@
 - [x] savas.html istemci (dokunmatik: sol %38 joystick, kalan alan sapan-nişan)
 - [x] ana menüye tuş (index.html, mor 'Ada Savaşı YENİ')
 - [x] telefonda kamera kadrajı (odak adaların dışına kaçmaz, sıra başında nişan sıfırlanır)
-- [ ] cila: ilk oyun ipucu, dokunmatik his, denge kontrolü
-- [ ] masaüstü + iPhone test → main'e birleştir (canlıya gider)
+- [x] arkadaş odası: bekleme kartı, kurucu 'Savaşı başlat' der, bot sonra eklenir; aynı renk çakışması giderildi
+- [x] testler: masaüstü, iPhone, 2 kişilik özel oda, sunucu simülasyonu (hata yok)
+- [x] main'e birleştirildi (canlı)

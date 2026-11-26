@@ -108,6 +108,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .res li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .res li .s{font-family:var(--display);font-size:17px}
 .res li.me{background:#fff;outline:2px solid var(--ink)}
+.wcode{font-family:var(--display);font-size:46px;letter-spacing:6px;color:var(--ink);margin:4px 0 2px}
+.wlist{list-style:none;display:flex;flex-wrap:wrap;justify-content:center;gap:6px;margin:10px 0 14px}
+.wlist li{display:flex;align-items:center;gap:6px;background:var(--card-2);border-radius:999px;padding:5px 11px;font-weight:800;font-size:14px}
+.wlist li i{width:10px;height:10px;border-radius:50%;display:inline-block}
+.wbtns{display:flex;flex-direction:column;gap:8px}
+.wnote{color:var(--muted);font-weight:800;font-size:13px;margin-top:8px}
 .earn{margin-top:6px;font-weight:800;color:#c98a00;font-size:15px}
 .next{margin-top:6px;font-weight:800;color:var(--muted);font-size:13px}
 .toast{position:fixed;left:50%;bottom:calc(120px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
@@ -167,6 +173,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </div>
 <div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div></div>
 <div class="overlay hidden" id="endc"><div class="card"><h2 data-i="over">Savaş bitti!</h2><ol class="res" id="res"></ol><div class="earn" id="earn"></div><div class="next" id="next"></div></div></div>
+<div class="overlay hidden" id="waitc"><div class="card"><h2 data-i="wtitle">Arkadaşlarını çağır</h2><p data-i="wsub">Bu kodu ya da linki paylaş, gelenler aşağıda görünür.</p>
+<div class="wcode" id="wcode"></div><ul class="wlist" id="wlist"></ul>
+<div class="wbtns"><button class="btn alt" id="wcopy" data-i="share">Linki kopyala</button><button class="btn" id="wgo" data-i="wgo">Savaşı başlat</button></div>
+<div class="wnote" id="wnote"></div></div></div>
 <div class="overlay hidden" id="conn"><div class="card"><h2 data-i="lost">Bağlantı koptu</h2><p data-i="lostp">İnternet bağlantını kontrol et ve tekrar dene.</p><button class="btn" id="retry" data-i="back2">Tekrar dene</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="loading hidden" id="loading"></div>
@@ -194,7 +204,7 @@ const T = {
     i_water: 'Su Balonu', i_melon: 'Karpuz Bombası', i_bee: 'Arı Kovanı', i_tp: 'Işınlanma Topu', i_stone: 'Taş (adayı büyüt)', i_hut: 'Mantar Ev (saklan)', i_wall: 'Jöle Duvar (kalkan)',
     free: 'bedava', need: '{n} 🫧 gerekiyor', built: '{a}: {b}', fell: '{a} düştü!', fellBy: '{b}, {a} adlı oyuncuyu düşürdü!', out: '{a} elendi!', youFell: 'Düştün!', youFellSub: 'Canın: {n}', popped: '{a} söndü!', youOut: 'Elendin!', youOutSub: 'Savaşın sonunu izle', miss: 'Iska!', timeout: '{a} süresini kaçırdı', tp: '{a} ışınlandı!',
     over: 'Savaş bitti!', earn: '+{n} ⭐ kazandın · Toplam {t} ⭐', nextin: 'Yeni savaş {n} sn sonra', lost: 'Bağlantı koptu', lostp: 'İnternet bağlantını kontrol et ve tekrar dene.', back2: 'Tekrar dene',
-    noroom: 'Bu kodla bir oda yok', full: 'Oda dolu', connecting: 'Sunucuya bağlanılıyor…', waking: 'Sunucu uyanıyor, ilk girişte 1 dakika kadar sürebilir…', you: 'Sen', alive: 'ayakta', bubbles: 'baloncuk', pick: '+1 🫧', go: 'Atış!' },
+    noroom: 'Bu kodla bir oda yok', full: 'Oda dolu', connecting: 'Sunucuya bağlanılıyor…', waking: 'Sunucu uyanıyor, ilk girişte 1 dakika kadar sürebilir…', you: 'Sen', alive: 'ayakta', bubbles: 'baloncuk', pick: '+1 🫧', go: 'Atış!', wtitle: 'Arkadaşlarını çağır', wsub: 'Bu kodu ya da linki paylaş, gelenler aşağıda görünür.', wgo: 'Savaşı başlat', wbots: 'Eksik yerleri botlar doldurur', whost: 'Oda kurucusu savaşı başlatacak…' },
   en: { tag: 'Aim · throw · smash', back: '← Main menu', play: 'Quick Play', create: 'Create room', withcode: 'Join with code', join: 'Join',
     rules: [['🏝️', '<b>Everyone has their own island.</b> On your turn you get 20 seconds.'], ['🎯', '<b>Drag, aim and release.</b> The further you pull, the further it flies.'], ['💥', 'Hits punch holes in islands. <b>Blasts and falls cost health</b>, run out and you are out.'], ['🫧', '<b>+2 bubbles</b> every turn, +1 for hitting floating bubbles. Spend them on items and growing your island.'], ['🌬️', 'Mind the wind, it bends your shot!'], ['🏆', 'Last one standing wins.']],
     room: 'Room', pub: 'Public room', copied: 'Link copied', share: 'Copy link', yourturn: 'Your turn!', turnof: 'Turn: {a}', wait: 'Waiting for players…', intro: 'Island War begins!', introSub: 'Protect your island, smash the others!',
@@ -202,7 +212,7 @@ const T = {
     i_water: 'Water Balloon', i_melon: 'Melon Bomb', i_bee: 'Beehive', i_tp: 'Teleport Ball', i_stone: 'Stone (grow island)', i_hut: 'Mushroom House (hide)', i_wall: 'Jelly Wall (shield)',
     free: 'free', need: 'Needs {n} 🫧', built: '{a}: {b}', fell: '{a} fell!', fellBy: '{b} knocked {a} off!', out: '{a} is out!', youFell: 'You fell!', youFellSub: 'Health: {n}', popped: '{a} popped!', youOut: 'You are out!', youOutSub: 'Watch the end of the war', miss: 'Miss!', timeout: '{a} ran out of time', tp: '{a} teleported!',
     over: 'War over!', earn: '+{n} ⭐ earned · Total {t} ⭐', nextin: 'Next war in {n} s', lost: 'Connection lost', lostp: 'Check your internet connection and try again.', back2: 'Try again',
-    noroom: 'No room with this code', full: 'Room is full', connecting: 'Connecting to server…', waking: 'Server is waking up, the first visit can take about a minute…', you: 'You', alive: 'standing', bubbles: 'bubbles', pick: '+1 🫧', go: 'Fire!' },
+    noroom: 'No room with this code', full: 'Room is full', connecting: 'Connecting to server…', waking: 'Server is waking up, the first visit can take about a minute…', you: 'You', alive: 'standing', bubbles: 'bubbles', pick: '+1 🫧', go: 'Fire!', wtitle: 'Invite your friends', wsub: 'Share this code or link, everyone who joins shows up below.', wgo: 'Start the war', wbots: 'Bots fill any empty spots', whost: 'The room owner will start the war…' },
 };
 const store = { get(k, d){ try { const v = localStorage.getItem('pof-' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v){ try { localStorage.setItem('pof-' + k, JSON.stringify(v)); } catch {} } };
@@ -437,6 +447,7 @@ $('#retry').onclick = () => location.reload();
 /* ---------------- ağ ---------------- */
 let ws = null, myId = null, inGame = false, phase = 'wait';
 const players = new Map();
+let isPub = true, hostId = null, roomCode = '', roomUrl = '';
 let state = null, turnId = null, turnLeft = 0, turnShot = false, wind = [0, 0], lastTurnSec = -1;
 function start(opts){
   audio();
@@ -454,19 +465,21 @@ function onMsg(m, slow){
     myId = m.id; inGame = true; phase = m.phase;
     scene.remove(preview); preview = null;
     $('#lobby').classList.add('hidden'); $('#hud').classList.remove('hidden');
+    isPub = m.pub; roomCode = m.code;
     $('#roomtxt').textContent = m.pub ? t('pub') : t('room') + ': ' + m.code;
     if (!m.pub){
-      const u = location.origin + location.pathname + '?oda=' + m.code; history.replaceState(null, '', '?oda=' + m.code);
+      const u = roomUrl = location.origin + location.pathname + '?oda=' + m.code; history.replaceState(null, '', '?oda=' + m.code);
       $('#roomchip').onclick = e => { if (e.target.id === 'mute') return; navigator.clipboard?.writeText(u).then(() => toast(t('copied'))).catch(() => {}); };
       toast(t('room') + ': ' + m.code + ' · ' + t('share'));
     }
     buildIslands(m.islands || []);
     if (m.phase === 'play') flash(t('spectate'), '');
-    else flash(t('wait'), '');
+    else if (m.pub) flash(t('wait'), '');
     buildBar();
     return;
   }
   if (m.t === 'roster'){
+    hostId = m.host ?? null;
     const ids = new Set(m.list.map(p => p.id));
     for (const [id, p] of players) if (!ids.has(id)){ scene.remove(p.obj); p.tag.remove(); players.delete(id); }
     for (const info of m.list){
@@ -475,6 +488,7 @@ function onMsg(m, slow){
       const tag = document.createElement('div'); tag.className = 'tag' + (info.id === myId ? ' me' : ''); tag.innerHTML = esc(info.id === myId ? t('you') : info.name) + '<span class="hpb"><i></i></span>'; $('#names').appendChild(tag);
       players.set(info.id, { info, obj, tag, x: 0, z: 0, y: 0, vx: 0, vz: 0, st: 0, hid: 0, bub: 0, a: 0, p: 0, isl: -1, ko: 0, hp: 100, yaw: 0, hopT: Math.random() * 5 });
     }
+    updateWait(true);
     return;
   }
   if (m.t === 'wr'){
@@ -484,7 +498,7 @@ function onMsg(m, slow){
   }
   if (m.t === 'end'){ phase = 'break'; showEnd(m.res, m.next); return; }
   if (m.t === 's'){
-    state = m; phase = m.ph;
+    state = m; if (phase !== m.ph){ phase = m.ph; updateWait(false); }
     for (const r of m.p){ const p = players.get(r[0]); if (!p) continue;
       Object.assign(p, { sx: r[1], sz: r[2], y: r[3], vx: r[4], vz: r[5], st: r[6], hid: r[7], bub: r[8], a: r[9], p: r[10], isl: r[11], ko: r[12], hp: r[13] });
       if (p.x === 0 && p.z === 0 || Math.hypot(p.x - p.sx, p.z - p.sz) > 6){ p.x = p.sx; p.z = p.sz; } }
@@ -628,6 +642,21 @@ function showEnd(res, next){
   const upd = () => { const s = Math.max(0, Math.ceil((until - performance.now()) / 1000)); $('#next').textContent = t('nextin', { n: s }); if (!s) clearInterval(showEnd._i); };
   upd(); showEnd._i = setInterval(upd, 250);
 }
+// özel oda bekleme kartı: kod, gelenler, kurucuya "Savaşı başlat"
+function updateWait(list){
+  const show = inGame && !isPub && phase === 'wait';
+  $('#waitc').classList.toggle('hidden', !show);
+  if (!show) return;
+  $('#wcode').textContent = roomCode;
+  if (list){
+    $('#wlist').innerHTML = [...players.values()].filter(p => !p.info.bot).map(p => `<li><i style="background:${p.info.color}"></i>${esc(p.info.id === myId ? t('you') : p.info.name)}${p.info.id === hostId ? ' 👑' : ''}</li>`).join('');
+  }
+  const host = hostId === myId;
+  $('#wgo').classList.toggle('hidden', !host);
+  $('#wnote').textContent = host ? t('wbots') : t('whost');
+}
+$('#wgo').onclick = () => { if (ws && ws.readyState === 1){ ws.send(JSON.stringify({ t: 'go' })); $('#wgo').disabled = true; } };
+$('#wcopy').onclick = () => { if (navigator.share && matchMedia('(pointer:coarse)').matches) navigator.share({ title: 'Pofuduk Arena', url: roomUrl }).catch(() => {}); else navigator.clipboard?.writeText(roomUrl).then(() => toast(t('copied'))).catch(() => {}); };
 function updateHud(){
   const cur = turnId != null ? players.get(turnId) : null, mineT = turnId === myId;
   const who = $('#who');
