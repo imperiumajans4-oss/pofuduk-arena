@@ -13,7 +13,8 @@ const MAX_PLAYERS = 6, MIN_FILL = 4;
 const G = 20, ELEV = 55 * Math.PI / 180;   // yerçekimi ve atış açısı
 const D_MIN = 3, D_MAX = 42;     // atış menzili
 const HEX = 0.95, RING_MAX = 4, RING_START = 3;
-const HEARTS = 3, RESPAWN = 1.6;   // her oyuncunun 3 canı var
+const HP_MAX = 100, FALL_DMG = 30, RESPAWN = 1.6;   // can puanı: patlamalar ve düşmek can götürür
+const DMG = { water: 22, melon: 34, bee: 12, mini: 9 };
 const START_BUB = 3, TURN_BUB = 2;
 const PRICE = { water: 0, melon: 3, bee: 4, tp: 3, stone: 3, hut: 4, wall: 2 };
 const BLAST = { water: 1.15, melon: 2.0, bee: 0.95, mini: 0.85 };
@@ -113,7 +114,7 @@ class WarRoom {
       const a = off + i / n * Math.PI * 2;
       const isl = { cx: r2(Math.cos(a) * R), cz: r2(Math.sin(a) * R), owner: p.id, color: p.color, cells: CELLS.map(c => c.ring <= RING_START ? 1 : 0) };
       this.islands.push(isl);
-      Object.assign(p, { isl: i, x: isl.cx, z: isl.cz, vx: 0, vz: 0, y: 0, vy: 0, alive: true, out: false, hp: HEARTS, fallT: 0, bub: START_BUB, ko: 0, score: 0, outAt: 0, huts: 0, aim: { a: Math.atan2(-isl.cz, -isl.cx), p: 0.5 } });
+      Object.assign(p, { isl: i, x: isl.cx, z: isl.cz, vx: 0, vz: 0, y: 0, vy: 0, alive: true, out: false, hp: HP_MAX, fallT: 0, dealt: 0, bub: START_BUB, ko: 0, score: 0, outAt: 0, huts: 0, aim: { a: Math.atan2(-isl.cz, -isl.cx), p: 0.5 } });
     });
     this.order = this.islands.map(i => i.owner);
     this.sky = []; for (let i = 0; i < SKY_BUBBLES; i++) this.sky.push(this.newSky());
@@ -138,7 +139,7 @@ class WarRoom {
     const wa = rnd(0, Math.PI * 2), ws = Math.random() < 0.2 ? 0 : rnd(0.6, 3.6);
     this.wind = { x: r2(Math.cos(wa) * ws), z: r2(Math.sin(wa) * ws) };
     this.turn = { id: p.id, t: TURN_TIME, shot: false, after: 0, bot: p.bot ? rnd(1.2, 2.4) : 0 };
-    p.bub += TURN_BUB;
+    p.bub += TURN_BUB; p.aim.p = 0;
     this.ev.push({ k: 'turn', id: p.id, wind: this.wind });
   }
   endRound() {
@@ -146,7 +147,7 @@ class WarRoom {
     const list = [...this.players.values()].filter(p => p.isl >= 0);
     for (const p of list) {
       const tiles = this.islands[p.isl] ? this.islands[p.isl].cells.reduce((a, b) => a + b, 0) : 0;
-      p.score = p.ko * 100 + (p.out ? 0 : 300 + tiles * 5 + p.hp * 50) + Math.round((p.outAt || this.elapsed) / 4);
+      p.score = p.ko * 100 + (p.dealt || 0) + (p.out ? 0 : 300 + tiles * 5 + p.hp * 2) + Math.round((p.outAt || this.elapsed) / 4);
     }
     const res = list.sort((a, b) => b.score - a.score).map((p, i) => ({ id: p.id, name: p.name, ko: p.ko, score: p.score, alive: !p.out, stars: [5, 3, 2][i] || 1 }));
     this.broadcast({ t: 'end', res, next: BREAK_TIME });
@@ -230,6 +231,9 @@ class WarRoom {
       if (d > R) continue;
       const k = (1 - d / R) * 0.7 + 0.3, a = d < 0.05 ? rnd(0, Math.PI * 2) : Math.atan2(dz, dx);
       p.vx += Math.cos(a) * PUSH[kind] * k; p.vz += Math.sin(a) * PUSH[kind] * k;
+      // hasar: merkeze ne kadar yakınsa o kadar çok
+      const n = Math.round((DMG[kind] || 20) * (0.35 + 0.65 * (1 - d / R)));
+      this.hurt(p, n, owner);
       if (owner !== p.id) p.lastHit = owner;
     }
   }
@@ -241,6 +245,19 @@ class WarRoom {
     if (best < 0) { p.out = true; p.outAt = this.elapsed; this.ev.push({ k: 'fall', id: p.id, by: null, hp: 0, out: true }); return; }
     Object.assign(p, { x: I.cx + CELLS[best].x, z: I.cz + CELLS[best].z, y: 0, vy: 0, vx: 0, vz: 0, alive: true, fallT: 0 });
     this.ev.push({ k: 'back', id: p.id });
+  }
+  hurt(p, n, by) {
+    if (p.out || n <= 0) return;
+    p.hp = Math.max(0, p.hp - n);
+    const o = by != null && by !== p.id ? this.players.get(by) : null;
+    if (o) o.dealt = (o.dealt || 0) + n;
+    this.ev.push({ k: 'dmg', id: p.id, n });
+    if (p.hp <= 0 && p.alive) {
+      // canı biten Pof "pof!" diye söner ve elenir
+      p.out = true; p.alive = false; p.vy = 6; p.outAt = this.elapsed;
+      if (o) o.ko++;
+      this.ev.push({ k: 'fall', id: p.id, by: o ? o.id : null, hp: 0, out: true, pop: true });
+    }
   }
   hidden(p) { return this.huts.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 0.9); }
 
@@ -263,7 +280,7 @@ class WarRoom {
       if (T) {
         const cur = this.players.get(T.id);
         if (!cur || cur.out) { if (!T.shot) { T.shot = true; T.after = 0.5; } }
-        if (cur && cur.bot && !T.shot) { T.bot -= dt; if (T.bot <= 0) botAct(this, cur); }
+        if (cur && cur.bot && !T.shot) { T.bot -= dt; botWalk(this, cur); if (T.bot <= 0) { cur.in.x = cur.in.z = 0; botAct(this, cur); } }
         if (!T.shot) { T.t -= dt; if (T.t <= 0) { T.shot = true; T.after = 0.3; this.ev.push({ k: 'timeout', id: T.id }); } }
         else if (!this.proj && !this.pending.length) { T.after -= dt; if (T.after <= 0) this.nextTurn(); }
       }
@@ -302,7 +319,7 @@ class WarRoom {
         if (Math.abs(along) < 1.3 && Math.abs(across) < 0.75) { const push = (0.75 - Math.abs(across)) * Math.sign(across || 1); p.x += -sa * push; p.z += ca * push; }
       }
       if (this.phase === 'play' && !this.ground(p.x, p.z)) {
-        p.alive = false; p.vy = 2; p.fallT = 0; p.hp--;
+        p.alive = false; p.vy = 2; p.fallT = 0; p.hp = Math.max(0, p.hp - FALL_DMG);
         const by = p.lastHit != null && p.lastHit !== p.id ? this.players.get(p.lastHit) : null;
         if (by) by.ko++;
         p.lastHit = null;
@@ -375,24 +392,61 @@ class WarRoom {
 }
 
 /* ---------------- botlar ---------------- */
+// Atışın nereye düşeceğini sunucudaki fizikle aynı şekilde hesapla (zemini düz kabul eder)
+function landing(sx, sz, a, pw, w) {
+  const d = D_MIN + pw * (D_MAX - D_MIN), v = speedFor(d), vh = v * Math.cos(ELEV);
+  let x = sx + Math.cos(a) * 0.7, z = sz + Math.sin(a) * 0.7, y = 1.4, vx = Math.cos(a) * vh, vz = Math.sin(a) * vh, vy = v * Math.sin(ELEV);
+  for (let i = 0; i < 400; i++) {
+    vx += w.x * TICK; vz += w.z * TICK; vy -= G * TICK;
+    x += vx * TICK; y += vy * TICK; z += vz * TICK;
+    if (y <= 0 && vy < 0) break;
+  }
+  return { x, z };
+}
+// Hedef noktaya düşecek açı ve gücü bul (birkaç denemede düzelterek)
+function solveAim(sx, sz, tx, tz, w) {
+  let ax = tx, az = tz, a = 0, pw = 0.5;
+  for (let k = 0; k < 8; k++) {
+    a = Math.atan2(az - sz, ax - sx);
+    pw = clamp((Math.hypot(ax - sx, az - sz) - D_MIN) / (D_MAX - D_MIN), 0.02, 1);
+    const L = landing(sx, sz, a, pw, w);
+    const ex = tx - L.x, ez = tz - L.z;
+    if (Math.hypot(ex, ez) < 0.2) break;
+    ax += ex; az += ez;
+  }
+  return { a, pw };
+}
+const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2.6;   // botlar da bazen ıskalasın
+// Bot sırası gelince önce adasının güvenli ortasına yürür
+function botWalk(room, p) {
+  const I = room.islands[p.isl]; if (!I) return;
+  let best = -1;
+  CELLS.forEach((c, k) => { if (I.cells[k] && (best < 0 || c.ring < CELLS[best].ring)) best = k; });
+  if (best < 0) return;
+  const tx = I.cx + CELLS[best].x, tz = I.cz + CELLS[best].z, d = Math.hypot(tx - p.x, tz - p.z);
+  if (d > 0.8) { p.in.x = (tx - p.x) / d; p.in.z = (tz - p.z) / d; } else p.in.x = p.in.z = 0;
+}
 function botAct(room, p) {
   const I = room.islands[p.isl], tiles = I.cells.reduce((a, b) => a + b, 0);
-  const holes = I.cells.some((v, k) => !v && CELLS[k].ring <= 2);
-  if (p.bub >= PRICE.stone && (holes || tiles < 14) && Math.random() < 0.6) return room.build(p, 'stone');
-  if (p.bub >= PRICE.wall && Math.random() < 0.1) return room.build(p, 'wall');
-  if (p.bub >= PRICE.hut && p.huts < 1 && Math.random() < 0.15) return room.build(p, 'hut');
-  const foes = [...room.players.values()].filter(o => o !== p && !o.out && o.isl >= 0);
+  const holes = CELLS.some((c, k) => !I.cells[k] && c.ring <= 2);
+  if (p.bub >= PRICE.stone && (holes || tiles < 20) && Math.random() < 0.7) return room.build(p, 'stone');
+  if (p.bub >= PRICE.hut && p.huts < 1 && tiles >= 25 && Math.random() < 0.12) return room.build(p, 'hut');
+  const foes = [...room.players.values()].filter(o => o !== p && !o.out && o.alive && o.isl >= 0);
   if (!foes.length) return room.fire(p, 0, 0.3, 'water');
-  const f = pick(foes);
-  // rüzgarın kaydırmasını kabaca hesaba kat, biraz da hata yap (bot kusursuz olmasın)
-  let tx = f.x - p.x, tz = f.z - p.z;
-  const d0 = Math.hypot(tx, tz), v = speedFor(clamp(d0, D_MIN, D_MAX)), T = 2 * v * Math.sin(ELEV) / G;
-  const w = room.wind || { x: 0, z: 0 };
-  tx -= 0.5 * w.x * T * T * 0.6; tz -= 0.5 * w.z * T * T * 0.6;
-  tx += rnd(-2.6, 2.6); tz += rnd(-2.6, 2.6);
-  const d = Math.hypot(tx, tz), pw = clamp((d - D_MIN) / (D_MAX - D_MIN), 0.05, 1);
-  const item = p.bub >= PRICE.bee && Math.random() < 0.25 ? 'bee' : p.bub >= PRICE.melon && Math.random() < 0.45 ? 'melon' : 'water';
-  room.fire(p, Math.atan2(tz, tx), pw, item);
+  // en zayıf (az canlı) ya da en yakın rakibi seç
+  foes.sort((a, b) => (a.hp - b.hp) * 0.04 + (Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)) * 0.05 + (Math.random() - 0.5) * 1.5);
+  const f = foes[0];
+  // saklanan rakip görünmez: o zaman adasının ortasına at
+  let tx = f.x, tz = f.z;
+  if (room.hidden(f)) { const FI = room.islands[f.isl]; tx = FI.cx; tz = FI.cz; }
+  // rakibi dışarı itmek için biraz içeriden (ada merkezi tarafından) vur
+  const FI = room.islands[f.isl], dc = Math.hypot(tx - FI.cx, tz - FI.cz) || 1;
+  tx -= (tx - FI.cx) / dc * 0.5; tz -= (tz - FI.cz) / dc * 0.5;
+  tx += gauss(); tz += gauss();
+  const { a, pw } = solveAim(p.x, p.z, tx, tz, room.wind || { x: 0, z: 0 });
+  const item = p.bub >= PRICE.bee && Math.random() < 0.22 ? 'bee' : p.bub >= PRICE.melon && Math.random() < 0.45 ? 'melon' : 'water';
+  p.aim = { a, p: pw };
+  room.fire(p, a, pw, item);
 }
 
 /* ---------------- bağlantı ---------------- */

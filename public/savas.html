@@ -66,7 +66,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .board li{display:flex;align-items:center;gap:6px;padding:2px 0;white-space:nowrap}
 .board li .d{width:10px;height:10px;border-radius:50%;flex:0 0 auto}
 .board li .n{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis}
-.board li .h{font-size:11px;letter-spacing:-1px}
+.board li .h{font-variant-numeric:tabular-nums;font-size:12px;color:var(--ink-2);min-width:24px;text-align:right}
 .board li.me{color:var(--accent)}
 .board li.out{opacity:.4;text-decoration:line-through}
 .board li.cur::before{content:"▸";color:var(--accent)}
@@ -113,6 +113,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .toast{position:fixed;left:50%;bottom:calc(120px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .loading{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);color:#fff;font-weight:800;font-size:13px;opacity:.85;text-align:center;width:90vw}
+.pts.dmg{color:#ff6b6b;font-size:26px}
+.hpb{display:block;width:44px;height:6px;margin:3px auto 0;border-radius:6px;background:rgba(0,0,0,.35);overflow:hidden}
+.hpb i{display:block;height:100%;border-radius:6px;background:#7bdc8c;transition:width .3s}
+.hpb i.low{background:#ff6b6b}
 .pts{position:absolute;left:0;top:0;font-family:var(--display);font-weight:800;font-size:22px;color:#bfefff;text-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;animation:pts 1s ease-out forwards;white-space:nowrap}
 @keyframes pts{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-60px}}
 @media (max-width:480px){ .it{width:44px} .it .ic{font-size:20px} .bub{min-width:36px;font-size:17px} .turn .who{font-size:18px} .chip .rt{display:none} }
@@ -184,19 +188,19 @@ const speedFor = d => Math.sqrt(d * G / Math.sin(2 * ELEV));
 /* ---------------- dil ---------------- */
 const T = {
   tr: { tag: 'Nişan al · fırlat · yık', back: '← Ana menü', play: 'Hızlı Oyna', create: 'Oda kur', withcode: 'Kodla katıl', join: 'Katıl',
-    rules: [['🏝️', '<b>Herkesin kendi adası var.</b> Sıra sana gelince 20 saniyen olur.'], ['🎯', '<b>Parmağını sürükle, nişan al, bırak.</b> Ne kadar geri çekersen o kadar uzağa gider.'], ['💥', 'Vurduğun yerde ada delinir. <b>Adasından düşen bir can kaybeder</b>, 3 canı biten elenir.'], ['🫧', 'Her sıra <b>+2 baloncuk</b>. Havadaki baloncukları vurursan +1. Baloncukla eşya al, adanı büyüt.'], ['🌬️', 'Rüzgara dikkat, atışını kaydırır!'], ['🏆', 'Son kalan kazanır.']],
+    rules: [['🏝️', '<b>Herkesin kendi adası var.</b> Sıra sana gelince 20 saniyen olur.'], ['🎯', '<b>Parmağını sürükle, nişan al, bırak.</b> Ne kadar geri çekersen o kadar uzağa gider.'], ['💥', 'Vurduğun yerde ada delinir. <b>Patlamalar ve düşmek can götürür</b>, canı biten elenir.'], ['🫧', 'Her sıra <b>+2 baloncuk</b>. Havadaki baloncukları vurursan +1. Baloncukla eşya al, adanı büyüt.'], ['🌬️', 'Rüzgara dikkat, atışını kaydırır!'], ['🏆', 'Son kalan kazanır.']],
     room: 'Oda', pub: 'Açık oda', copied: 'Link kopyalandı', share: 'Linki kopyala', yourturn: 'Senin sıran!', turnof: 'Sıra: {a}', wait: 'Oyuncular bekleniyor…', intro: 'Ada Savaşı başlıyor!', introSub: 'Kendi adanı koru, rakip adaları yık!',
     wind: 'Rüzgar', calm: 'Rüzgar yok', sec: '{n} sn', hintAim: 'Sürükle ve bırak: atış · sol: yürü', hintAimPc: 'Fareyle sürükle ve bırak: atış · WASD: yürü', hintWait: '{a} nişan alıyor…', spectate: 'Bu turu izliyorsun, sonraki turda adan hazır olacak',
     i_water: 'Su Balonu', i_melon: 'Karpuz Bombası', i_bee: 'Arı Kovanı', i_tp: 'Işınlanma Topu', i_stone: 'Taş (adayı büyüt)', i_hut: 'Mantar Ev (saklan)', i_wall: 'Jöle Duvar (kalkan)',
-    free: 'bedava', need: '{n} 🫧 gerekiyor', built: '{a}: {b}', fell: '{a} düştü!', fellBy: '{b}, {a} adlı oyuncuyu düşürdü!', out: '{a} elendi!', youFell: 'Düştün!', youFellSub: '{n} canın kaldı', youOut: 'Elendin!', youOutSub: 'Savaşın sonunu izle', miss: 'Iska!', timeout: '{a} süresini kaçırdı', tp: '{a} ışınlandı!',
+    free: 'bedava', need: '{n} 🫧 gerekiyor', built: '{a}: {b}', fell: '{a} düştü!', fellBy: '{b}, {a} adlı oyuncuyu düşürdü!', out: '{a} elendi!', youFell: 'Düştün!', youFellSub: 'Canın: {n}', popped: '{a} söndü!', youOut: 'Elendin!', youOutSub: 'Savaşın sonunu izle', miss: 'Iska!', timeout: '{a} süresini kaçırdı', tp: '{a} ışınlandı!',
     over: 'Savaş bitti!', earn: '+{n} ⭐ kazandın · Toplam {t} ⭐', nextin: 'Yeni savaş {n} sn sonra', lost: 'Bağlantı koptu', lostp: 'İnternet bağlantını kontrol et ve tekrar dene.', back2: 'Tekrar dene',
     noroom: 'Bu kodla bir oda yok', full: 'Oda dolu', connecting: 'Sunucuya bağlanılıyor…', waking: 'Sunucu uyanıyor, ilk girişte 1 dakika kadar sürebilir…', you: 'Sen', alive: 'ayakta', bubbles: 'baloncuk', pick: '+1 🫧', go: 'Atış!' },
   en: { tag: 'Aim · throw · smash', back: '← Main menu', play: 'Quick Play', create: 'Create room', withcode: 'Join with code', join: 'Join',
-    rules: [['🏝️', '<b>Everyone has their own island.</b> On your turn you get 20 seconds.'], ['🎯', '<b>Drag, aim and release.</b> The further you pull, the further it flies.'], ['💥', 'Hits punch holes in islands. <b>Fall off and you lose a heart</b>, lose all 3 and you are out.'], ['🫧', '<b>+2 bubbles</b> every turn, +1 for hitting floating bubbles. Spend them on items and growing your island.'], ['🌬️', 'Mind the wind, it bends your shot!'], ['🏆', 'Last one standing wins.']],
+    rules: [['🏝️', '<b>Everyone has their own island.</b> On your turn you get 20 seconds.'], ['🎯', '<b>Drag, aim and release.</b> The further you pull, the further it flies.'], ['💥', 'Hits punch holes in islands. <b>Blasts and falls cost health</b>, run out and you are out.'], ['🫧', '<b>+2 bubbles</b> every turn, +1 for hitting floating bubbles. Spend them on items and growing your island.'], ['🌬️', 'Mind the wind, it bends your shot!'], ['🏆', 'Last one standing wins.']],
     room: 'Room', pub: 'Public room', copied: 'Link copied', share: 'Copy link', yourturn: 'Your turn!', turnof: 'Turn: {a}', wait: 'Waiting for players…', intro: 'Island War begins!', introSub: 'Protect your island, smash the others!',
     wind: 'Wind', calm: 'No wind', sec: '{n} s', hintAim: 'Drag and release: throw · left side: walk', hintAimPc: 'Drag with the mouse and release: throw · WASD: walk', hintWait: '{a} is aiming…', spectate: 'You are watching this round, your island will be ready next round',
     i_water: 'Water Balloon', i_melon: 'Melon Bomb', i_bee: 'Beehive', i_tp: 'Teleport Ball', i_stone: 'Stone (grow island)', i_hut: 'Mushroom House (hide)', i_wall: 'Jelly Wall (shield)',
-    free: 'free', need: 'Needs {n} 🫧', built: '{a}: {b}', fell: '{a} fell!', fellBy: '{b} knocked {a} off!', out: '{a} is out!', youFell: 'You fell!', youFellSub: '{n} hearts left', youOut: 'You are out!', youOutSub: 'Watch the end of the war', miss: 'Miss!', timeout: '{a} ran out of time', tp: '{a} teleported!',
+    free: 'free', need: 'Needs {n} 🫧', built: '{a}: {b}', fell: '{a} fell!', fellBy: '{b} knocked {a} off!', out: '{a} is out!', youFell: 'You fell!', youFellSub: 'Health: {n}', popped: '{a} popped!', youOut: 'You are out!', youOutSub: 'Watch the end of the war', miss: 'Miss!', timeout: '{a} ran out of time', tp: '{a} teleported!',
     over: 'War over!', earn: '+{n} ⭐ earned · Total {t} ⭐', nextin: 'Next war in {n} s', lost: 'Connection lost', lostp: 'Check your internet connection and try again.', back2: 'Try again',
     noroom: 'No room with this code', full: 'Room is full', connecting: 'Connecting to server…', waking: 'Server is waking up, the first visit can take about a minute…', you: 'You', alive: 'standing', bubbles: 'bubbles', pick: '+1 🫧', go: 'Fire!' },
 };
@@ -468,8 +472,8 @@ function onMsg(m, slow){
     for (const info of m.list){
       if (players.has(info.id)) continue;
       const obj = makePof(info); obj.scale.setScalar(.72); obj.visible = false; scene.add(obj);
-      const tag = document.createElement('div'); tag.className = 'tag' + (info.id === myId ? ' me' : ''); tag.innerHTML = esc(info.id === myId ? t('you') : info.name) + '<span class="hp"></span>'; $('#names').appendChild(tag);
-      players.set(info.id, { info, obj, tag, x: 0, z: 0, y: 0, vx: 0, vz: 0, st: 0, hid: 0, bub: 0, a: 0, p: 0, isl: -1, ko: 0, hp: 3, yaw: 0, hopT: Math.random() * 5 });
+      const tag = document.createElement('div'); tag.className = 'tag' + (info.id === myId ? ' me' : ''); tag.innerHTML = esc(info.id === myId ? t('you') : info.name) + '<span class="hpb"><i></i></span>'; $('#names').appendChild(tag);
+      players.set(info.id, { info, obj, tag, x: 0, z: 0, y: 0, vx: 0, vz: 0, st: 0, hid: 0, bub: 0, a: 0, p: 0, isl: -1, ko: 0, hp: 100, yaw: 0, hopT: Math.random() * 5 });
     }
     return;
   }
@@ -501,7 +505,8 @@ function onEvent(e){
   const p = e.id != null ? players.get(e.id) : null;
   if (e.k === 'turn'){
     phase = 'play'; aim.p = 0; aim.drag = false;
-    if (e.id === myId){ flash(t('yourturn'), touch ? t('hintAim') : t('hintAimPc')); sfx.turn(); if (navigator.vibrate) try { navigator.vibrate(30); } catch {} if (PRICE[sel] > (p ? p.bub : 0)) sel = 'water'; }
+    { const q = players.get(e.id); if (q) q.p = 0; }
+    if (e.id === myId){ flash(t('yourturn'), ''); sfx.turn(); if (navigator.vibrate) try { navigator.vibrate(30); } catch {} if (PRICE[sel] > (p ? p.bub : 0)) sel = 'water'; }
   }
   else if (e.k === 'fire'){ sfx.fire(); }
   else if (e.k === 'boom'){
@@ -517,11 +522,13 @@ function onEvent(e){
   else if (e.k === 'build' && p){ spawnPuffs(p.x, p.z, 10, '#e7f8ef', 4, .6); sfx.build(); feed(t('built', { a: name(e.id), b: t('i_' + e.item) })); }
   else if (e.k === 'pick'){ sfx.pick(); const b = skyB.get(e.b); if (b){ spawnPuffs(b.position.x, b.position.z, 8, '#bfefff', 4, b.position.y); floatAt(b.position, t('pick')); } }
   else if (e.k === 'fall' && p){
-    feed(e.out ? t('out', { a: name(e.id) }) : e.by != null ? t('fellBy', { a: name(e.id), b: name(e.by) }) : t('fell', { a: name(e.id) }));
+    if (e.pop){ spawnPuffs(p.x, p.z, 26, p.info.color, 7, 1); spawnRing(p.x, p.z, 3, '#ffffff', .5); sfx.boom(false); }
+    feed(e.pop ? t('popped', { a: name(e.id) }) : e.out ? t('out', { a: name(e.id) }) : e.by != null ? t('fellBy', { a: name(e.id), b: name(e.by) }) : t('fell', { a: name(e.id) }));
     if (e.id === myId){ sfx.fall(); flash(e.out ? t('youOut') : t('youFell'), e.out ? t('youOutSub') : t('youFellSub', { n: e.hp })); }
   }
   else if (e.k === 'back' && p){ spawnRing(p.sx, p.sz, 2, '#ffffff', .4); p.x = p.sx; p.z = p.sz; }
   else if (e.k === 'tp' && p){ spawnRing(p.x, p.z, 2.5, '#a98bff', .5); spawnRing(e.x, e.z, 2.5, '#a98bff', .5); p.x = e.x; p.z = e.z; feed(t('tp', { a: name(e.id) })); sfx.pick(); }
+  else if (e.k === 'dmg' && p){ floatAt(v3.set(p.x, 1.9, p.z), '-' + e.n, 'dmg'); }
   else if (e.k === 'miss'){ feed(t('miss')); }
   else if (e.k === 'timeout'){ feed(t('timeout', { a: name(e.id) })); }
   else if (e.k === 'hut' || e.k === 'wallhit'){ /* görsel güncelleme durumdan gelir */ }
@@ -561,7 +568,7 @@ const stickEl = $('#stick'), knob = stickEl.firstElementChild;
 let stickId = null, stx = 0, sty = 0;
 function myTurnNow(){ const m = players.get(myId); return turnId === myId && !turnShot && m && m.st === 1 && phase === 'play'; }
 window.addEventListener('pointerdown', e => {
-  if (!inGame || e.target.closest('button') || e.target.closest('.bar')) return;
+  if (!inGame || (e.target.closest && (e.target.closest('button') || e.target.closest('.bar')))) return;
   audio();
   if (!myTurnNow()) return;
   if (e.pointerType === 'touch' && e.clientX < innerWidth * .38 && stickId === null){
@@ -606,9 +613,9 @@ function feed(s){ const d = document.createElement('div'); d.textContent = s; $(
 let flashT = 0;
 function flash(big, sm){ $('#cbig').textContent = big; $('#csm').textContent = sm; $('#center').classList.remove('hidden'); flashT = performance.now() + 2200; }
 const v3 = new THREE.Vector3();
-function floatAt(pos, txt){
+function floatAt(pos, txt, cls){
   v3.copy(pos).project(camera); if (v3.z > 1) return;
-  const d = document.createElement('div'); d.className = 'pts'; d.textContent = txt;
+  const d = document.createElement('div'); d.className = 'pts' + (cls ? ' ' + cls : ''); d.textContent = txt;
   d.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
   $('#names').appendChild(d); setTimeout(() => d.remove(), 1000);
 }
@@ -635,7 +642,7 @@ function updateHud(){
   // rüzgar oku ekranda: x sağ, z aşağı (kamera hep aynı yönden baktığı için)
   $('#windarr').style.transform = `rotate(${Math.atan2(wind[1], wind[0])}rad)`; $('#windarr').style.opacity = ws_ < .2 ? .3 : 1;
   const list = [...players.values()].filter(p => p.isl >= 0).sort((a, b) => (b.st ? 1 : 0) - (a.st ? 1 : 0) || b.hp - a.hp || b.ko - a.ko);
-  $('#board').innerHTML = list.map(p => `<li class="${p.info.id === myId ? 'me' : ''}${p.st === 0 ? ' out' : ''}${p.info.id === turnId ? ' cur' : ''}"><span class="d" style="background:${p.info.color}"></span><span class="n">${esc(name(p.info.id))}</span><span class="h">${'❤️'.repeat(Math.max(0, p.hp))}</span></li>`).join('');
+  $('#board').innerHTML = list.map(p => `<li class="${p.info.id === myId ? 'me' : ''}${p.st === 0 ? ' out' : ''}${p.info.id === turnId ? ' cur' : ''}"><span class="d" style="background:${p.info.color}"></span><span class="n">${esc(name(p.info.id))}</span><span class="h">${p.st === 0 ? '💨' : p.hp}</span></li>`).join('');
   const mine = players.get(myId);
   $('#hint').textContent = phase === 'play' && cur && !turnShot ? (mineT ? (touch ? t('hintAim') : t('hintAimPc')) : t('hintWait', { a: name(turnId) })) : '';
   if (mine && mine.isl < 0 && phase === 'play') $('#hint').textContent = t('spectate');
@@ -682,7 +689,7 @@ function frame(now){
       u.bodyMat.transparent = !!p.hid; u.bodyMat.opacity = p.hid ? .45 : 1;
       v3.set(p.x, p.y + 1.85 + hop * .7, p.z).project(camera);
       if (v3.z > 1 || hide) p.tag.style.display = 'none';
-      else { p.tag.style.display = ''; p.tag.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; p.tag.lastChild.textContent = '❤️'.repeat(Math.max(0, p.hp)); }
+      else { p.tag.style.display = ''; p.tag.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; const bar = p.tag.lastChild.firstChild; bar.style.width = clamp(p.hp, 0, 100) + '%'; bar.classList.toggle('low', p.hp <= 35); }
     }
     for (const b of skyB.values()){ const tt = b.userData.t; if (tt){ b.position.x = lerp(b.position.x, tt[0], .2); b.position.y = tt[1] + Math.sin(now / 600 + b.id) * .2; b.position.z = lerp(b.position.z, tt[2], .2); } b.rotation.y += dt; }
     if (projShown){ const tt = projShown.userData.t; projShown.position.lerp(v3.set(tt[0], tt[1], tt[2]), 1 - Math.pow(.0001, dt)); projShown.rotation.x += dt * 6; projShown.rotation.z += dt * 4;
@@ -703,6 +710,9 @@ function frame(now){
       focus.set(cur.x + Math.cos(aa) * reach * (ap > .02 ? 1 : 0), 0, cur.z + Math.sin(aa) * reach * (ap > .02 ? 1 : 0));
       zoom = 1 + ap * .55;
     } else focus.set(0, 0, 0), zoom = 1.6;
+    // odak hiçbir zaman adaların dışına (boş denize/bulutlara) kaçmasın
+    let arenaR = 6; for (const I of islands) arenaR = Math.max(arenaR, Math.hypot(I.cx, I.cz) + 5);
+    const fl = Math.hypot(focus.x, focus.z); if (fl > arenaR) focus.multiplyScalar(arenaR / fl);
     camLook.lerp(focus, 1 - Math.pow(.03, dt));
     camPos.set(camLook.x, (portrait ? 34 : 24) * zoom, camLook.z + (portrait ? 22 : 18) * zoom);
     camera.position.lerp(camPos, 1 - Math.pow(.03, dt));

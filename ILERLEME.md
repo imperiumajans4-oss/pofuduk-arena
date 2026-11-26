@@ -12,7 +12,9 @@
 
 ## Durum
 - [x] pofmodel.js (Pof 3D modeli ayrı modül)
-- [x] war.js sunucu (botlar dahil, 3 can, test simülasyonunda tur ~4-5 dk)
-- [ ] savas.html istemci
-- [ ] ana menüye tuş
-- [ ] test + main'e birleştir
+- [x] war.js sunucu (botlar dahil; can sistemi HP 100, düşme -30, 0'da elenir; bot nişanı fizik çözücü + gürültü)
+- [x] savas.html istemci (dokunmatik: sol %38 joystick, kalan alan sapan-nişan)
+- [x] ana menüye tuş (index.html, mor 'Ada Savaşı YENİ')
+- [x] telefonda kamera kadrajı (odak adaların dışına kaçmaz, sıra başında nişan sıfırlanır)
+- [ ] cila: ilk oyun ipucu, dokunmatik his, denge kontrolü
+- [ ] masaüstü + iPhone test → main'e birleştir (canlıya gider)
