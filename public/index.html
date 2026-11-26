@@ -677,6 +677,7 @@ function onMsg(m, slow){
   }
   if (m.t === 'round'){ phase = 'play'; finalOn = false; music.fast = false; arenaR = R_START; snaps.length = 0; resetTiles(); $('#endc').classList.add('hidden'); flash(t('newround'), ''); return; }
   if (m.t === 'end'){ phase = 'break'; showEnd(m.res, m.next); return; }
+  if (m.t === 'pong'){ rtt = lerp(rtt, performance.now() - m.c, .3); return; }
   if (m.t === 's'){
     m.at = performance.now(); snaps.push(m); if (snaps.length > 30) snaps.shift();
     phase = m.ph; timeLeft = m.tm; arenaR = m.R;
@@ -720,7 +721,11 @@ setInterval(() => {
   if (!ws || ws.readyState !== 1 || !inGame) return;
   ws.send(JSON.stringify({ t: 'in', x: +input.x.toFixed(2), z: +input.z.toFixed(2), p: input.pof ? 1 : 0 }));
   input.pof = false;
-}, 50);
+}, 33);
+// gecikmeyi ölç (ping): kendi Pof'unun tahmini için kullanılır
+let rtt = 120;
+const pred = { x: 0, z: 0, vx: 0, vz: 0, ok: false };
+setInterval(() => { if (ws && ws.readyState === 1 && inGame) ws.send(JSON.stringify({ t: 'ping', c: performance.now() })); }, 2000);
 
 /* =============================================================
    10) KONTROLLER: sol yarıda sanal joystick, sağda Pof! tuşu, klavye
@@ -886,16 +891,33 @@ function frame(now){
   } else {
     updateTiles(dt, now / 1000);
     updateBubbles(now);
-    const rt = now - 110;     // biraz geçmişi göster, hareket yumuşak olsun
+    const rt = now - 80;      // diğer oyuncular: biraz geçmişi göster, hareket yumuşak olsun
     for (const [id, p] of players){
       let s = sample(id, rt);
       if (!s) { p.obj.visible = false; p.tag.style.display = 'none'; continue; }
       if (id === myId){
-        // kendi Pof'unu en son bilinen konum + hız ile biraz ileri tahmin et (gecikme hissi azalsın)
+        // KENDİ POF'UN: parmağını oynattığın anda telefonda hareket eder (tahmin),
+        // sunucudan gelen gerçek konumla yavaşça düzeltilir. Böylece gecikme hissedilmez.
         const last = snaps[snaps.length - 1], row = last && last.p.find(r => r[0] === id);
-        if (row){ const age = Math.min(.12, (now - last.at) / 1000); s = { x: row[1] + row[5] * age, z: row[2] + row[6] * age, y: row[3], vx: row[5], vz: row[6] }; }
-        const k = 1 - Math.pow(.0001, dt);
-        if (Math.hypot(s.x - p.x, s.z - p.z) > 4 || p.st === 0) { p.x = s.x; p.z = s.z; } else { p.x = lerp(p.x, s.x, k); p.z = lerp(p.z, s.z, k); }
+        if (row){
+          const lead = Math.min(.35, (now - last.at) / 1000 + rtt / 2000);
+          const sx = row[1] + row[5] * lead, sz = row[2] + row[6] * lead;
+          if (!pred.ok || p.st === 0 || Math.hypot(sx - pred.x, sz - pred.z) > 3.5){ Object.assign(pred, { x: sx, z: sz, vx: row[5], vz: row[6], ok: p.st !== 0 }); }
+          else {
+            let ix = input.x, iz = input.z; const il = Math.hypot(ix, iz); if (il > 1){ ix /= il; iz /= il; }
+            const acc = 44 / Math.pow(p.m, .35);
+            pred.vx += ix * acc * dt; pred.vz += iz * acc * dt;
+            const drag = Math.exp(-5.5 * dt); pred.vx *= drag; pred.vz *= drag;
+            pred.x += pred.vx * dt; pred.z += pred.vz * dt;
+            // çarpma / Pof! gibi dış itmeler: sunucunun hızı çok farklıysa hızı da ona yaklaştır
+            const dvx = row[5] - pred.vx, dvz = row[6] - pred.vz;
+            if (Math.hypot(dvx, dvz) > 3){ const kv = 1 - Math.exp(-10 * dt); pred.vx += dvx * kv; pred.vz += dvz * kv; }
+            const kp = 1 - Math.exp(-4 * dt); pred.x += (sx - pred.x) * kp; pred.z += (sz - pred.z) * kp;
+          }
+          s = { x: pred.x, z: pred.z, y: row[3], vx: pred.vx, vz: pred.vz };
+          if (p.st === 0){ s = { x: row[1], z: row[2], y: row[3], vx: row[5], vz: row[6] }; pred.ok = false; }
+        }
+        p.x = s.x; p.z = s.z;
       } else { p.x = s.x; p.z = s.z; }
       p.y = s.y; p.vx = s.vx; p.vz = s.vz;
       const o = p.obj, u = o.userData; o.visible = true;
@@ -903,7 +925,9 @@ function frame(now){
       o.position.set(p.x, p.y, p.z); o.scale.setScalar(p.rs);
       // dönme: gittiği yöne bak
       const sp = Math.hypot(p.vx, p.vz);
-      if (sp > .4){ const target = Math.atan2(-p.vz, p.vx); let d = target - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.pow(.0005, dt)); }
+      const il = Math.hypot(input.x, input.z);
+      if (id === myId && il > .2 && p.st !== 0){ const target = Math.atan2(-input.z, input.x); let d = target - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.pow(.00002, dt)); }
+      else if (sp > .4){ const target = Math.atan2(-p.vz, p.vx); let d = target - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.pow(.0005, dt)); }
       o.rotation.y = p.yaw;
       // zıplayarak yürüme + basılma
       p.hopT += dt * (4 + sp * 1.1);
@@ -949,6 +973,7 @@ function frame(now){
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
+window.__pof = () => { const p = players.get(myId); return p && { x: p.x, z: p.z, st: p.st }; };   // test yardımcısı
 applyLang();
 requestAnimationFrame(frame);
 </script>

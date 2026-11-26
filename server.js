@@ -16,7 +16,7 @@ const VENDOR = path.join(__dirname, 'node_modules', 'three');
 /* Ayarlar: oyunun "hissini" değiştiren sayılar                        */
 /* ------------------------------------------------------------------ */
 const TICK = 1 / 30;            // fizik adımı (saniye)
-const SEND_EVERY = 2;           // her 2 adımda bir gönder => 15 mesaj/sn
+const SEND_EVERY = 1;           // her adımda gönder => 30 mesaj/sn (daha akıcı)
 const ROUND_TIME = +process.env.ROUND_TIME || 90; // tur süresi
 const BREAK_TIME = 7;           // turlar arası sonuç ekranı
 const R_START = 15, R_END = 6;  // platform yarıçapı (başta / sonda)
@@ -152,12 +152,12 @@ class Room {
       p.cd = Math.max(0, p.cd - dt); p.spawnT = Math.max(0, p.spawnT - dt);
       let ix = p.in.x, iz = p.in.z; const il = Math.hypot(ix, iz);
       if (il > 1) { ix /= il; iz /= il; }
-      const acc = 26 / Math.pow(p.m, 0.35);
+      const acc = 44 / Math.pow(p.m, 0.35);   // telefondaki tahminle aynı formül
       p.vx += ix * acc * dt; p.vz += iz * acc * dt;
-      const drag = Math.exp(-3.2 * dt);
+      const drag = Math.exp(-5.5 * dt);
       p.vx *= drag; p.vz *= drag;
-      const sp = Math.hypot(p.vx, p.vz), maxSp = 8.5 / Math.pow(p.m, 0.18);
-      if (sp > maxSp * 2.6) { p.vx *= maxSp * 2.6 / sp; p.vz *= maxSp * 2.6 / sp; }
+      const sp = Math.hypot(p.vx, p.vz);
+      if (sp > 22) { p.vx *= 22 / sp; p.vz *= 22 / sp; }
       p.x += p.vx * dt; p.z += p.vz * dt;
 
       // Pof!
