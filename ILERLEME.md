@@ -12,7 +12,7 @@
 
 ## Durum
 - [x] pofmodel.js (Pof 3D modeli ayrı modül)
-- [ ] war.js sunucu
+- [x] war.js sunucu (botlar dahil, 3 can, test simülasyonunda tur ~4-5 dk)
 - [ ] savas.html istemci
 - [ ] ana menüye tuş
 - [ ] test + main'e birleştir

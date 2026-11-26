@@ -7,6 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
+const war = require('./war');   // Ada Savaşı (ayrı oyun)
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC = path.join(__dirname, 'public');
@@ -615,11 +616,13 @@ const server = http.createServer((req, res) => {
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 2048 });
 wss.on('connection', ws => {
-  let me = null, room = null, msgs = 0;
+  let me = null, room = null, msgs = 0, warS = null;
   const rate = setInterval(() => { msgs = 0; }, 1000);
   ws.on('message', raw => {
     if (++msgs > 80) return; // saniyede 80'den fazla mesajı yok say
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (warS) return warS.onMessage(m);
+    if (m.t === 'join' && !me && m.game === 'war') { warS = war.attach(ws, m); return; }
     if (m.t === 'join' && !me) {
       let code = String(m.room || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
       if (m.create) { room = new Room(makeCode(), false); rooms.set(room.code, room); }
@@ -644,6 +647,7 @@ wss.on('connection', ws => {
   });
   ws.on('close', () => {
     clearInterval(rate);
+    if (warS) { warS.onClose(); return; }
     if (me && room) {
       room.removePlayer(me.id); room.balanceBots();
       if (room.humans() === 0) rooms.delete(room.code);
@@ -656,7 +660,7 @@ let last = Date.now(), acc = 0;
 setInterval(() => {
   const now = Date.now(); acc += (now - last) / 1000; last = now;
   if (acc > 0.25) acc = 0.25;
-  while (acc >= TICK) { for (const r of rooms.values()) r.step(TICK); acc -= TICK; }
+  while (acc >= TICK) { for (const r of rooms.values()) r.step(TICK); war.stepAll(); acc -= TICK; }
 }, 1000 * TICK / 2);
 
 server.listen(PORT, () => console.log('Pofuduk Arena çalışıyor: http://localhost:' + PORT));
