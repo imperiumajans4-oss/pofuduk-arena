@@ -112,6 +112,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pod{flex:1;max-width:110px;display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0}
 .pod .bar{width:100%;border-radius:12px 12px 6px 6px;display:grid;place-items:center;font:800 26px var(--display);color:#fff}
 .pod .nm{font-weight:800;font-size:13.5px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .sc{font-family:var(--display);font-weight:800;font-size:16px;line-height:1}
 .pod .ko{font-size:12px;color:var(--muted);font-weight:800}
 .endcard .mine{font-weight:800;color:var(--ink-2);font-size:14px}
 .endcard .next{margin-top:8px;font-weight:800;color:var(--muted);font-size:13px}
@@ -120,6 +121,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .toast{position:fixed;left:50%;bottom:calc(150px + var(--safe-b));transform:translateX(-50%);background:var(--ink);color:#fff;font-weight:800;font-size:13px;padding:8px 14px;border-radius:999px;opacity:0;transition:opacity .25s;pointer-events:none;white-space:nowrap}
 .toast.on{opacity:1}
 .loading{position:fixed;left:50%;bottom:calc(20px + var(--safe-b));transform:translateX(-50%);color:#fff;font-weight:800;font-size:13px;opacity:.85}
+.score{position:absolute;left:50%;top:calc(66px + var(--safe-t));transform:translateX(-50%);text-align:center;color:#fff;font-family:var(--display);font-weight:800;font-size:26px;line-height:1;text-shadow:0 3px 0 rgba(0,0,0,.25);transition:transform .15s}
+.score small{font:800 12px var(--body);margin-left:4px;color:#ffd9a8}
+.score.bump{transform:translateX(-50%) scale(1.25)}
+.timer.final{color:#ff6b6b;animation:pulse .5s infinite alternate}
+@keyframes pulse{to{transform:scale(1.12)}}
+.pts{position:absolute;left:0;top:0;font-family:var(--display);font-weight:800;font-size:20px;color:#fff;text-shadow:0 2px 0 rgba(0,0,0,.35);pointer-events:none;animation:pts 1s ease-out forwards;white-space:nowrap}
+.pts.gold{color:#ffe066;font-size:28px}
+@keyframes pts{0%{opacity:0;margin-top:0}15%{opacity:1}100%{opacity:0;margin-top:-60px}}
+.arrow{position:absolute;left:0;top:0;width:34px;height:34px;margin:-17px 0 0 -17px;pointer-events:none;display:none;filter:drop-shadow(0 2px 3px rgba(0,0,0,.4))}
+.arrow.k{width:44px;height:44px;margin:-22px 0 0 -22px}
+.stars{background:rgba(255,255,255,.92);color:var(--ink);border-radius:999px;padding:6px 11px;font-weight:800;font-size:14px;white-space:nowrap}
+.topr{display:flex;flex-direction:column;align-items:flex-end;gap:8px}
+.pk,.sw{position:relative}
+.lock{position:absolute;right:-4px;bottom:-6px;background:var(--ink);color:#fff;font:800 10px var(--body);padding:2px 5px;border-radius:999px;white-space:nowrap;pointer-events:none}
+.pk.locked svg,.sw.locked{opacity:.45}
+.endcard .earn{margin-top:6px;font-weight:800;color:#c98a00;font-size:15px}
 @media (max-height:780px){ .howto{display:none} .sheet{gap:9px;padding:14px} .btn{padding:10px 14px} }
 @media (max-height:640px){ .logo{font-size:36px} .logo small{margin-top:6px} }
 @media (min-width:760px){ .pofbtn{width:118px;height:118px} .pofbtn .core{width:96px;height:96px} }
@@ -137,8 +154,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div id="lobby">
   <div class="top">
     <h1 class="logo" id="logo">Pofuduk<br>Arena<small data-i="tag">Şiş · it · patlat</small></h1>
-    <div class="lang" role="group" aria-label="Dil / Language">
-      <button data-lang="tr" aria-pressed="true">TR</button><button data-lang="en" aria-pressed="false">EN</button>
+    <div class="topr">
+      <div class="lang" role="group" aria-label="Dil / Language">
+        <button data-lang="tr" aria-pressed="true">TR</button><button data-lang="en" aria-pressed="false">EN</button>
+      </div>
+      <div class="stars" id="starsTop">⭐ 0</div>
     </div>
   </div>
   <div class="sheet">
@@ -170,6 +190,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="timer" id="timer">1:30<small id="timersub"></small></div>
     <div class="board"><ol id="board"></ol></div>
   </div>
+  <div class="score" id="score">0<small></small></div>
+  <svg class="arrow k" id="arrK" viewBox="0 0 40 40"><path d="M20 3 L35 34 L20 26 L5 34 Z" fill="#ffc53d" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/></svg>
+  <svg class="arrow" id="arrR" viewBox="0 0 40 40"><path d="M20 4 L34 33 L20 25 L6 33 Z" fill="#fff" stroke="#2b2140" stroke-width="2.5" stroke-linejoin="round"/></svg>
   <div class="feed" id="feed" aria-live="polite"></div>
   <div class="stick hidden" id="stick"><i></i></div>
   <div class="stickhint" id="stickhint" data-i="stickhint">Sol tarafta sürükle: hareket et</div>
@@ -179,7 +202,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   </button>
 </div>
 <div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div></div>
-<div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="next" id="next"></div></div></div>
+<div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><div class="next" id="next"></div></div></div>
 <div id="conn" class="hidden"><div class="endcard"><h2 data-i="lost">Bağlantı koptu</h2><p data-i="lostp">İnternet bağlantını kontrol et ve tekrar dene.</p><button class="btn" id="retry" data-i="back">Ana ekrana dön</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="loading hidden" id="loading"></div>
@@ -193,26 +216,26 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;   // sunucudakiyle aynı formül
-const POF_MIN = 1.5, M_MAX = 5, R_START = 15;
+const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
 
 /* =============================================================
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
   tr: { tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Hızlı Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
-    howto:'<b>Baloncukları ye</b>, şiş ve büyü. Büyük Pof daha sert iter. <b>Pof!</b> tuşu etrafındakileri savurur ama seni küçültür. Rakipleri platformdan düşür!',
+    howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Rakibi adadan düşür (+100), <b>taçlıyı</b> düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof!', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
-    roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} düşürme', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
+    roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
-    pofready:'hazır', pofneed:'balon ye', tip:'Baloncukları ye, şiş, rakipleri it!', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme' },
+    pofready:'hazır', pofneed:'balon ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme' },
   en: { tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Quick Play', create:'Create room', withcode:'Join with code', join:'Join',
-    howto:'<b>Eat bubbles</b> to puff up and grow. A bigger Puff pushes harder. The <b>Pof!</b> button blasts everyone nearby but shrinks you. Knock rivals off the platform!',
+    howto:'<b>Eat bubbles</b> (+1), grow and get spikes. Knock rivals off (+100), knock out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof!', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
-    roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} knockouts', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
+    roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
-    pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, puff up, push rivals off!', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs' },
+    pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs' },
 };
 const store = { get(k, d){ try { const v = localStorage.getItem('pof-' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v){ try { localStorage.setItem('pof-' + k, JSON.stringify(v)); } catch {} } };
@@ -390,6 +413,15 @@ function makeHat(kind){
   return g;
 }
 // Pof modeli: +x yönüne bakar
+const STAGES = [1, 1.6, 2.6, 3.8];
+const stageOf = m => m >= STAGES[3] ? 4 : m >= STAGES[2] ? 3 : m >= STAGES[1] ? 2 : 1;
+function setStage(root, st){
+  const u = root.userData, P = u.parts;
+  P.ring.visible = st >= 2; P.spikes.visible = st >= 3; P.bands.visible = st >= 3; P.orbit.visible = st >= 4;
+  P.spikes.scale.setScalar(st >= 4 ? 1.45 : 1);
+  u.stage = st; u.baseEmissive = st >= 2 ? .1 + (st - 2) * .06 : 0;
+  u.bodyMat.emissive.copy(u.col); u.bodyMat.emissiveIntensity = u.baseEmissive;
+}
 function makePof(o){
   const root = new THREE.Group();
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#2b1a45', transparent: true, opacity: .28, depthWrite: false }));
@@ -414,9 +446,42 @@ function makePof(o){
   const hat = makeHat(o.hat); sq.add(hat); hat.position.y += 1;
   const feet = [];
   for (const s of [-1, 1]){ const f = new THREE.Mesh(G.foot, new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.72), roughness: .6 })); f.scale.set(1.3, .6, 1); f.position.set(.15, .12, s * .42); f.castShadow = true; root.add(f); feet.push(f); }
-  root.userData = { hop, sq, face, pupils, feet, shadow, hat, prop: hat.getObjectByName('prop'), bodyMat };
+  // --- Evrim parçaları (aşamaya göre görünür) ---
+  const neonCol = col.clone().lerp(new THREE.Color('#ffffff'), .35);
+  const neonMat = new THREE.MeshBasicMaterial({ color: neonCol, toneMapped: false });
+  const ring = new THREE.Mesh(new THREE.TorusGeometry(1.05, .07, 8, 40), neonMat); ring.rotation.x = PI / 2; ring.position.y = .1; root.add(ring);
+  const spikes = new THREE.Group(); spikes.position.y = 1; sq.add(spikes);
+  const spikeMat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#ffffff'), .45), roughness: .4, emissive: neonCol, emissiveIntensity: .35 });
+  const spikeGeo = new THREE.ConeGeometry(.17, .46, 10); spikeGeo.translate(0, .23, 0);
+  const up = new THREE.Vector3(0, 1, 0);
+  for (let i = 0; i < 11; i++){
+    const a = (i / 11) * TAU * 1.0, el = i % 2 ? .55 : 1.05;          // sırt ve tepe
+    const n = new THREE.Vector3(Math.cos(a) * Math.sin(el), Math.cos(el), Math.sin(a) * Math.sin(el));
+    if (n.x > .35) continue;                                        // yüzün önüne diken koyma
+    const sp = new THREE.Mesh(spikeGeo, spikeMat); sp.position.copy(n).multiplyScalar(.9); sp.quaternion.setFromUnitVectors(up, n); sp.castShadow = true; spikes.add(sp);
+  }
+  const bands = new THREE.Group(); bands.position.y = 1; sq.add(bands);
+  for (const r of [-.35, .35]){ const b = new THREE.Mesh(new THREE.TorusGeometry(1.005, .03, 6, 48), neonMat); b.rotation.set(PI / 2 + r, 0, r * .6); bands.add(b); }
+  const orbit = new THREE.Group(); orbit.position.y = 1; root.add(orbit);
+  for (let i = 0; i < 6; i++){ const o = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), neonMat); const a = i / 6 * TAU; o.position.set(Math.cos(a) * 1.65, Math.sin(a * 2) * .3, Math.sin(a) * 1.65); orbit.add(o); }
+  const parts = { ring, spikes, bands, orbit };
+  root.userData = { hop, sq, face, pupils, feet, shadow, hat, prop: hat.getObjectByName('prop'), bodyMat, parts, col };
+  setStage(root, 1);
   return root;
 }
+
+// Taç: o an en çok puanı olan Pof'un üstünde süzülür
+const kingCrown = new THREE.Group();
+{
+  const gm = new THREE.MeshStandardMaterial({ color: '#ffc53d', metalness: .6, roughness: .25, emissive: '#ffb020', emissiveIntensity: .6 });
+  const band = new THREE.Mesh(new THREE.CylinderGeometry(.5, .52, .3, 24, 1, true), gm); band.material.side = THREE.DoubleSide; kingCrown.add(band);
+  for (let i = 0; i < 5; i++){ const a = i / 5 * TAU, sp = new THREE.Mesh(new THREE.ConeGeometry(.12, .34, 8), gm); sp.position.set(Math.cos(a) * .5, .3, Math.sin(a) * .5); kingCrown.add(sp);
+    const g = new THREE.Mesh(new THREE.SphereGeometry(.07, 8, 6), new THREE.MeshBasicMaterial({ color: '#ffffff', toneMapped: false })); g.position.set(Math.cos(a) * .5, .48, Math.sin(a) * .5); kingCrown.add(g); }
+  const halo = new THREE.Mesh(new THREE.RingGeometry(.55, .75, 32), new THREE.MeshBasicMaterial({ color: '#ffe066', transparent: true, opacity: .45, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+  halo.rotation.x = PI / 2; halo.position.y = -.05; kingCrown.add(halo);
+  kingCrown.visible = false; scene.add(kingCrown);
+}
+let crownId = null;
 
 /* =============================================================
    6) EFEKTLER: Pof! şok dalgası, çarpma yıldızı, balon patlaması
@@ -463,14 +528,47 @@ const sfx = {
   fall: () => tone(600, 120, .6, 'sine', .14),
   ko: () => { tone(660, 660, .08, 'square', .06); tone(880, 880, .12, 'square', .06, .08); },
   tick: () => tone(1200, 1200, .05, 'square', .05),
+  level: () => { [523, 659, 784, 1046].forEach((f, i) => tone(f, f, .14, 'triangle', .1, i * .07)); },
+  crown: () => { [784, 988, 1175].forEach((f, i) => tone(f, f * 1.01, .2, 'sine', .1, i * .09)); },
+  final: () => { tone(220, 880, .5, 'sawtooth', .08); },
 };
+// Arka plan müziği: küçük, neşeli bir döngü (dosya yok, telefonda üretiliyor)
+const music = { on: false, step: 0, next: 0, fast: false };
+const BASS = [131, 131, 165, 165, 175, 175, 147, 196], MEL = [523, 587, 659, 784, 880, 784, 659, 587];
+function musicTick(){
+  if (!music.on || muted || !actx) return;
+  const spb = 60 / (music.fast ? 138 : 108) / 2;                    // sekizlik nota süresi
+  while (music.next < actx.currentTime + .25){
+    const st = music.step, t0 = Math.max(music.next, actx.currentTime);
+    const o = actx.createOscillator(), g = actx.createGain();
+    if (st % 2 === 0){ o.type = 'triangle'; o.frequency.value = BASS[(st >> 2) % 8]; g.gain.setValueAtTime(.07, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + spb * 1.8); }
+    else if ((st * 7) % 5 < 3){ o.type = 'sine'; o.frequency.value = MEL[(st * 3 + (st >> 3)) % 8]; g.gain.setValueAtTime(.035, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + spb * .9); }
+    else { g.gain.value = 0; }
+    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + spb * 2);
+    music.step++; music.next = t0 + spb;
+  }
+}
+setInterval(musicTick, 80);
 $('#mute').textContent = muted ? '🔇' : '🔊';
 $('#mute').onclick = () => { muted = !muted; store.set('muted', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; };
 
 /* =============================================================
    8) LOBİ: isim, renk, şapka, göz seçimi + canlı önizleme
    ============================================================= */
-const me = { name: store.get('name', ''), color: store.get('color', COLORS[(Math.random() * COLORS.length) | 0]), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'round') };
+// Yıldız ve kilitler: bazı renk/şapka/gözler yıldızla açılır (bu cihazda saklanır)
+const PRICE = {
+  c: { '#ff6b8b': 0, '#ffb347': 0, '#7bdc8c': 0, '#5ec8f2': 0, '#ffe066': 4, '#8d7bff': 6, '#ff8ad8': 8, '#f4f1ea': 12 },
+  h: { none: 0, cap: 0, flower: 5, propeller: 10, horns: 15, crown: 25 },
+  e: { round: 0, sleepy: 4, angry: 6 },
+};
+let stars = store.get('stars', 0);
+const owned = new Set(store.get('owned', []));
+const has = (k, v) => PRICE[k][v] === 0 || owned.has(k + ':' + v);
+function showStars(){ $('#starsTop').textContent = '⭐ ' + stars; }
+const me = { name: store.get('name', ''), color: store.get('color', '#ff6b8b'), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'round') };
+if (!has('c', me.color)) me.color = '#ff6b8b';
+if (!has('h', me.hat)) me.hat = 'none';
+if (!has('e', me.eyes)) me.eyes = 'round';
 const HAT_SVG = {
   none: '<circle cx="16" cy="18" r="10" fill="none" stroke="#b9acd0" stroke-width="2.5" stroke-dasharray="4 3"/>',
   cap: '<path d="M6 20a10 9 0 0 1 20 0z" fill="#ff4d5e"/><path d="M18 20h11a2 2 0 0 1-2 3H18z" fill="#d63a4b"/><circle cx="16" cy="10.5" r="1.6" fill="#fff"/>',
@@ -485,9 +583,12 @@ const EYE_SVG = {
   angry: '<ellipse cx="11" cy="17" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="17" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="18" r="2.6" fill="#1d1530"/><circle cx="21" cy="18" r="2.6" fill="#1d1530"/><path d="M6 8l9 3M26 8l-9 3" stroke="#1d1530" stroke-width="2.6" stroke-linecap="round"/>',
 };
 function buildPickers(){
-  $('#colors').innerHTML = COLORS.map(c => `<button class="sw" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${c === me.color}"></button>`).join('');
-  $('#hats').innerHTML = HATS.map(h => `<button class="pk" data-h="${h}" aria-label="${h}" aria-pressed="${h === me.hat}"><svg viewBox="0 0 32 32">${HAT_SVG[h]}</svg></button>`).join('');
-  $('#eyes').innerHTML = EYES.map(e => `<button class="pk" data-e="${e}" aria-label="${e}" aria-pressed="${e === me.eyes}"><svg viewBox="0 0 32 32">${EYE_SVG[e]}</svg></button>`).join('');
+  const lk = (k, v) => has(k, v) ? '' : `<span class="lock">🔒 ${PRICE[k][v]}</span>`;
+  const lc = (k, v) => has(k, v) ? '' : ' locked';
+  $('#colors').innerHTML = COLORS.map(c => `<button class="sw${lc('c', c)}" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${c === me.color}">${lk('c', c)}</button>`).join('');
+  $('#hats').innerHTML = HATS.map(h => `<button class="pk${lc('h', h)}" data-h="${h}" aria-label="${h}" aria-pressed="${h === me.hat}"><svg viewBox="0 0 32 32">${HAT_SVG[h]}</svg>${lk('h', h)}</button>`).join('');
+  $('#eyes').innerHTML = EYES.map(e => `<button class="pk${lc('e', e)}" data-e="${e}" aria-label="${e}" aria-pressed="${e === me.eyes}"><svg viewBox="0 0 32 32">${EYE_SVG[e]}</svg>${lk('e', e)}</button>`).join('');
+  showStars();
 }
 buildPickers();
 $('#nm').value = me.name;
@@ -495,6 +596,15 @@ $('#nm').placeholder = 'Pof' + (100 + (Math.random() * 900 | 0));
 $('#nm').oninput = () => { me.name = $('#nm').value; store.set('name', me.name); };
 $('.sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
+  const kind = b.dataset.c ? 'c' : b.dataset.h ? 'h' : b.dataset.e ? 'e' : null;
+  if (kind){
+    const v = b.dataset.c || b.dataset.h || b.dataset.e;
+    if (!has(kind, v)){
+      const cost = PRICE[kind][v];
+      if (stars < cost){ toast(t('need', { n: cost })); return; }
+      stars -= cost; owned.add(kind + ':' + v); store.set('stars', stars); store.set('owned', [...owned]); toast(t('unlocked')); audio(); sfx.level();
+    }
+  }
   if (b.dataset.c){ me.color = b.dataset.c; store.set('color', me.color); }
   else if (b.dataset.h){ me.hat = b.dataset.h; store.set('hat', me.hat); }
   else if (b.dataset.e){ me.eyes = b.dataset.e; store.set('eyes', me.eyes); }
@@ -523,7 +633,7 @@ $('#code').onkeydown = e => { if (e.key === 'Enter') $('#joinbtn').click(); };
 let ws = null, myId = null, roomCode = '', roomPublic = true, inGame = false;
 const players = new Map();       // id -> {info, obj, tag, snaps:[], ...}
 const snaps = [];                // gelen dünya durumları (ara değer için)
-let phase = 'play', timeLeft = 90, lastSec = -1;
+let phase = 'play', timeLeft = 90, lastSec = -1, finalOn = false, lastScore = 0;
 function start(opts){
   audio();
   const name = (me.name || '').trim() || $('#nm').placeholder;
@@ -549,7 +659,7 @@ function onMsg(m, slow){
       $('#roomchip').onclick = e => { if (e.target.id === 'mute') return; navigator.clipboard?.writeText(u).then(() => toast(t('copied'))).catch(() => {}); };
       toast(t('room') + ': ' + roomCode + ' · ' + t('share'));
     }
-    snaps.length = 0; resetTiles();
+    snaps.length = 0; resetTiles(); music.on = true; finalOn = m.phase === 'play' && m.time <= 20; music.fast = finalOn;
     setTimeout(() => flash(t('go'), t('tip')), 300);
     return;
   }
@@ -561,23 +671,33 @@ function onMsg(m, slow){
       const obj = makePof(info); scene.add(obj);
       const tag = document.createElement('div'); tag.className = 'tag' + (info.id === myId ? ' me' : ''); tag.textContent = info.name; $('#names').appendChild(tag);
       obj.visible = false;
-      players.set(info.id, { info, obj, tag, x: 0, z: 0, y: 0, m: 1, rs: radiusOf(1), yaw: 0, vx: 0, vz: 0, ko: 0, st: 1, cd: 0, hopT: Math.random() * 5, squash: 0, prevAlive: true });
+      players.set(info.id, { info, obj, tag, x: 0, z: 0, y: 0, m: 1, rs: radiusOf(1), yaw: 0, vx: 0, vz: 0, ko: 0, score: 0, st: 1, cd: 0, hopT: Math.random() * 5, squash: 0, prevAlive: true });
     }
     return;
   }
-  if (m.t === 'round'){ phase = 'play'; resetTiles(); $('#endc').classList.add('hidden'); flash(t('newround'), ''); return; }
+  if (m.t === 'round'){ phase = 'play'; finalOn = false; music.fast = false; arenaR = R_START; snaps.length = 0; resetTiles(); $('#endc').classList.add('hidden'); flash(t('newround'), ''); return; }
   if (m.t === 'end'){ phase = 'break'; showEnd(m.res, m.next); return; }
   if (m.t === 's'){
     m.at = performance.now(); snaps.push(m); if (snaps.length > 30) snaps.shift();
     phase = m.ph; timeLeft = m.tm; arenaR = m.R;
     syncBubbles(m.b);
-    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; } }
+    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; } }
+    crownId = m.cr ?? null;
+    if (m.ph === 'play' && m.tm <= 20 && !finalOn){ finalOn = true; music.fast = true; flash(t('final'), t('finalSub')); sfx.final(); }
     if (m.ev) for (const e of m.ev) onEvent(e);
   }
 }
 function onEvent(e){
   const p = e.id != null ? players.get(e.id) : null;
-  if (e.k === 'eat' && p){ p.squash = .25; spawnPuffs(p.x, p.z, 4, e.big ? '#ffd76a' : '#bfefff', 2.5, radiusOf(p.m) * 1.2); if (e.id === myId) sfx.eat(e.big); }
+  if (e.k === 'eat' && p){ p.squash = .25; spawnPuffs(p.x, p.z, 4, e.big ? '#ffd76a' : '#bfefff', 2.5, radiusOf(p.m) * 1.2); if (e.id === myId){ sfx.eat(e.big); if (e.n) floatPts(p, e.n, e.big); } }
+  else if (e.k === 'stage' && p){
+    spawnRing(p.x, p.z, 3.5, p.info.color, .6, .15); spawnPuffs(p.x, p.z, 10, '#ffffff', 5, radiusOf(p.m));
+    if (e.id === myId){ sfx.level(); flash(t('st' + e.s), t('stSub')); }
+  }
+  else if (e.k === 'crown' && p){
+    feed(t('newking', { a: p.info.name }));
+    if (e.id === myId){ sfx.crown(); flash(t('youking'), t('youkingSub')); }
+  }
   else if (e.k === 'pof' && p){
     spawnRing(p.x, p.z, e.reach, '#ffffff', .45); spawnRing(p.x, p.z, e.reach * .8, p.info.color, .55, .2); spawnPuffs(p.x, p.z, 14, '#ffffff', 7, radiusOf(p.m));
     p.squash = -.5;
@@ -588,9 +708,10 @@ function onEvent(e){
   else if (e.k === 'ko'){
     const w = players.get(e.who), b = e.by != null ? players.get(e.by) : null;
     if (!w) return;
-    feed(b ? t('ko', { a: b.info.name, b: w.info.name }) : t('selfko', { b: w.info.name }));
+    feed(b ? (e.king ? t('kingko', { a: b.info.name }) : t('ko', { a: b.info.name, b: w.info.name })) : t('selfko', { b: w.info.name }));
     if (e.who === myId){ sfx.fall(); fellAt = performance.now(); }
-    else if (e.by === myId) sfx.ko();
+    else if (e.by === myId){ sfx.ko(); if (e.king) sfx.crown(); }
+    if (b && e.n) floatPts(b, e.n, true);
   }
 }
 // giriş: telefondan 20 kez/sn "şu yöne gitmek istiyorum" gönder
@@ -645,17 +766,26 @@ function feed(s){ const d = document.createElement('div'); d.textContent = s; $(
 let flashT = 0;
 function flash(big, sm){ $('#cbig').textContent = big; $('#csm').textContent = sm; $('#center').classList.remove('hidden'); flashT = performance.now() + 2200; }
 let fellAt = 0;
+function floatPts(p, n, gold){
+  v3.set(p.x, (p.rs || .7) * 2.2 + .3, p.z).project(camera);
+  if (v3.z > 1) return;
+  const d = document.createElement('div'); d.className = 'pts' + (gold ? ' gold' : ''); d.textContent = '+' + n;
+  d.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
+  $('#names').appendChild(d); setTimeout(() => d.remove(), 1000);
+}
 function showEnd(res, next){
   const top = res.slice(0, 3), order = [1, 0, 2], H = [96, 70, 54], C = ['#ffc53d', '#b8c2d6', '#e09a63'];
   $('#podium').innerHTML = order.map(i => {
     const r = top[i]; if (!r) return '<div class="pod"></div>';
     const col = players.get(r.id)?.info.color || '#ccc';
     return `<div class="pod"><span class="d" style="width:26px;height:26px;border-radius:50%;background:${col};box-shadow:inset 0 -3px 0 rgba(0,0,0,.15)"></span>
-      <div class="nm">${esc(r.id === myId ? t('you') : r.name)}</div><div class="ko">${r.ko} ${t('ko_s')}</div>
+      <div class="nm">${esc(r.id === myId ? t('you') : r.name)}</div><div class="sc">${r.score}</div><div class="ko">${r.ko} ${t('ko_s')}</div>
       <div class="bar" style="height:${H[i]}px;background:${C[i]}">${i + 1}</div></div>`;
   }).join('');
   const myRank = res.findIndex(r => r.id === myId);
-  $('#mine').textContent = myRank >= 0 ? t('yourank', { r: myRank + 1, k: res[myRank].ko }) : '';
+  $('#mine').textContent = myRank >= 0 ? t('yourank', { r: myRank + 1, k: res[myRank].score }) : '';
+  if (myRank >= 0){ const n = res[myRank].stars || 1; stars += n; store.set('stars', stars); showStars(); $('#earn').textContent = t('earn', { n, t: stars }); if (myRank === 0) sfx.crown(); }
+  else $('#earn').textContent = '';
   $('#endc').classList.remove('hidden');
   const until = performance.now() + next * 1000;
   clearInterval(showEnd._i);
@@ -670,13 +800,16 @@ function updateHud(){
   const shrinking = phase === 'play' && arenaR < R_START - .05 && arenaR > 6.05;
   $('#timersub').textContent = shrinking ? t('shrinking') : '';
   $('#timer').classList.toggle('warn', phase === 'play' && s <= 10);
+  $('#timer').classList.toggle('final', phase === 'play' && s <= 20);
   if (phase === 'play' && s <= 5 && s !== lastSec && s > 0) sfx.tick();
   lastSec = s;
-  const list = [...players.values()].sort((a, b) => b.ko - a.ko || b.m - a.m);
+  const list = [...players.values()].sort((a, b) => b.score - a.score || b.ko - a.ko);
   let rows = list.slice(0, 5); const mine = players.get(myId);
   if (mine && !rows.includes(mine)) rows = rows.slice(0, 4).concat(mine);
-  $('#board').innerHTML = rows.map(p => `<li class="${p.info.id === myId ? 'me' : ''}"><span class="d" style="background:${p.info.color}"></span><span class="n">${list.indexOf(p) + 1}. ${esc(p.info.name)}</span><span class="k">${p.ko}</span></li>`).join('');
+  $('#board').innerHTML = rows.map(p => `<li class="${p.info.id === myId ? 'me' : ''}"><span class="d" style="background:${p.info.color}"></span><span class="n">${p.info.id === crownId ? '👑 ' : list.indexOf(p) + 1 + '. '}${esc(p.info.name)}</span><span class="k">${p.score}</span></li>`).join('');
   if (mine){
+    const sc = $('#score'); sc.firstChild.nodeValue = mine.score; sc.lastChild.textContent = t('pts');
+    if (mine.score !== lastScore){ sc.classList.add('bump'); setTimeout(() => sc.classList.remove('bump'), 150); lastScore = mine.score; }
     const charge = clamp((mine.m - 1) / (M_MAX - 1), 0, 1), ok = mine.m >= POF_MIN && mine.cd <= 0 && mine.st > 0;
     $('#ring').style.strokeDashoffset = 289 * (1 - charge);
     pofBtn.classList.toggle('off', !ok);
@@ -710,7 +843,28 @@ function resize(){
   camera.fov = w < h ? 52 : 40; camera.updateProjectionMatrix();
 }
 addEventListener('resize', resize); resize();
-const v3 = new THREE.Vector3();
+const v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
+// Yön okları: taçlıyı (altın) ve en yakın rakibi (beyaz) gösterir
+function updateArrows(){
+  const mine = players.get(myId), aK = $('#arrK'), aR = $('#arrR');
+  if (!mine || mine.st === 0 || phase !== 'play'){ aK.style.display = aR.style.display = 'none'; return; }
+  v3.set(mine.x, mine.rs, mine.z).project(camera);
+  const mx = (v3.x * .5 + .5) * innerWidth, my = (-v3.y * .5 + .5) * innerHeight;
+  const place = (el, target, rad) => {
+    if (!target){ el.style.display = 'none'; return; }
+    v4.set(target.x, target.rs, target.z).project(camera);
+    const tx = (v4.x * .5 + .5) * innerWidth, ty = (-v4.y * .5 + .5) * innerHeight, dx = tx - mx, dy = ty - my, d = Math.hypot(dx, dy);
+    if (d < rad + 40){ el.style.display = 'none'; return; }
+    const a = Math.atan2(dy, dx);
+    el.style.display = 'block';
+    el.style.transform = `translate(${mx + Math.cos(a) * rad}px,${my + Math.sin(a) * rad}px) rotate(${a + PI / 2}rad)`;
+  };
+  const king = crownId != null && crownId !== myId ? players.get(crownId) : null;
+  place(aK, king && king.st > 0 ? king : null, 95);
+  let near = null, nd = 1e9;
+  for (const [id, p] of players){ if (id === myId || id === crownId || p.st === 0) continue; const d = Math.hypot(p.x - mine.x, p.z - mine.z); if (d < nd){ nd = d; near = p; } }
+  place(aR, near, 70);
+}
 function frame(now){
   const dt = Math.min(.05, (now - prev) / 1000); prev = now;
   clouds.children.forEach(c => { c.rotation.y += c.userData.sp * dt; });
@@ -762,13 +916,20 @@ function frame(now){
       u.shadow.material.opacity = p.y < -.3 ? 0 : .28 * (1 - hop * .8);
       u.shadow.position.y = .02 - p.y / Math.max(.3, p.rs);
       if (u.prop) u.prop.rotation.y += dt * (8 + sp * 4);
-      u.bodyMat.emissive.setHex(p.st === 2 ? 0x553355 : 0x000000);
-      u.bodyMat.emissiveIntensity = p.st === 2 ? (Math.sin(now / 60) > 0 ? .6 : 0) : 0;
+      const st = stageOf(p.m); if (u.stage !== st) setStage(o, st);
+      u.bodyMat.emissiveIntensity = p.st === 2 ? (Math.sin(now / 60) > 0 ? .5 : 0) : u.baseEmissive * (1 + Math.sin(now / 300) * .3);
+      if (st >= 2) u.parts.ring.scale.setScalar(1 + Math.sin(now / 250 + id) * .06);
+      if (st >= 4){ u.parts.orbit.rotation.y += dt * 2.2;
+        if (hop < .03 && (p.wasHop || 0) > .1 && sp > 1){ spawnPuffs(p.x, p.z, 4, '#e8dcff', 2, .15); if (id === myId) shake = Math.max(shake, .12); } }
+      p.wasHop = hop;
+      if (id === crownId && p.st > 0){ kingCrown.visible = true; kingCrown.position.set(p.x, p.y + (p.rs * 2.15 + hop * p.rs) + .35 + Math.sin(now / 300) * .08, p.z); kingCrown.scale.setScalar(.8 + p.rs * .45); kingCrown.rotation.y += dt * 1.5; }
       // isim etiketi
       v3.set(p.x, p.y + p.rs * 2.35 + hop * p.rs + .25, p.z).project(camera);
       if (v3.z > 1 || p.y < -6) p.tag.style.display = 'none';
       else { p.tag.style.display = ''; p.tag.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`; }
     }
+    if (crownId == null || !players.has(crownId) || players.get(crownId).st === 0) kingCrown.visible = false;
+    updateArrows();
     // kamera: kendi Pof'unu takip et, büyüdükçe uzaklaş
     let mine = players.get(myId);
     if (mine && !mine.obj.visible) mine = null;   // konumu henüz gelmediyse kamerayı merkeze tut

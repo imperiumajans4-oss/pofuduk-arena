@@ -25,7 +25,12 @@ const MAX_PLAYERS = 10;         // oda başına oyuncu
 const MIN_FILL = 4;             // odada en az bu kadar oyuncu olsun (eksikse bot)
 const BUBBLES = 22;
 const M_START = 1, M_MAX = 5, M_BUBBLE = 0.12;
-const POF_MIN = 1.5;            // Pof! için gereken en az kütle
+// Evrim aşamaları: kütle bu sınırları geçince Pof'un görünüşü değişir (1 yavru, 2 parlak, 3 dikenli, 4 dev)
+const STAGES = [1, 1.6, 2.6, 3.8];
+const stageOf = m => m >= STAGES[3] ? 4 : m >= STAGES[2] ? 3 : m >= STAGES[1] ? 2 : 1;
+const POF_MIN = STAGES[1];      // Pof! için en az 2. aşama gerekir
+const FINAL_TIME = 20;          // son 20 saniye: puanlar 2 kat
+const PTS = { bubble: 1, big: 5, ko: 100, crownKo: 300 };
 const POF_COOLDOWN = 1.2;
 const RESPAWN = 3;
 const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;
@@ -67,12 +72,18 @@ class Room {
     this.phase = 'play'; this.t = ROUND_TIME; this.R = R_START;
     this.bubbles = [];
     for (let i = 0; i < BUBBLES; i++) this.spawnBubble();
-    for (const p of this.players.values()) { p.ko = 0; p.falls = 0; this.respawn(p); }
+    for (const p of this.players.values()) { p.ko = 0; p.falls = 0; p.score = 0; this.respawn(p); }
+    this.crown = null;
     this.broadcast({ t: 'round', time: ROUND_TIME });
   }
   spawnBubble() {
     const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (this.R - 1.2);
     this.bubbles.push({ id: this.bubbleId++, x: Math.cos(a) * d, z: Math.sin(a) * d, big: Math.random() < 0.12 });
+  }
+  award(p, n) {
+    if (this.phase !== 'play') return 0;
+    if (this.t <= FINAL_TIME) n *= 2;
+    p.score += n; return n;
   }
   respawn(p) {
     // boş bir yer bul
@@ -163,7 +174,7 @@ class Room {
           o.vx += dx / d * imp; o.vz += dz / d * imp;
           o.lastHit = p.id; o.lastHitT = 3;
         }
-        p.m = Math.max(M_START, p.m - (p.m - M_START) * 0.35 - 0.2);
+        p.m = Math.max(M_START, STAGES[stageOf(p.m) - 2] + 0.05);   // bir önceki aşamaya geri döner
         events.push({ k: 'pof', id: p.id, reach: r2(reach) });
       }
       p.in.pof = false;
@@ -184,8 +195,10 @@ class Room {
       if (rv < 0) {
         const e = 1.55; // 1'den büyük: daha zıplak, daha eğlenceli
         const jimp = -(1 + e) * rv / (1 / a.m + 1 / b.m);
-        a.vx -= jimp * nx / a.m; a.vz -= jimp * nz / a.m;
-        b.vx += jimp * nx / b.m; b.vz += jimp * nz / b.m;
+        // dikenli (3+) Pof'lar çarptıklarını daha uzağa savurur
+        const spikeA = 1 + Math.max(0, stageOf(a.m) - 2) * 0.3, spikeB = 1 + Math.max(0, stageOf(b.m) - 2) * 0.3;
+        a.vx -= jimp * nx / a.m * spikeB; a.vz -= jimp * nz / a.m * spikeB;
+        b.vx += jimp * nx / b.m * spikeA; b.vz += jimp * nz / b.m * spikeA;
         if (a.spawnT <= 0) { b.lastHit = a.id; b.lastHitT = 3; }
         if (b.spawnT <= 0) { a.lastHit = b.id; a.lastHitT = 3; }
         if (-rv > 4) events.push({ k: 'bump', x: r2((a.x + b.x) / 2), z: r2((a.z + b.z) / 2), s: r2(Math.min(1, -rv / 14)) });
@@ -199,37 +212,48 @@ class Room {
       for (let i = this.bubbles.length - 1; i >= 0; i--) {
         const b = this.bubbles[i];
         if (Math.hypot(b.x - p.x, b.z - p.z) < pr + 0.35) {
+          const st0 = stageOf(p.m);
           p.m = Math.min(M_MAX, p.m + (b.big ? M_BUBBLE * 4 : M_BUBBLE));
           this.bubbles.splice(i, 1);
-          events.push({ k: 'eat', id: p.id, big: b.big });
+          const n = this.award(p, b.big ? PTS.big : PTS.bubble);
+          events.push({ k: 'eat', id: p.id, big: b.big, n });
+          if (stageOf(p.m) > st0) events.push({ k: 'stage', id: p.id, s: stageOf(p.m) });
         }
       }
       if (Math.hypot(p.x, p.z) > this.R + pr * 0.15) {
         p.alive = false; p.fallT = 0; p.vy = 1.5; p.falls++;
         const killer = p.lastHit != null ? this.players.get(p.lastHit) : null;
-        if (killer && killer !== p && this.phase === 'play') killer.ko++;
-        events.push({ k: 'ko', who: p.id, by: killer ? killer.id : null });
+        let n = 0; const wasKing = this.crown === p.id;
+        if (killer && killer !== p && this.phase === 'play') { killer.ko++; n = this.award(killer, wasKing ? PTS.crownKo : PTS.ko); }
+        events.push({ k: 'ko', who: p.id, by: killer ? killer.id : null, n, king: wasKing });
       }
     }
     // platform küçüldükçe dışarıda kalan balonlar söner, yenileri gelir
     this.bubbles = this.bubbles.filter(b => Math.hypot(b.x, b.z) < this.R - 0.6);
     while (this.bubbles.length < BUBBLES) this.spawnBubble();
 
+    // taç: o an en çok puanı olan Pof'ta
+    let best = null;
+    for (const p of list) if (p.score > 0 && (!best || p.score > best.score)) best = p;
+    if (best && (this.crown == null || !this.players.has(this.crown) || best.score > this.players.get(this.crown).score)) {
+      if (this.crown !== best.id) events.push({ k: 'crown', id: best.id });
+      this.crown = best.id;
+    }
     if (this.tick % SEND_EVERY === 0 || events.length) this.sendState(events);
   }
 
   sendState(events) {
     const p = [];
-    for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : q.y), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd)]);
+    for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : q.y), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd), q.score]);
     const b = this.bubbles.map(x => [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0]);
-    this.broadcast({ t: 's', ph: this.phase, tm: r2(this.t), R: r2(this.R), p, b, ev: events.length ? events : undefined });
+    this.broadcast({ t: 's', ph: this.phase, tm: r2(this.t), R: r2(this.R), cr: this.crown, p, b, ev: events.length ? events : undefined });
   }
 
   endRound() {
     this.phase = 'break'; this.t = BREAK_TIME;
     const res = [...this.players.values()]
-      .sort((a, b) => b.ko - a.ko || a.falls - b.falls || b.m - a.m)
-      .map(p => ({ id: p.id, name: p.name, ko: p.ko, falls: p.falls }));
+      .sort((a, b) => b.score - a.score || b.ko - a.ko || a.falls - b.falls)
+      .map((p, i) => ({ id: p.id, name: p.name, ko: p.ko, falls: p.falls, score: p.score, stars: [5, 3, 2][i] || 1 }));
     this.broadcast({ t: 'end', res, next: BREAK_TIME });
   }
 }
@@ -253,7 +277,7 @@ function botThink(room, p, dt) {
       if (o === p || !o.alive || o.spawnT > 0) continue;
       const d = Math.hypot(o.x - p.x, o.z - p.z);
       const edge = room.R - Math.hypot(o.x, o.z);
-      const score = d + edge * 1.5 - (p.m - o.m) * 2;
+      const score = d + edge * 1.5 - (p.m - o.m) * 2 - (o.id === room.crown ? 4 : 0);
       if (p.m > o.m * 0.9 && d < 7 && score < best) { best = score; target = o; }
     }
     if (target && Math.random() < 0.75) {
@@ -287,7 +311,7 @@ function newPlayer(o, ws, bot = false) {
     color: COLORS.includes(o.color) ? o.color : pick(COLORS),
     hat: HATS.includes(o.hat) ? o.hat : 'none',
     eyes: EYES.includes(o.eyes) ? o.eyes : 'round',
-    in: { x: 0, z: 0, pof: false }, ko: 0, falls: 0,
+    in: { x: 0, z: 0, pof: false }, ko: 0, falls: 0, score: 0,
   };
 }
 function findPublicRoom() {
