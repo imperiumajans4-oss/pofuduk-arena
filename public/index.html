@@ -211,6 +211,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pofbtn.off .core{filter:grayscale(.85) brightness(.85)}
 .pofbtn.press .core{transform:translateY(4px) scale(.96);box-shadow:0 2px 0 #c23a5b}
 .pofbtn .lbl{position:absolute;bottom:-18px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+.turbobtn{position:absolute;right:max(132px,calc(var(--safe-r) + 126px));bottom:calc(30px + var(--safe-b));width:78px;height:78px;border-radius:50%;pointer-events:auto;touch-action:none;display:grid;place-items:center;-webkit-user-select:none;user-select:none}
+.turbobtn svg{position:absolute;inset:0;width:100%;height:100%;transform:rotate(-90deg)}
+.turbobtn .core{width:62px;height:62px;border-radius:50%;background:linear-gradient(180deg,#7fe3ff,#4f8dff);display:grid;place-items:center;font-size:26px;line-height:1;
+  box-shadow:0 5px 0 #2f5fc4,0 10px 20px rgba(0,0,0,.28);transition:transform .08s,filter .2s}
+.turbobtn.press .core{transform:translateY(3px) scale(.95);box-shadow:0 2px 0 #2f5fc4;filter:brightness(1.15)}
+.turbobtn.off .core{filter:grayscale(.8) brightness(.85)}
+.turbobtn .lbl{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+@media (min-width:760px){ .turbobtn{right:max(150px,calc(var(--safe-r) + 140px))} }
 .stick{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);transform:translate(-50%,-50%);pointer-events:none}
 .stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .stickhint{position:absolute;left:max(24px,calc(var(--safe-l) + 18px));bottom:calc(40px + var(--safe-b));color:#fff;font-weight:800;font-size:13px;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.5);transition:opacity .6s}
@@ -368,6 +376,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="feed" id="feed" aria-live="polite"></div>
   <div class="stick hidden" id="stick"><i></i></div>
   <div class="stickhint" id="stickhint" data-i="stickhint">Sol tarafta sürükle: hareket et</div>
+  <button class="turbobtn hidden" id="turbo" aria-label="Turbo">
+    <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="tring" cx="50" cy="50" r="45" fill="none" stroke="#bff3ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0"/></svg>
+    <span class="core" aria-hidden="true">⚡</span><span class="lbl" data-i="turbo">Turbo</span>
+  </button>
   <button class="pofbtn off" id="pof" aria-label="Pof!">
     <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle id="ring" cx="50" cy="50" r="46" fill="none" stroke="#ffe066" stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
     <span class="core">Pof!</span><span class="lbl" id="poflbl"></span>
@@ -398,28 +410,28 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
    ============================================================= */
 const T = {
   tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
-    howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Rakibi adadan düşür (+100), <b>taçlıyı</b> düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
-    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof!', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
+    howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada <b>senden küçükleri yut</b> (+100), büyükten <b>⚡ Turbo</b> ile kaç. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
+    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
     pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Pati Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
     games:'Oyun seç', pickgame:'Oyun seç', pickhint:'Seçince yeni tur hemen başlar', close:'Kapat', mixN:'Karışık', mixR:'Her tur farklı bir oyun', nexts:'Sıradaki oyun: {m}', minigame:'Mini oyun', mode:'{m}',
-    m_island:'Ada Kapışması', r_island:'Baloncuk ye, büyü, rakipleri adadan düşür. Taçlıyı düşürene +300!',
+    m_island:'Ada Kapışması', r_island:'Baloncuk ye, büyü, senden küçükleri yut! Büyük biri gelirse ⚡ Turbo ile kaç (kaçarken arkanda yem bırakırsın).',
     m_paint:'Boya Kapışması', r_paint:'Bastığın taşlar senin rengine boyanır. Pof! ile etrafı boya. En çok taş kazanır!',
     m_egg:'Altın Yumurta', r_egg:'Yumurtayı kap ve tut: tuttuğun her an puan! Taşıyan yavaşlar, çarpıp düşürt.',
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! +50', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
   en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
-    howto:'<b>Eat bubbles</b> (+1), grow and get spikes. Knock rivals off (+100), knock out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
-    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof!', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
+    howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island <b>gobble smaller Pofs</b> (+100) and <b>⚡ Turbo</b> away from bigger ones. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
+    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
     pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Paw Brawl', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
     games:'Pick game', pickgame:'Pick a game', pickhint:'A new round starts right away', close:'Close', mixN:'Mixed', mixR:'A different game every round', nexts:'Next game: {m}', minigame:'Mini game', mode:'{m}',
-    m_island:'Island Brawl', r_island:'Eat bubbles, grow and knock rivals off the island. Knock out the king for +300!',
+    m_island:'Island Brawl', r_island:'Eat bubbles, grow and gobble up smaller Pofs! If a bigger one comes, ⚡ Turbo away (you drop food behind you).',
     m_paint:'Paint Battle', r_paint:'Tiles you walk on turn your color. Pof! splashes paint around you. Most tiles wins!',
     m_egg:'Golden Egg', r_egg:'Grab the egg and keep it: points every moment you hold it! The carrier is slower, ram them to make it drop.',
     m_jelly:'Jelly Rain', r_jelly:'Dodge the shadows! Falling jellies break the tiles. Fall and you are out, last one standing wins.',
@@ -550,17 +562,21 @@ const bubGeo = new THREE.SphereGeometry(.32, 20, 14);
 const bubMat = new THREE.MeshPhysicalMaterial({ color: '#bfefff', roughness: .05, metalness: 0, transparent: true, opacity: .62, iridescence: 1, iridescenceIOR: 1.3, clearcoat: 1, emissive: '#6fd3ff', emissiveIntensity: .25 });
 const bigMat = new THREE.MeshPhysicalMaterial({ color: '#ffd76a', roughness: .1, transparent: true, opacity: .78, iridescence: .6, clearcoat: 1, emissive: '#ffb020', emissiveIntensity: .45 });
 const bubbles = new Map();   // id -> mesh
+const pelGeo = new THREE.IcosahedronGeometry(.17, 1), pelMats = new Map();
+function pelMat(col){ let m = pelMats.get(col); if (!m){ m = new THREE.MeshStandardMaterial({ color: col, roughness: .45, emissive: col, emissiveIntensity: .35 }); pelMats.set(col, m); } return m; }
 function syncBubbles(list){
   const seen = new Set();
-  for (const [id, x, z, big] of list){
+  for (const [id, x, z, big, own] of list){
     seen.add(id);
     let m = bubbles.get(id);
+    if (!m && big === 2){ const o = players.get(own); m = new THREE.Mesh(pelGeo, pelMat(o ? o.info.color : '#ffffff')); m.position.set(x, .3, z); m.scale.setScalar(.01); m.userData = { born: performance.now(), big: false, pel: true, ph: Math.random() * TAU }; scene.add(m); bubbles.set(id, m); continue; }
     if (!m){ m = new THREE.Mesh(bubGeo, big ? bigMat : bubMat); m.position.set(x, .55, z); m.scale.setScalar(.01); m.userData = { born: performance.now(), big, ph: Math.random() * TAU }; scene.add(m); bubbles.set(id, m); }
   }
   for (const [id, m] of bubbles) if (!seen.has(id)){ scene.remove(m); bubbles.delete(id); }
 }
 function updateBubbles(now){
   for (const m of bubbles.values()){
+    if (m.userData.pel){ const age = (now - m.userData.born) / 1000; m.scale.setScalar(Math.min(1, age * 5) * (1 + Math.sin(now / 180 + m.userData.ph) * .1)); m.position.y = .3 + Math.abs(Math.sin(now / 260 + m.userData.ph)) * .12; m.rotation.y += .03; continue; }
     const age = (now - m.userData.born) / 1000, s = Math.min(1, age * 3) * (m.userData.big ? 1.6 : 1);
     m.scale.setScalar(s * (1 + Math.sin(now / 300 + m.userData.ph) * .05));
     m.position.y = .55 + Math.sin(now / 500 + m.userData.ph) * .12;
@@ -1044,7 +1060,7 @@ function onMsg(m, slow){
     if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
     if (m.tc) for (const [i, v] of m.tc) tileVal[i] = v;
     eggS = m.eg || null; blS = m.bl || null; syncJellies(m.jl || [], m.at);
-    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; p.out = !!row[11]; } }
+    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; p.out = !!row[11]; p.boost = !!row[12]; p.en = row[13] ?? 1; } }
     crownId = m.cr ?? null;
     if (m.ph === 'play' && m.tm <= 20 && !finalOn){ finalOn = true; music.fast = true; flash(t('final'), t('finalSub')); sfx.final(); }
     if (m.ev) for (const e of m.ev) onEvent(e);
@@ -1052,6 +1068,16 @@ function onMsg(m, slow){
 }
 function onEvent(e){
   const p = e.id != null ? players.get(e.id) : null;
+  if (e.k === 'gulp' && p){
+    const w = players.get(e.who);
+    p.squash = .45; spawnRing(e.x, e.z, radiusOf(p.m) * 1.8, p.info.color, .45, .15); spawnPuffs(e.x, e.z, 16, w ? w.info.color : '#ffffff', 6, .8); spawnPuffs(e.x, e.z, 8, '#ffffff', 4, 1);
+    if (w) feed(t('gulp', { a: p.info.name, b: w.info.name }));
+    if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = true; shake = Math.max(shake, .5); if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch {} }
+    else if (e.id === myId){ sfx.ko(); if (e.king) sfx.crown(); shake = Math.max(shake, .25); if (e.n) floatPts(p, e.n, true); }
+    else if (e.n) floatPts(p, e.n, true);
+    return;
+  }
+  if (e.k === 'eat' && p && e.pel){ if (e.id === myId) sfx.eat(false); return; }
   if (e.k === 'eat' && p){ p.squash = .25; spawnPuffs(p.x, p.z, 4, e.big ? '#ffd76a' : '#bfefff', 2.5, radiusOf(p.m) * 1.2); if (e.id === myId){ sfx.eat(e.big); if (e.n) floatPts(p, e.n, e.big); } }
   else if (e.k === 'stage' && p){
     spawnRing(p.x, p.z, 3.5, p.info.color, .6, .15); spawnPuffs(p.x, p.z, 10, '#ffffff', 5, radiusOf(p.m));
@@ -1103,10 +1129,11 @@ function onEvent(e){
   }
 }
 // giriş: telefondan 20 kez/sn "şu yöne gitmek istiyorum" gönder
-const input = { x: 0, z: 0, pof: false };
+const input = { x: 0, z: 0, pof: false, boost: false };
+let eatenMe = false;
 setInterval(() => {
   if (!ws || ws.readyState !== 1 || !inGame) return;
-  ws.send(JSON.stringify({ t: 'in', x: +input.x.toFixed(2), z: +input.z.toFixed(2), p: input.pof ? 1 : 0 }));
+  ws.send(JSON.stringify({ t: 'in', x: +input.x.toFixed(2), z: +input.z.toFixed(2), p: input.pof ? 1 : 0, b: input.boost && mode === 'island' ? 1 : 0 }));
   input.pof = false;
 }, 33);
 // gecikmeyi ölç (ping): kendi Pof'unun tahmini için kullanılır
@@ -1122,6 +1149,12 @@ let stickId = null, sx = 0, sy = 0, hintGone = false;
 const pofBtn = $('#pof');
 function pressPof(){ input.pof = true; pofBtn.classList.add('press'); setTimeout(() => pofBtn.classList.remove('press'), 120); if (navigator.vibrate) try { navigator.vibrate(20); } catch {} }
 pofBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); pressPof(); });
+// Turbo: basılı tuttuğun sürece hızlanırsın (klavyede Z)
+const turboBtn = $('#turbo'); let turboId = null;
+function setTurbo(on){ input.boost = on; turboBtn.classList.toggle('press', on); if (on && navigator.vibrate) try { navigator.vibrate(12); } catch {} }
+turboBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); turboId = e.pointerId; try { turboBtn.setPointerCapture(e.pointerId); } catch {} setTurbo(true); });
+const endTurbo = e => { if (e.pointerId !== turboId) return; turboId = null; setTurbo(false); };
+turboBtn.addEventListener('pointerup', endTurbo); turboBtn.addEventListener('pointercancel', endTurbo); turboBtn.addEventListener('lostpointercapture', endTurbo);
 window.addEventListener('pointerdown', e => {
   if (!inGame || e.target.closest('button') || stickId !== null) return;
   if (e.clientX > innerWidth * .6 && e.pointerType === 'touch'){ pressPof(); return; } // sağ taraf da Pof! olsun
@@ -1145,10 +1178,11 @@ window.addEventListener('keydown', e => {
   if (!inGame || e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
   if (k === ' '){ e.preventDefault(); if (!e.repeat) pressPof(); return; }
+  if (k === 'z' || k === 'shift'){ e.preventDefault(); if (!e.repeat) setTurbo(true); return; }
   keys.add(k); keyVec(); if (!hintGone){ hintGone = true; $('#stickhint').style.opacity = 0; }
 });
-window.addEventListener('keyup', e => { keys.delete(e.key.toLowerCase()); keyVec(); });
-window.addEventListener('blur', () => { keys.clear(); keyVec(); });
+window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if ((k === 'z' || k === 'shift') && turboId === null) setTurbo(false); keys.delete(k); keyVec(); });
+window.addEventListener('blur', () => { keys.clear(); keyVec(); if (turboId === null) setTurbo(false); });
 
 /* =============================================================
    11) ARAYÜZ yardımcıları
@@ -1343,9 +1377,13 @@ function updateHud(){
     $('#ring').style.strokeDashoffset = 289 * (1 - charge);
     pofBtn.classList.toggle('off', !ok);
     $('#poflbl').textContent = mine.m >= POF_MIN ? t('pofready') : t('pofneed');
+    const isl = mode === 'island';
+    turboBtn.classList.toggle('hidden', !isl);
+    if (isl){ $('#tring').style.strokeDashoffset = 283 * (1 - clamp(mine.en ?? 1, 0, 1)); turboBtn.classList.toggle('off', (mine.en ?? 1) < .05 || mine.st === 0); }
+    if (mine.st > 0) eatenMe = false;
     if (introUntil){ const n = Math.ceil((introUntil - performance.now()) / 1000); if (n > 0) $('#icd').textContent = n; else { introUntil = 0; $('#intro').classList.add('hidden'); } }
     if (mine.out && phase === 'play'){ $('#cbig').textContent = t('out'); $('#csm').textContent = t('outSub'); $('#center').classList.remove('hidden'); }
-    else if (mine.st === 0 && fellAt){ const n = Math.max(1, Math.ceil(3 - (performance.now() - fellAt) / 1000)); $('#cbig').textContent = t('fell'); $('#csm').textContent = t('back3', { n }); $('#center').classList.remove('hidden'); }
+    else if (mine.st === 0 && fellAt){ const n = Math.max(1, Math.ceil(3 - (performance.now() - fellAt) / 1000)); $('#cbig').textContent = eatenMe ? t('eaten') : t('fell'); $('#csm').textContent = t('back3', { n }); $('#center').classList.remove('hidden'); }
     else if (performance.now() > flashT) $('#center').classList.add('hidden');
   }
 }
@@ -1436,7 +1474,8 @@ function frame(now){
           if (!pred.ok || p.st === 0 || Math.hypot(sx - pred.x, sz - pred.z) > 3.5){ Object.assign(pred, { x: sx, z: sz, vx: row[5], vz: row[6], ok: p.st !== 0 }); }
           else {
             let ix = phase === 'play' ? input.x : 0, iz = phase === 'play' ? input.z : 0; const il = Math.hypot(ix, iz); if (il > 1){ ix /= il; iz /= il; }
-            const mul = mode === 'egg' && eggS && eggS[2] === myId ? .72 : mode === 'balloon' && blS && blS[0] === myId ? 1.12 : 1;
+            const tb = mode === 'island' && phase === 'play' && input.boost && (p.en ?? 1) > .02 && il > .1;
+            const mul = (mode === 'egg' && eggS && eggS[2] === myId ? .72 : mode === 'balloon' && blS && blS[0] === myId ? 1.12 : 1) * (tb ? 1.75 : 1);
             const acc = 44 / Math.pow(p.m, .35) * mul;
             pred.vx += ix * acc * dt; pred.vz += iz * acc * dt;
             const drag = Math.exp(-5.5 * dt); pred.vx *= drag; pred.vz *= drag;
@@ -1478,6 +1517,7 @@ function frame(now){
       if (st >= 4){ u.parts.orbit.rotation.y += dt * 2.2;
         if (hop < .03 && (p.wasHop || 0) > .1 && sp > 1){ spawnPuffs(p.x, p.z, 4, '#e8dcff', 2, .15); if (id === myId) shake = Math.max(shake, .12); } }
       p.wasHop = hop;
+      if (p.boost && p.st > 0 && now - (p.trailT || 0) > 70){ p.trailT = now; spawnPuffs(p.x - p.vx * .04, p.z - p.vz * .04, 2, id === myId ? '#bff3ff' : '#ffffff', 1.5, .35); }
       if (id === crownId && p.st > 0 && mode !== 'egg' && mode !== 'balloon'){ kingCrown.visible = true; kingCrown.position.set(p.x, p.y + (p.rs * 2.15 + hop * p.rs) + .35 + Math.sin(now / 300) * .08, p.z); kingCrown.scale.setScalar(.8 + p.rs * .45); kingCrown.rotation.y += dt * 1.5; }
       // isim etiketi
       v3.set(p.x, p.y + p.rs * 2.35 + hop * p.rs + .25, p.z).project(camera);
