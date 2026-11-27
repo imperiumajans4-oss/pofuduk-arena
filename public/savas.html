@@ -264,6 +264,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 
 <script src="/terrain.js"></script>
 <script type="importmap">{"imports":{"three":"/vendor/three/build/three.module.js","three/addons/":"/vendor/three/examples/jsm/"}}</script>
+<script src="/quit.js"></script>
 <script type="module">
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
@@ -737,7 +738,8 @@ $('#code').oninput = () => { $('#code').value = $('#code').value.toUpperCase().r
 $('#joinbtn').onclick = () => { const c = $('#code').value; if (c.length !== 4) return showErr('noroom'); start({ room: c }); };
 $('#code').onkeydown = e => { if (e.key === 'Enter') $('#joinbtn').click(); };
 $('#retry').onclick = () => { $('#conn').classList.add('hidden'); start({ room: roomCode }); };
-$('#quit').onclick = () => { location.href = '/'; };
+$('#quit').onclick = () => PofQuit.ask(() => { location.href = '/'; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !PofQuit.isOpen()) $('#quit').click(); });
 $('#mute').onclick = () => { muted = !muted; store.set('mute', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; };
 $('#mute').textContent = muted ? '🔇' : '🔊';
 

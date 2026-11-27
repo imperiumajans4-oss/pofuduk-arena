@@ -36,3 +36,7 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - [x] Meyve Bahçesi (public/meyve.html): kaybetmesiz meyve kesme, çan sesleri, 25 meyvede 1 yıldız, görev
 - [x] Mağaza + reklam: Ads.rewarded / IAP.buy kancaları (window.PofNative ile mağaza sürümünde AdMob/IAP bağlanacak), şimdilik deneme reklamı
 - [ ] Sonra: Pati Savaşı sonuç ekranına 2x reklam, kozmetikleri mağazada göster, 10 kişilik parkur
+
+## Çıkış tuşu (2026-11-27)
+- Her modda ✕ / ← tuşu artık "Oyundan çıkılsın mı?" onay penceresi açıyor (Çık / Devam et). Ortak dosya: public/quit.js.
+- Arena + mini oyunlar: sol üstteki oda etiketinde ✕. Pati Savaşı ve öğretici: sağ üst ✕. Meyve Bahçesi: sol üst ←. Bilgisayarda Esc tuşu da açar.
