@@ -44,6 +44,7 @@ button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
 </div>
 <div class="hint" id="hint">Parmağını sürükle, meyveleri kes</div>
 <div class="intro" id="intro"><div class="card"><div class="ic">🍉</div><h1 id="ih">Meyve Bahçesi</h1><p id="ip"></p><button class="go" id="go">Başla</button></div></div>
+<script src="/quit.js"></script>
 <script>
 'use strict';
 const $ = s => document.querySelector(s);
@@ -216,7 +217,8 @@ function frame(now){
 }
 requestAnimationFrame(frame);
 $('#go').onclick = () => { audio(); $('#intro').classList.add('hidden'); started = true; spawnT = .3; };
-$('#back').onclick = () => { location.href = '/'; };
+$('#back').onclick = () => PofQuit.ask(() => { location.href = '/'; });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !PofQuit.isOpen()) $('#back').click(); });
 window.__fruit = () => ({ sliced, fruits: fruits.length });
 </script>
 </body>
