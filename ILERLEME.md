@@ -1,21 +1,19 @@
 # İlerleme notu (yarım kalırsa buradan devam)
 
-## Ada Savaşı (dal: ada-savasi) — onaylı plan
-- Ayrı oyun: /savas.html (istemci), war.js (sunucu modülü), server.js join'de `game:'war'` ise war.js'e devreder.
-- Her oyuncunun kendi adası (altıgen taşlar, halka yarıçapı 0..4 = 61 hücre, başta halka<=2).
-- Sıra tabanlı, sıra başına 20 sn: yürü + ya ATIŞ (sürükle-nişan-bırak) ya İNŞA.
-- Baloncuk = para: sıra başında +2, havadaki baloncuğu atışla vurunca +1.
-- İnşa: Taş (3) adayı 1 halka büyütür/delikleri onarır, Kulübe (4) içinde saklanırsın 2 dayanık, Jöle Duvar (2) atışı durdurur.
-- Atış: Su Balonu (0), Karpuz Bombası (3) büyük delik, Arı Kovanı (4) etrafa küçük patlamalar, Işınlanma Topu (3) seni düştüğü yere taşır.
-- Rüzgar her sıra değişir. Adasından düşen elenir; son kalan kazanır; 6 dk dolarsa en büyük ada.
-- Sonra: 2) ortamlar + saklanma yerleri, 3) mini oyunlara eşyalar + kalkan.
+## Pati Savaşı (dal: pati-savasi) — onaylı plan (2026-11-27)
+Ada Savaşı'nın yerine geçti. Klasik sıra tabanlı 2D topçu oyunu mantığı, isim/çizim/harita bize ait.
+- Dosyalar: public/savas.html (istemci), war.js (sunucu), public/terrain.js (sunucu+istemci ortak arazi üretimi), public/models/*.glb (ibrahim'in 6 hayvanı, meshopt ile sıkıştırılmış).
+- Yandan görünüm, kırılabilir arazi (tohumdan üretilir, kraterler olay olarak gönderilir), 4 tema: çayır/şeker/kar/sonbahar.
+- Takım = 3 hayvan, en az 3 takım (eksikler 🤖 bot, açıkça etiketli), en çok 4. Sıra 25 sn + 3 sn kaçış.
+- Silahlar: Havuç Roketi (rüzgar), Bomba (süreli, seker), Üzüm Bombası (dağılır), Mantar Tüfeği (2 atış), Sopa, Kirpi Mayını, Hava Saldırısı, Işınlan, Kanca İpi. Variller, mayınlar, paraşütlü kutular (can/silah).
+- Düşme hasarı, suya düşen batar, 5 dk sonra su yükselir. Son takım kazanır.
+- Ödül: her maçta yıldız (5/3/2); Fil 6⭐, Boğa 15⭐, İnek 30⭐ ile açılır.
+- Hızlı Oyna hemen botlarla başlar; sonradan gelen insan bot takımı devralır. Bağlantı kopunca "Tekrar bağlan" ile aynı takıma dönülür.
+- Test ortamı: TURN_TIME, SD_TIME ortam değişkenleri.
 
 ## Durum
-- [x] pofmodel.js (Pof 3D modeli ayrı modül)
-- [x] war.js sunucu (botlar dahil; can sistemi HP 100, düşme -30, 0'da elenir; bot nişanı fizik çözücü + gürültü)
-- [x] savas.html istemci (dokunmatik: sol %38 joystick, kalan alan sapan-nişan)
-- [x] ana menüye tuş (index.html, mor 'Ada Savaşı YENİ')
-- [x] telefonda kamera kadrajı (odak adaların dışına kaçmaz, sıra başında nişan sıfırlanır)
-- [x] arkadaş odası: bekleme kartı, kurucu 'Savaşı başlat' der, bot sonra eklenir; aynı renk çakışması giderildi
-- [x] testler: masaüstü, iPhone, 2 kişilik özel oda, sunucu simülasyonu (hata yok)
-- [x] main'e birleştirildi (canlı)
+- [x] sunucu + botlar (fizikle atışı önceden hesaplar, biraz hata payı)
+- [x] istemci, dokunmatik kontroller, lobi + hayvan seçimi, sonuç ekranı
+- [x] testler: masaüstü, iPhone yatay/dikey, Pixel, 2 kişilik özel oda tam maç (hata yok)
+- [x] canlıya alındı (main)
+- [ ] Sonra: 10 kişilik parkur yarışı (onaylı plan)

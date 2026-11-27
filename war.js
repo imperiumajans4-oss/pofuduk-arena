@@ -1,466 +1,593 @@
-// Ada Savaşı — sıra tabanlı ada topçuluğu (sunucu tarafı)
-// Her oyuncunun gökyüzünde kendi adası var. Sırası gelen ya atış yapar ya adasını büyütür.
-// Atışlar adaları deler; adası altından kaybolan ya da itilip düşen elenir. Son kalan kazanır.
+// Pati Savaşı — sıra tabanlı 2D topçu savaşı (sunucu tarafı, yetkili simülasyon)
+// Takımlar sırayla oynar. Sıradaki hayvan yürür, zıplar, nişan alır ve ateş eder.
+// Patlamalar araziyi oyar, hayvanları savurur. Suya düşen batar. Son ayakta kalan takım kazanır.
 'use strict';
+const Terrain = require('./public/terrain.js');
+const { W, H } = Terrain;
 
 const TICK = 1 / 30;
-const TURN_TIME = 20;            // sıra süresi (sn)
-const AFTER_SHOT = 1.6;          // patlamadan sonra sıranın geçmesi için bekleme
-const ROUND_LIMIT = +process.env.WAR_TIME || 360; // tur en fazla 6 dk
-const BREAK_TIME = 8;
-const START_WAIT = 3;            // tur başında tanıtım
-const MAX_PLAYERS = 6, MIN_FILL = 4;
-const G = 20, ELEV = 55 * Math.PI / 180;   // yerçekimi ve atış açısı
-const D_MIN = 3, D_MAX = 42;     // atış menzili
-const HEX = 0.95, RING_MAX = 4, RING_START = 3;
-const HP_MAX = 100, FALL_DMG = 30, RESPAWN = 1.6;   // can puanı: patlamalar ve düşmek can götürür
-const DMG = { water: 22, melon: 34, bee: 12, mini: 9 };
-const START_BUB = 3, TURN_BUB = 2;
-const PRICE = { water: 0, melon: 3, bee: 4, tp: 3, stone: 3, hut: 4, wall: 2 };
-const BLAST = { water: 1.15, melon: 2.0, bee: 0.95, mini: 0.85 };
-const PUSH = { water: 7, melon: 11, bee: 5, mini: 4.5 };
-const SKY_BUBBLES = 10;
-const BOT_NAMES = ['Lokum', 'Fıstık', 'Pamuk', 'Boncuk', 'Mochi', 'Köpük', 'Zıpzıp', 'Puffy'];
-const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea'];
-const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns'];
-const EYES = ['round', 'sleepy', 'angry'];
+const TURN_TIME = +process.env.TURN_TIME || 25;
+const RETREAT = 3;
+const TEAM_SIZE = 3, MAX_TEAMS = 4, MIN_TEAMS = 3;
+const SD_TIME = +process.env.SD_TIME || 300;     // 5 dk sonra su yükselmeye başlar
+const BREAK_TIME = 10, INTRO = 3;
+const G = 500, WALK = 58, HP_MAX = 100;
+const SPECIES = ['tavsan', 'tilki', 'at', 'fil', 'boga', 'inek'];
+const TEAM_COLORS = ['#ff5d7a', '#3fb6ff', '#ffc531', '#7ad35a'];
+const NAMES = ['Fıstık', 'Lokum', 'Pamuk', 'Boncuk', 'Mochi', 'Köpük', 'Zıpzıp', 'Tarçın', 'Leblebi', 'Bulut', 'Kurabiye', 'Misket', 'Pofuduk', 'Badem', 'Fındık', 'Şeker'];
+const BOT_TEAMS = ['Çılgın Patiler', 'Minik Yumruk', 'Kocaman Kulak', 'Tüylü Fırtına', 'Hoplayanlar'];
+
+// silahlar: hasar, patlama yarıçapı, itme, cephane (-1 sınırsız)
+const WEAPONS = {
+  roket:   { r: 46, dmg: 48, push: 540, ammo: -1, speed: 880, wind: 1 },
+  bomba:   { r: 46, dmg: 46, push: 520, ammo: -1, speed: 600, bounce: 1, fuse: 1 },
+  parcali: { r: 38, dmg: 30, push: 420, ammo: 3, speed: 600, bounce: 1, fuse: 1 },
+  cift:    { r: 14, dmg: 22, push: 300, ammo: -1, shots: 2, range: 760 },
+  sopa:    { r: 0, dmg: 24, push: 640, ammo: 2, melee: 36 },
+  mayin:   { r: 44, dmg: 44, push: 500, ammo: 2 },
+  hava:    { r: 32, dmg: 26, push: 380, ammo: 1, target: 1, wind: 1 },
+  isinla:  { ammo: 2, target: 1 },
+  kanca:   { ammo: 5, range: 340, free: 1 },
+};
+const START_AMMO = () => Object.fromEntries(Object.entries(WEAPONS).map(([k, w]) => [k, w.ammo]));
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const r2 = v => Math.round(v * 100) / 100;
-
-// Bir adanın hücreleri (merkezden halka halka). İstemcide de birebir aynı sırayla üretilir.
-const CELLS = [], CELL_KEY = new Map();
-for (let q = -RING_MAX; q <= RING_MAX; q++) for (let r = -RING_MAX; r <= RING_MAX; r++) {
-  const ring = Math.max(Math.abs(q), Math.abs(r), Math.abs(-q - r));
-  if (ring > RING_MAX) continue;
-  CELL_KEY.set(q + ',' + r, CELLS.length);
-  CELLS.push({ x: HEX * 1.5 * q, z: HEX * Math.sqrt(3) * (r + q / 2), ring });
-}
-function cellAt(dx, dz) {
-  const qf = dx / (1.5 * HEX), rf = dz / (Math.sqrt(3) * HEX) - qf / 2, sf = -qf - rf;
-  let q = Math.round(qf), r = Math.round(rf); const s = Math.round(sf);
-  const dq = Math.abs(q - qf), dr = Math.abs(r - rf), ds = Math.abs(s - sf);
-  if (dq > dr && dq > ds) q = -r - s; else if (dr > ds) r = -q - s;
-  const i = CELL_KEY.get(q + ',' + r);
-  return i == null ? -1 : i;
-}
-// İstenen mesafeye düşmesi için gereken hız (rüzgarsız düz zeminde)
-const speedFor = d => Math.sqrt(d * G / Math.sin(2 * ELEV));
-
+const r1 = v => Math.round(v * 10) / 10;
+let nextId = 1, uid = 1;
 const rooms = new Map();
-let nextId = 100000;
-function makeCode() {
-  const A = 'ABCDEFGHJKLMNPRSTUVYZ'; let c;
-  do { c = 'W' + Array.from({ length: 3 }, () => pick(A)).join(''); } while (rooms.has(c));
-  return c;
-}
-function cleanName(s) { s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14); return s || 'Pof'; }
-function newPlayer(o, ws, bot) {
-  return {
-    id: nextId++, ws, bot: !!bot, name: cleanName(o.name),
-    color: COLORS.includes(o.color) ? o.color : pick(COLORS),
-    hat: HATS.includes(o.hat) ? o.hat : 'none', eyes: EYES.includes(o.eyes) ? o.eyes : 'round',
-    in: { x: 0, z: 0 }, aim: { a: 0, p: 0.5 }, x: 0, z: 0, vx: 0, vz: 0, y: 0, vy: 0,
-    alive: false, out: true, isl: -1, bub: 0, ko: 0, score: 0, outAt: 0, huts: 0,
-  };
-}
+function makeCode() { const L = 'ABCDEFGHJKLMNPRSTUVYZ'; let c; do { c = 'W'; for (let i = 0; i < 3; i++) c += L[(Math.random() * L.length) | 0]; } while (rooms.has(c)); return c; }
+function cleanName(n) { n = String(n || '').replace(/[<>&"'`]/g, '').trim().slice(0, 14); return n || 'Oyuncu'; }
 
 class WarRoom {
   constructor(code, isPublic) {
     this.code = code; this.isPublic = isPublic;
-    this.players = new Map(); this.order = [];
-    this.islands = []; this.huts = []; this.walls = []; this.sky = [];
-    this.proj = null; this.pending = []; this.uid = 1; this.tick = 0;
-    this.phase = 'wait'; this.t = 1; this.host = null; this.go = false; this.elapsed = 0; this.ev = []; this.tilesDirty = false;
+    this.players = new Map();
+    this.phase = 'wait'; this.t = 1; this.host = null; this.go = false;
+    this.teams = []; this.worms = new Map(); this.reset();
+  }
+  reset() {
+    this.proj = []; this.pend = []; this.mines = []; this.barrels = []; this.crates = [];
+    this.craters = []; this.ev = []; this.tick = 0; this.elapsed = 0; this.wind = 0; this.water = Terrain.WATER;
+    this.turn = null; this.teamIdx = -1; this.hook = null;
   }
   humans() { let n = 0; for (const p of this.players.values()) if (!p.bot) n++; return n; }
   broadcast(m) { const s = JSON.stringify(m); for (const p of this.players.values()) if (p.ws && p.ws.readyState === 1) p.ws.send(s); }
-  sendRoster() {
-    this.broadcast({ t: 'roster', host: this.host, list: [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, bot: p.bot })) });
-  }
-  balanceBots() {
-    const humans = this.humans(), bots = [...this.players.values()].filter(p => p.bot);
-    // özel odada kurucu 'Başlat'a basana kadar bot eklenmez, bekleme ekranında sadece arkadaşlar görünür
-    const want = humans === 0 || (!this.isPublic && !this.go) ? 0 : Math.max(0, MIN_FILL - humans);
-    if (bots.length < want) {
-      for (let i = bots.length; i < want; i++) {
-        const used = new Set([...this.players.values()].map(p => p.name)), usedC = new Set([...this.players.values()].map(p => p.color));
-        const free = COLORS.filter(c => !usedC.has(c));
-        const b = newPlayer({ name: BOT_NAMES.find(n => !used.has(n)) || 'Pof', color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES) }, null, true);
-        this.players.set(b.id, b);
-      }
-      this.sendRoster();
-    } else if (bots.length > want) {
-      // botlar tur ortasında silinmez (adaları kalır); sadece bekleme/ara sırasında azaltılır
-      if (this.phase !== 'play') { bots.slice(want).forEach(b => this.players.delete(b.id)); this.sendRoster(); }
-    }
-  }
+  sendRoster() { this.broadcast({ t: 'roster', host: this.host, list: [...this.players.values()].map(p => ({ id: p.id, name: p.name, sp: p.sp, bot: p.bot })) }); }
   addPlayer(p) {
-    // aynı renkte iki Pof karışıklık yaratır: renk doluysa boştaki bir renge geç
-    const used = new Set([...this.players.values()].map(q => q.color));
-    if (used.has(p.color)) { const free = COLORS.filter(c => !used.has(c)); if (free.length) p.color = free[0]; }
-    this.players.set(p.id, p); if (!this.isPublic && !p.bot && this.host == null) this.host = p.id; this.sendRoster(); }
+    const used = new Set([...this.players.values()].map(q => q.sp));
+    if (used.has(p.sp)) { const f = SPECIES.filter(s => !used.has(s)); if (f.length) p.sp = f[0]; }
+    this.players.set(p.id, p);
+    if (!this.isPublic && !p.bot && this.host == null) this.host = p.id;
+    this.sendRoster();
+    if (this.phase !== 'wait' && this.phase !== 'break' && p.ws) this.sendRound(p.ws);
+  }
   removePlayer(id) {
     const p = this.players.get(id); if (!p) return;
     this.players.delete(id);
     if (this.host === id) { const h = [...this.players.values()].find(q => !q.bot); this.host = h ? h.id : null; }
-    if (this.phase === 'play' && this.turn && this.turn.id === id && !this.turn.shot) this.nextTurn();
+    // oyundan çıkan oyuncunun takımını bot devralır, savaş yarım kalmaz
+    const T = this.teams.find(t => t.pid === id);
+    if (T) { T.bot = true; T.pid = null; }
     this.sendRoster();
   }
+  balanceBots() {
+    const humans = this.humans(), bots = [...this.players.values()].filter(p => p.bot);
+    const want = humans === 0 || (!this.isPublic && !this.go) ? 0 : Math.max(0, MIN_TEAMS - humans);
+    for (let i = bots.length; i < want; i++) {
+      const used = new Set([...this.players.values()].map(p => p.sp)), usedN = new Set([...this.players.values()].map(p => p.name));
+      const b = newPlayer({ name: BOT_TEAMS.find(n => !usedN.has(n)) || 'Bot', sp: pick(SPECIES.filter(s => !used.has(s))) }, null, true);
+      this.addPlayer(b);
+    }
+    for (let i = want; i < bots.length; i++) this.players.delete(bots[i].id);
+    if (bots.length > want) this.sendRoster();
+  }
 
-  /* ---------------- tur ---------------- */
+  /* ---------- tur başlangıcı ---------- */
   startRound() {
-    const list = [...this.players.values()];
-    const n = list.length, R = 11 + n * 1.4;
-    this.islands = []; this.huts = []; this.walls = []; this.proj = null; this.pending = [];
-    const off = Math.random() * Math.PI * 2;
-    list.sort(() => Math.random() - 0.5).forEach((p, i) => {
-      const a = off + i / n * Math.PI * 2;
-      const isl = { cx: r2(Math.cos(a) * R), cz: r2(Math.sin(a) * R), owner: p.id, color: p.color, cells: CELLS.map(c => c.ring <= RING_START ? 1 : 0) };
-      this.islands.push(isl);
-      Object.assign(p, { isl: i, x: isl.cx, z: isl.cz, vx: 0, vz: 0, y: 0, vy: 0, alive: true, out: false, hp: HP_MAX, fallT: 0, dealt: 0, bub: START_BUB, ko: 0, score: 0, outAt: 0, huts: 0, aim: { a: Math.atan2(-isl.cz, -isl.cx), p: 0.5 } });
+    this.reset();
+    this.seed = (Math.random() * 1e9) | 0;
+    const T = Terrain.generate(this.seed); this.mask = T.mask; this.theme = T.theme;
+    const list = [...this.players.values()].slice(0, MAX_TEAMS);
+    this.worms = new Map(); this.teams = [];
+    const spots = this.spawnSpots(list.length * TEAM_SIZE + 10);
+    const names = NAMES.slice().sort(() => Math.random() - 0.5);
+    list.forEach((p, i) => {
+      const team = { idx: i, pid: p.id, bot: p.bot, name: p.name, sp: p.sp, color: TEAM_COLORS[i], worms: [], next: 0, ammo: START_AMMO(), dealt: 0, kills: 0 };
+      for (let k = 0; k < TEAM_SIZE; k++) {
+        const s = spots.shift() || { x: rnd(300, W - 300), y: 100 };
+        const w = { id: uid++, team: i, name: names[(i * TEAM_SIZE + k) % names.length], x: s.x, y: s.y, vx: 0, vy: 0, hp: HP_MAX, face: s.x < W / 2 ? 1 : -1, st: 'a', dead: false };
+        this.worms.set(w.id, w); team.worms.push(w.id);
+      }
+      this.teams.push(team);
     });
-    this.order = this.islands.map(i => i.owner);
-    this.sky = []; for (let i = 0; i < SKY_BUBBLES; i++) this.sky.push(this.newSky());
-    this.phase = 'intro'; this.t = START_WAIT; this.elapsed = 0; this.turn = null; this.turnIdx = -1;
-    this.broadcast({ t: 'wr', islands: this.islands, limit: ROUND_LIMIT });
+    // tehlikeler: patlayıcı variller ve mayınlar
+    for (let i = 0; i < 4; i++) { const s = spots.shift(); if (s) this.barrels.push({ id: uid++, x: s.x, y: s.y, hp: 1 }); }
+    for (let i = 0; i < 4; i++) { const s = spots.shift(); if (s) this.mines.push({ id: uid++, x: s.x, y: s.y, arm: 0, trig: -1, owner: -1 }); }
+    this.teamIdx = (Math.random() * this.teams.length) | 0;
+    this.phase = 'intro'; this.t = INTRO;
+    for (const p of this.players.values()) if (p.ws) this.sendRound(p.ws);
   }
-  newSky() {
-    const R = 11 + this.islands.length * 1.4, a = rnd(0, Math.PI * 2), d = rnd(R * 0.25, R * 1.25);
-    return { id: this.uid++, x: r2(Math.cos(a) * d), z: r2(Math.sin(a) * d), y: r2(rnd(3, 8)) };
+  sendRound(ws) {
+    if (ws.readyState !== 1) return;
+    ws.send(JSON.stringify({ t: 'wr', seed: this.seed, cr: this.craters, water: this.water,
+      teams: this.teams.map(T => ({ idx: T.idx, pid: T.pid, name: T.name, sp: T.sp, color: T.color, worms: T.worms.map(id => { const w = this.worms.get(id); return { id, name: w.name }; }) })) }));
   }
+  spawnSpots(n) {
+    const out = [];
+    for (let tries = 0; tries < 4000 && out.length < n; tries++) {
+      const x = rnd(170, W - 170) | 0;
+      // yukarıdan aşağı ilk zemini bul (platformlar dahil); rastgele bir katmanı seç
+      const surf = [];
+      for (let y = 30; y < this.water - 40; y++) if (this.solid(x, y) && !this.solid(x, y - 1)) surf.push(y);
+      if (!surf.length) continue;
+      const y = pick(surf);
+      if (this.solid(x, y - 26) || this.solid(x - 8, y - 14) || this.solid(x + 8, y - 14)) continue;
+      if (out.some(o => Math.hypot(o.x - x, o.y - y) < 80)) continue;
+      out.push({ x, y: y - 1 });
+    }
+    return out.sort(() => Math.random() - 0.5);
+  }
+  solid(x, y) { x |= 0; y |= 0; if (x < 0 || x >= W || y < 0 || y >= H) return false; return this.mask[y * W + x] === 1; }
+  carve(x, y, r) { Terrain.carve(this.mask, x, y, r); this.craters.push([r1(x), r1(y), r1(r)]); }
+
+  /* ---------- sıra ---------- */
+  aliveTeams() { return this.teams.filter(T => T.worms.some(id => !this.worms.get(id).dead)); }
   nextTurn() {
-    const alive = this.order.filter(id => { const p = this.players.get(id); return p && !p.out; });
-    if (!alive.length) return;
-    let idx = this.turnIdx;
-    for (let k = 0; k < this.order.length; k++) {
-      idx = (idx + 1) % this.order.length;
-      const p = this.players.get(this.order[idx]);
-      if (p && !p.out) break;
-    }
-    this.turnIdx = idx;
-    const p = this.players.get(this.order[idx]);
-    const wa = rnd(0, Math.PI * 2), ws = Math.random() < 0.2 ? 0 : rnd(0.6, 3.6);
-    this.wind = { x: r2(Math.cos(wa) * ws), z: r2(Math.sin(wa) * ws) };
-    this.turn = { id: p.id, t: TURN_TIME, shot: false, after: 0, bot: p.bot ? rnd(1.2, 2.4) : 0 };
-    p.bub += TURN_BUB; p.aim.p = 0;
-    this.ev.push({ k: 'turn', id: p.id, wind: this.wind });
+    const alive = this.aliveTeams();
+    if (alive.length <= 1) return this.endRound();
+    let idx = this.teamIdx;
+    for (let k = 0; k < this.teams.length; k++) { idx = (idx + 1) % this.teams.length; if (alive.includes(this.teams[idx])) break; }
+    this.teamIdx = idx;
+    const T = this.teams[idx];
+    let wid = null;
+    for (let k = 0; k < T.worms.length; k++) { const id = T.worms[(T.next + k) % T.worms.length]; if (!this.worms.get(id).dead) { wid = id; T.next = (T.next + k + 1) % T.worms.length; break; } }
+    this.wind = Math.random() < 0.15 ? 0 : r1(rnd(-1, 1));
+    if (this.elapsed > SD_TIME) { this.water -= 22; this.ev.push({ k: 'sd', wl: this.water }); }
+    this.turn = { team: idx, wid, t: TURN_TIME, sub: 'move', weapon: 'roket', aim: -0.7, shots: 0, resolveT: 0, bot: T.bot ? { think: rnd(1.4, 2.2) } : null, in: { l: 0, r: 0 } };
+    const w = this.worms.get(wid); this.turn.aim = w.face > 0 ? -0.6 : -Math.PI + 0.6;
+    // ara sıra gökten paraşütlü kutu iner
+    if (Math.random() < 0.4) this.dropCrate();
+    this.ev.push({ k: 'turn', team: idx, wid, wind: this.wind });
   }
-  endRound() {
-    this.phase = 'break'; this.t = BREAK_TIME;
-    const list = [...this.players.values()].filter(p => p.isl >= 0);
-    for (const p of list) {
-      const tiles = this.islands[p.isl] ? this.islands[p.isl].cells.reduce((a, b) => a + b, 0) : 0;
-      p.score = p.ko * 100 + (p.dealt || 0) + (p.out ? 0 : 300 + tiles * 5 + p.hp * 2) + Math.round((p.outAt || this.elapsed) / 4);
-    }
-    const res = list.sort((a, b) => b.score - a.score).map((p, i) => ({ id: p.id, name: p.name, ko: p.ko, score: p.score, alive: !p.out, stars: [5, 3, 2][i] || 1 }));
-    this.broadcast({ t: 'end', res, next: BREAK_TIME });
+  dropCrate() {
+    const kinds = ['hp', 'hp', 'w', 'w', 'w'];
+    this.crates.push({ id: uid++, x: rnd(200, W - 200), y: -20, kind: pick(kinds), land: false });
   }
+  curWorm() { return this.turn ? this.worms.get(this.turn.wid) : null; }
+  canAct(pid) { const T = this.turn && this.teams[this.turn.team]; return this.phase === 'play' && T && T.pid === pid && !T.bot; }
 
-  /* ---------------- ada / zemin ---------------- */
-  // (x,z) noktasının altında hangi adanın hangi taşı var? yoksa null
-  ground(x, z) {
-    for (let i = 0; i < this.islands.length; i++) {
-      const I = this.islands[i], dx = x - I.cx, dz = z - I.cz;
-      if (dx * dx + dz * dz > 64) continue;
-      const c = cellAt(dx, dz);
-      if (c >= 0 && I.cells[c]) return { i, c };
+  fire(w, weapon, a, p, fuse, tx, ty) {
+    const T = this.teams[w.team], W_ = WEAPONS[weapon];
+    if (!W_ || !this.turn || this.turn.sub !== 'move' || w.dead) return;
+    if (T.ammo[weapon] === 0) return;
+    if (w.st !== 'g' && weapon !== 'kanca') return;
+    a = +a || 0; p = clamp(+p || 0, 0.05, 1); fuse = clamp((+fuse || 3) | 0, 1, 5);
+    const cx = w.x, cy = w.y - 13, dx = Math.cos(a), dy = Math.sin(a);
+    w.face = dx >= 0 ? 1 : -1;
+    let ends = true;
+    if (weapon === 'roket' || weapon === 'bomba' || weapon === 'parcali') {
+      const sp = W_.speed * p;
+      this.proj.push({ id: uid++, kind: weapon, x: cx + dx * 16, y: cy + dy * 16, vx: dx * sp, vy: dy * sp, fuse: W_.fuse ? fuse : 99, owner: w.team, t: 0 });
+    } else if (weapon === 'cift') {
+      this.hitscan(w, cx, cy, dx, dy);
+      this.turn.shots++; ends = this.turn.shots >= W_.shots;
+    } else if (weapon === 'sopa') {
+      let hit = false;
+      for (const o of this.worms.values()) {
+        if (o === w || o.dead) continue;
+        const ox = o.x - (cx + w.face * 18), oy = (o.y - 13) - cy;
+        if (Math.hypot(ox, oy) < W_.melee) {
+          const sp = W_.push; o.vx = dx * sp; o.vy = Math.min(dy, -0.35) * sp; o.st = 'a';
+          this.hurt(o, W_.dmg, w.team); hit = true;
+        }
+      }
+      this.ev.push({ k: 'bat', id: w.id, hit });
+    } else if (weapon === 'mayin') {
+      this.mines.push({ id: uid++, x: w.x + w.face * 14, y: w.y - 4, arm: 2.5, trig: -1, owner: w.team, vy: 0 });
+    } else if (weapon === 'hava') {
+      tx = clamp(+tx || 0, 0, W);
+      const dir = tx > w.x ? 1 : -1;
+      for (let i = 0; i < 5; i++) this.proj.push({ id: uid++, kind: 'fuze', x: tx - dir * 260 + (i - 2) * 34, y: -60 - i * 12, vx: dir * 210, vy: 120, fuse: 99, owner: w.team, t: 0 });
+      this.ev.push({ k: 'air', x: tx });
+    } else if (weapon === 'isinla') {
+      tx = +tx; ty = +ty;
+      if (!(tx > 10 && tx < W - 10 && ty > 20 && ty < this.water - 10) || this.solid(tx, ty) || this.solid(tx, ty - 22)) return;
+      this.ev.push({ k: 'tp', id: w.id, x0: w.x, y0: w.y, x: tx, y: ty });
+      w.x = tx; w.y = ty; w.vx = w.vy = 0; w.st = 'a';
+    } else if (weapon === 'kanca') {
+      // halat/kanca: nişan yönünde ilk zemine takılır ve hayvanı oraya çeker
+      let hx = null, hy = null;
+      for (let d = 18; d < W_.range; d += 3) { const x = cx + dx * d, y = cy + dy * d; if (this.solid(x, y)) { hx = x; hy = y; break; } }
+      if (hx == null) { this.ev.push({ k: 'hookmiss', id: w.id, x: cx + dx * W_.range, y: cy + dy * W_.range }); ends = false; if (T.ammo.kanca > 0) T.ammo.kanca--; return; }
+      this.hook = { wid: w.id, x: hx, y: hy, t: 0 };
+      w.st = 'a'; const d = Math.hypot(hx - cx, hy - cy), sp = 520;
+      w.vx = (hx - cx) / d * sp; w.vy = (hy - cy) / d * sp - 60;
+      this.ev.push({ k: 'hook', id: w.id, x: hx, y: hy });
+      ends = false;
     }
-    return null;
+    if (T.ammo[weapon] > 0) T.ammo[weapon]--;
+    this.ev.push({ k: 'fire', id: w.id, w: weapon });
+    if (ends && !WEAPONS[weapon].free) { this.turn.sub = 'retreat'; this.turn.t = RETREAT; }
   }
-  setCell(i, c, v) { if (this.islands[i].cells[c] !== v) { this.islands[i].cells[c] = v; this.ev.push({ k: 'cell', i, c, v }); } }
-
-  /* ---------------- oyuncu eylemleri ---------------- */
-  myTurn(p) { return this.phase === 'play' && this.turn && this.turn.id === p.id && !this.turn.shot && !p.out; }
-  fire(p, a, pw, item) {
-    if (!this.myTurn(p)) return;
-    if (!['water', 'melon', 'bee', 'tp'].includes(item)) item = 'water';
-    if (p.bub < PRICE[item]) item = 'water';
-    p.bub -= PRICE[item];
-    a = +a || 0; pw = clamp(+pw || 0, 0.05, 1);
-    const d = D_MIN + pw * (D_MAX - D_MIN), v = speedFor(d), dx = Math.cos(a), dz = Math.sin(a);
-    const vh = v * Math.cos(ELEV);
-    this.proj = { kind: item, owner: p.id, x: p.x + dx * 0.7, z: p.z + dz * 0.7, y: 1.4, vx: dx * vh, vz: dz * vh, vy: v * Math.sin(ELEV), age: 0 };
-    p.aim = { a, p: pw };
-    this.turn.shot = true;
-    this.ev.push({ k: 'fire', id: p.id, item });
-  }
-  build(p, item) {
-    if (!this.myTurn(p) || !['stone', 'hut', 'wall'].includes(item) || p.bub < PRICE[item]) return;
-    const I = this.islands[p.isl];
-    if (item === 'stone') {
-      // en içteki eksik halkayı bul, o halkaya kadar her eksiği doldur (delikleri de onarır)
-      let target = -1;
-      for (let r = 0; r <= RING_MAX && target < 0; r++) if (CELLS.some((c, k) => c.ring === r && !I.cells[k])) target = r;
-      if (target < 0) return;
-      CELLS.forEach((c, k) => { if (c.ring <= target && !I.cells[k]) this.setCell(p.isl, k, 1); });
-    } else if (item === 'hut') {
-      if (p.huts >= 2 || !this.ground(p.x, p.z)) return;
-      this.huts.push({ id: this.uid++, x: r2(p.x), z: r2(p.z), hp: 2, owner: p.id }); p.huts++;
-    } else {
-      const a = p.aim.a, x = p.x + Math.cos(a) * 1.8, z = p.z + Math.sin(a) * 1.8;
-      this.walls.push({ id: this.uid++, x: r2(x), z: r2(z), a: r2(a + Math.PI / 2), hp: 1, owner: p.id });
+  hitscan(w, cx, cy, dx, dy) {
+    const R = WEAPONS.cift;
+    for (let d = 14; d < R.range; d += 3) {
+      const x = cx + dx * d, y = cy + dy * d;
+      for (const o of this.worms.values()) {
+        if (o === w || o.dead) continue;
+        if (Math.hypot(o.x - x, o.y - 13 - y) < 12) {
+          this.ev.push({ k: 'shot', x0: cx, y0: cy, x, y });
+          o.vx = dx * R.push; o.vy = Math.min(-0.3, dy) * R.push; o.st = 'a';
+          this.hurt(o, R.dmg, w.team); this.explode(x, y, 8, 0, 0, w.team, true); return;
+        }
+      }
+      for (const b of this.barrels) if (Math.hypot(b.x - x, b.y - 12 - y) < 12) { this.ev.push({ k: 'shot', x0: cx, y0: cy, x, y }); this.blowBarrel(b); return; }
+      if (this.solid(x, y)) { this.ev.push({ k: 'shot', x0: cx, y0: cy, x, y }); this.explode(x, y, R.r, R.dmg, R.push, w.team); return; }
     }
-    p.bub -= PRICE[item];
-    this.turn.shot = true; this.turn.after = 1.1;
-    this.ev.push({ k: 'build', id: p.id, item });
+    this.ev.push({ k: 'shot', x0: cx, y0: cy, x: cx + dx * R.range, y: cy + dy * R.range });
   }
-
-  /* ---------------- patlama ---------------- */
-  explode(kind, x, z, owner) {
-    const r = BLAST[kind] || 1.5;
-    this.ev.push({ k: 'boom', x: r2(x), z: r2(z), r, kind });
-    // kulübeler ve duvarlar hasar alır
-    const hutShield = [];
-    for (const h of this.huts) if (Math.hypot(h.x - x, h.z - z) < r + 0.8) { h.hp--; hutShield.push(h); this.ev.push({ k: 'hut', id: h.id, hp: h.hp }); }
-    for (const w of this.walls) if (Math.hypot(w.x - x, w.z - z) < r + 1.2) { w.hp--; this.ev.push({ k: 'wallhit', id: w.id }); }
-    this.huts = this.huts.filter(h => { if (h.hp <= 0) { const o = this.players.get(h.owner); if (o) o.huts--; return false; } return true; });
-    this.walls = this.walls.filter(w => w.hp > 0);
-    // taşları kır (ayakta kalan bir kulübenin altı korunur)
-    for (let i = 0; i < this.islands.length; i++) {
-      const I = this.islands[i];
-      if (Math.hypot(I.cx - x, I.cz - z) > r + 8) continue;
-      CELLS.forEach((c, k) => {
-        if (!I.cells[k]) return;
-        const cx = I.cx + c.x, cz = I.cz + c.z;
-        if (Math.hypot(cx - x, cz - z) > r) return;
-        if (hutShield.some(h => h.hp > 0 && Math.hypot(h.x - cx, h.z - cz) < 1.0)) return;
-        this.setCell(i, k, 0);
-      });
-    }
-    // Pof'ları savur (kulübede saklanan korunur)
-    for (const p of this.players.values()) {
-      if (!p.alive || p.out || this.hidden(p)) continue;
-      const dx = p.x - x, dz = p.z - z, d = Math.hypot(dx, dz), R = r + 1.6;
+  hurt(o, n, byTeam) {
+    if (o.dead || n <= 0) return;
+    n = Math.round(n); o.hp -= n;
+    const T = this.teams[byTeam];
+    if (T && byTeam !== o.team) T.dealt += n;
+    this.ev.push({ k: 'dmg', id: o.id, n });
+  }
+  explode(x, y, r, dmg, push, owner, small) {
+    if (r > 0) this.carve(x, y, r);
+    if (!small) this.ev.push({ k: 'boom', x: r1(x), y: r1(y), r });
+    else this.ev.push({ k: 'puff', x: r1(x), y: r1(y), r });
+    if (dmg <= 0) return;
+    const R = r * 1.35;
+    for (const o of this.worms.values()) {
+      if (o.dead) continue;
+      const ox = o.x - x, oy = o.y - 12 - y, d = Math.hypot(ox, oy);
       if (d > R) continue;
-      const k = (1 - d / R) * 0.7 + 0.3, a = d < 0.05 ? rnd(0, Math.PI * 2) : Math.atan2(dz, dx);
-      p.vx += Math.cos(a) * PUSH[kind] * k; p.vz += Math.sin(a) * PUSH[kind] * k;
-      // hasar: merkeze ne kadar yakınsa o kadar çok
-      const n = Math.round((DMG[kind] || 20) * (0.35 + 0.65 * (1 - d / R)));
-      this.hurt(p, n, owner);
-      if (owner !== p.id) p.lastHit = owner;
+      const f = 1 - d / R;
+      this.hurt(o, dmg * (0.35 + 0.65 * f), owner);
+      const nx = d > 0.1 ? ox / d : 0, ny = d > 0.1 ? oy / d : -1;
+      const sp = push * (0.4 + 0.6 * f);
+      o.vx += nx * sp; o.vy += Math.min(ny, 0) * sp - sp * 0.45; o.st = 'a';
     }
+    for (const b of this.barrels.slice()) if (Math.hypot(b.x - x, b.y - 12 - y) < R) this.blowBarrel(b);
+    for (const m of this.mines) if (m.trig < 0 && Math.hypot(m.x - x, m.y - y) < R) m.trig = 0.15;
+    for (const c of this.crates.slice()) if (Math.hypot(c.x - x, c.y - 10 - y) < R) { this.crates.splice(this.crates.indexOf(c), 1); this.ev.push({ k: 'cratepop', x: c.x, y: c.y }); }
   }
-  // düşen Pof, kendi adasının en içteki sağlam taşında yeniden doğar; ada kalmadıysa elenir
-  respawn(p) {
-    const I = this.islands[p.isl];
-    let best = -1;
-    if (I) CELLS.forEach((c, k) => { if (I.cells[k] && (best < 0 || c.ring < CELLS[best].ring)) best = k; });
-    if (best < 0) { p.out = true; p.outAt = this.elapsed; this.ev.push({ k: 'fall', id: p.id, by: null, hp: 0, out: true }); return; }
-    Object.assign(p, { x: I.cx + CELLS[best].x, z: I.cz + CELLS[best].z, y: 0, vy: 0, vx: 0, vz: 0, alive: true, fallT: 0 });
-    this.ev.push({ k: 'back', id: p.id });
+  blowBarrel(b) {
+    const i = this.barrels.indexOf(b); if (i < 0) return;
+    this.barrels.splice(i, 1);
+    this.pend.push({ t: 0.18, x: b.x, y: b.y - 12, r: 52, dmg: 42, push: 520, owner: -1 });
   }
-  hurt(p, n, by) {
-    if (p.out || n <= 0) return;
-    p.hp = Math.max(0, p.hp - n);
-    const o = by != null && by !== p.id ? this.players.get(by) : null;
-    if (o) o.dealt = (o.dealt || 0) + n;
-    this.ev.push({ k: 'dmg', id: p.id, n });
-    if (p.hp <= 0 && p.alive) {
-      // canı biten Pof "pof!" diye söner ve elenir
-      p.out = true; p.alive = false; p.vy = 6; p.outAt = this.elapsed;
-      if (o) o.ko++;
-      this.ev.push({ k: 'fall', id: p.id, by: o ? o.id : null, hp: 0, out: true, pop: true });
-    }
-  }
-  hidden(p) { return this.huts.some(h => Math.hypot(h.x - p.x, h.z - p.z) < 0.9); }
 
-  /* ---------------- tek adım ---------------- */
+  /* ---------- tek adım ---------- */
   step(dt) {
-    this.tick++;
-    this.ev = [];
+    this.tick++; this.ev = [];
     if (this.phase === 'wait') {
       this.t -= dt;
       if (this.t <= 0 && this.humans() > 0 && (this.isPublic || this.go)) { this.balanceBots(); this.startRound(); }
     } else if (this.phase === 'intro') {
-      this.t -= dt;
+      this.t -= dt; this.simulate(dt);
       if (this.t <= 0) { this.phase = 'play'; this.nextTurn(); }
     } else if (this.phase === 'break') {
       this.t -= dt;
-      if (this.t <= 0) { this.balanceBots(); this.startRound(); }
+      if (this.t <= 0) { if (this.humans() > 0) { this.balanceBots(); this.startRound(); } else this.phase = 'wait'; }
     } else if (this.phase === 'play') {
       this.elapsed += dt;
-      const T = this.turn;
-      if (T) {
-        const cur = this.players.get(T.id);
-        if (!cur || cur.out) { if (!T.shot) { T.shot = true; T.after = 0.5; } }
-        if (cur && cur.bot && !T.shot) { T.bot -= dt; botWalk(this, cur); if (T.bot <= 0) { cur.in.x = cur.in.z = 0; botAct(this, cur); } }
-        if (!T.shot) { T.t -= dt; if (T.t <= 0) { T.shot = true; T.after = 0.3; this.ev.push({ k: 'timeout', id: T.id }); } }
-        else if (!this.proj && !this.pending.length) { T.after -= dt; if (T.after <= 0) this.nextTurn(); }
+      this.playStep(dt);
+    }
+    if (this.phase !== 'wait' && this.phase !== 'break' && (this.tick % 2 === 0 || this.ev.length)) this.sendState();
+  }
+  playStep(dt) {
+    const U = this.turn; if (!U) return;
+    const w = this.worms.get(U.wid);
+    const T = this.teams[U.team];
+    if (U.sub === 'move' || U.sub === 'retreat') {
+      U.t -= dt;
+      if (w && !w.dead) {
+        if (T.bot && U.sub === 'move') botThink(this, w, U, dt);
+        if (w.st === 'g') this.walk(w, (U.in.r ? 1 : 0) - (U.in.l ? 1 : 0), dt);
+      }
+      if (U.t <= 0 || !w || w.dead) {
+        if (U.sub === 'move' && U.t <= 0) this.ev.push({ k: 'timeout', team: U.team });
+        U.sub = 'resolve'; U.resolveT = 0; U.in.l = U.in.r = 0;
       }
     }
     this.simulate(dt);
-    if (this.phase === 'play') {
-      const left = [...this.players.values()].filter(p => p.isl >= 0 && !p.out);
-      const humansLeft = left.filter(p => !p.bot).length, humansIn = [...this.players.values()].filter(p => !p.bot && p.isl >= 0).length;
-      if (left.length <= 1 || this.elapsed >= ROUND_LIMIT || (humansIn > 0 && humansLeft === 0 && !this.proj)) { this.sendState(); this.endRound(); return; }
+    if (U.sub === 'retreat' && this.hookActive()) U.t = Math.max(U.t, 0.5);
+    if (U.sub === 'resolve') {
+      U.resolveT += dt;
+      if (this.settled() || U.resolveT > 9) {
+        // canı biten hayvanlar sıra sonunda "pof" diye patlar
+        const dying = [...this.worms.values()].filter(o => !o.dead && o.hp <= 0);
+        if (dying.length && U.resolveT < 14) {
+          for (const o of dying) { o.dead = true; o.hp = 0; this.ev.push({ k: 'die', id: o.id }); this.pend.push({ t: 0.25, x: o.x, y: o.y - 8, r: 22, dmg: 12, push: 260, owner: -1 }); this.creditKill(o); }
+          U.resolveT = Math.min(U.resolveT, 6);
+          return;
+        }
+        this.nextTurn();
+      }
     }
-    this.sendState();
   }
+  creditKill(o) {
+    // son vuran takım değil; basitçe sıra kimdeyse o takıma yazılır (kendini vurmadıysa)
+    const U = this.turn; if (!U) return;
+    if (U.team !== o.team) this.teams[U.team].kills++;
+  }
+  hookActive() { return this.hook && this.hook.t < 1.2; }
+  settled() {
+    if (this.proj.length || this.pend.length) return false;
+    for (const o of this.worms.values()) if (!o.dead && o.st !== 'g') return false;
+    for (const m of this.mines) if (m.trig >= 0) return false;
+    for (const c of this.crates) if (!c.land) return false;
+    return true;
+  }
+  walk(w, dir, dt) {
+    if (!dir) { w.walkAcc = 0; return; }
+    w.face = dir;
+    w.walkAcc = (w.walkAcc || 0) + WALK * dt;
+    while (w.walkAcc >= 1) {
+      w.walkAcc -= 1;
+      const nx = w.x + dir;
+      if (nx < 2 || nx > W - 2) return;
+      if (this.solid(nx, w.y - 20)) return;               // kafa çarpar
+      if (this.solid(nx, w.y)) {                          // yokuş yukarı
+        let up = 0; while (up <= 7 && this.solid(nx, w.y - up)) up++;
+        if (up > 7 || this.solid(nx, w.y - up - 20)) return;
+        w.x = nx; w.y -= up;
+      } else {                                            // düz ya da yokuş aşağı
+        let dn = 0; while (dn <= 7 && !this.solid(nx, w.y + dn + 1)) dn++;
+        w.x = nx;
+        if (dn > 7) { w.st = 'a'; w.vx = dir * WALK * 0.8; w.vy = 0; return; }
+        w.y += dn;
+      }
+    }
+  }
+  jump(w, back) {
+    if (w.st !== 'g') return;
+    w.st = 'a';
+    if (back) { w.vx = -w.face * 70; w.vy = -390; } else { w.vx = w.face * 140; w.vy = -260; }
+    this.ev.push({ k: 'jump', id: w.id, b: back ? 1 : 0 });
+  }
+
   simulate(dt) {
-    const list = [...this.players.values()];
-    // hareket: sadece sırası gelen yürüyebilir; diğerleri sadece itilince kayar
-    for (const p of list) {
-      if (p.out || !p.alive) {
-        if (p.y > -60) { p.vy -= 22 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.z += p.vz * dt; }
-        if (!p.out && !p.alive) { p.fallT += dt; if (p.fallT >= RESPAWN) this.respawn(p); }
-        continue;
+    // hayvanlar
+    for (const o of this.worms.values()) {
+      if (o.dead) continue;
+      if (o.st === 'g') {
+        if (!this.solid(o.x, o.y + 1)) { let dn = 0; while (dn < 3 && !this.solid(o.x, o.y + dn + 1)) dn++; if (dn >= 3) { o.st = 'a'; o.vx = 0; o.vy = 0; } else o.y += dn; }
+        while (this.solid(o.x, o.y) && o.y > 0) o.y--;
+      } else this.airMove(o, dt);
+      if (o.y > this.water) this.drown(o);
+      else if (o.x < -40 || o.x > W + 40) this.drown(o);
+      // kutu toplama
+      for (const c of this.crates.slice()) if (c.land && Math.hypot(c.x - o.x, c.y - o.y) < 22) this.pickCrate(o, c);
+    }
+    if (this.hook) this.hook.t += dt;
+    // mermiler
+    for (const p of this.proj.slice()) this.projStep(p, dt);
+    // gecikmeli patlamalar (varil, ölüm)
+    for (const e of this.pend.slice()) { e.t -= dt; if (e.t <= 0) { this.pend.splice(this.pend.indexOf(e), 1); this.explode(e.x, e.y, e.r, e.dmg, e.push, e.owner); } }
+    // mayınlar
+    for (const m of this.mines.slice()) {
+      if (!this.solid(m.x, m.y + 1)) { m.vy = (m.vy || 0) + G * dt; m.y += m.vy * dt; if (this.solid(m.x, m.y)) { while (this.solid(m.x, m.y) && m.y > 0) m.y--; m.vy = 0; } }
+      if (m.y > this.water) { this.mines.splice(this.mines.indexOf(m), 1); continue; }
+      if (m.arm > 0) { m.arm -= dt; continue; }
+      if (m.trig < 0) { for (const o of this.worms.values()) if (!o.dead && Math.hypot(o.x - m.x, o.y - 6 - m.y) < 34) { m.trig = 1.2; this.ev.push({ k: 'beep', id: m.id }); break; } }
+      else { m.trig -= dt; if (m.trig <= 0) { this.mines.splice(this.mines.indexOf(m), 1); this.explode(m.x, m.y, WEAPONS.mayin.r, WEAPONS.mayin.dmg, WEAPONS.mayin.push, m.owner); } }
+    }
+    // variller ve kutular düşer
+    for (const b of this.barrels.slice()) { if (!this.solid(b.x, b.y + 1)) { b.y += 160 * dt; if (b.y > this.water) this.barrels.splice(this.barrels.indexOf(b), 1); } }
+    for (const c of this.crates.slice()) {
+      if (!this.solid(c.x, c.y + 1)) { c.land = false; c.y += (c.y < 0 ? 140 : 90) * dt; if (this.solid(c.x, c.y)) { while (this.solid(c.x, c.y)) c.y--; c.land = true; } if (c.y > this.water) this.crates.splice(this.crates.indexOf(c), 1); }
+      else c.land = true;
+    }
+  }
+  airMove(o, dt) {
+    o.vy += G * dt;
+    const steps = Math.ceil(Math.max(Math.abs(o.vx), Math.abs(o.vy)) * dt / 2) || 1;
+    const sx = o.vx * dt / steps, sy = o.vy * dt / steps;
+    for (let i = 0; i < steps; i++) {
+      const nx = o.x + sx;
+      if (this.solid(nx, o.y - 6) || this.solid(nx, o.y - 18)) { o.vx *= -0.25; }
+      else o.x = nx;
+      const ny = o.y + sy;
+      if (sy > 0 && this.solid(o.x, ny)) {
+        const impact = o.vy;
+        o.y = Math.floor(ny); while (this.solid(o.x, o.y) && o.y > 0) o.y--;
+        // sert yere iniş: biraz sekip durur, yüksekten düşmek can götürür
+        if (Math.abs(o.vx) > 160 && impact > 200) { o.vy = -impact * 0.25; o.vx *= 0.55; return; }
+        o.st = 'g'; o.vx = 0; o.vy = 0;
+        if (impact > 430) { const n = Math.min(40, (impact - 430) / 7); this.hurt(o, n, -1); this.ev.push({ k: 'thud', id: o.id }); }
+        if (this.hook && this.hook.wid === o.id) this.hook = null;
+        return;
       }
-      const canWalk = this.phase === 'play' && this.turn && this.turn.id === p.id && !this.turn.shot;
-      let ix = canWalk ? p.in.x : 0, iz = canWalk ? p.in.z : 0; const il = Math.hypot(ix, iz);
-      if (il > 1) { ix /= il; iz /= il; }
-      p.vx += ix * 26 * dt; p.vz += iz * 26 * dt;
-      const drag = Math.exp(-6 * dt); p.vx *= drag; p.vz *= drag;
-      const sp = Math.hypot(p.vx, p.vz); if (sp > 20) { p.vx *= 20 / sp; p.vz *= 20 / sp; }
-      const nx = p.x + p.vx * dt, nz = p.z + p.vz * dt;
-      // kendi isteğiyle uçurumdan yürüyemez (sadece itilirse düşer)
-      if (il > 0.05 && sp < 7 && !this.ground(nx, nz)) { p.vx *= -0.2; p.vz *= -0.2; }
-      else { p.x = nx; p.z = nz; }
-      // duvarın içinden geçemez
-      for (const w of this.walls) {
-        const ca = Math.cos(w.a), sa = Math.sin(w.a), rx = p.x - w.x, rz = p.z - w.z;
-        const along = rx * ca + rz * sa, across = -rx * sa + rz * ca;
-        if (Math.abs(along) < 1.3 && Math.abs(across) < 0.75) { const push = (0.75 - Math.abs(across)) * Math.sign(across || 1); p.x += -sa * push; p.z += ca * push; }
-      }
-      if (this.phase === 'play' && !this.ground(p.x, p.z)) {
-        p.alive = false; p.vy = 2; p.fallT = 0; p.hp = Math.max(0, p.hp - FALL_DMG);
-        const by = p.lastHit != null && p.lastHit !== p.id ? this.players.get(p.lastHit) : null;
-        if (by) by.ko++;
-        p.lastHit = null;
-        if (p.hp <= 0) { p.out = true; p.outAt = this.elapsed; }
-        this.ev.push({ k: 'fall', id: p.id, by: by ? by.id : null, hp: p.hp, out: p.out });
+      if (sy < 0 && this.solid(o.x, ny - 22)) { o.vy = 0; break; }
+      o.y = ny;
+    }
+  }
+  drown(o) {
+    if (o.dead) return;
+    o.dead = true; o.hp = 0; o.st = 'a';
+    this.ev.push({ k: 'drown', id: o.id, x: r1(o.x) });
+    this.creditKill(o);
+  }
+  pickCrate(o, c) {
+    this.crates.splice(this.crates.indexOf(c), 1);
+    if (c.kind === 'hp') { o.hp += 25; this.ev.push({ k: 'pick', id: o.id, what: 'hp', n: 25 }); }
+    else {
+      const T = this.teams[o.team];
+      const what = pick(['parcali', 'mayin', 'hava', 'isinla', 'sopa', 'kanca', 'parcali', 'hava']);
+      if (T.ammo[what] >= 0) T.ammo[what] += what === 'kanca' ? 3 : 1;
+      this.ev.push({ k: 'pick', id: o.id, what });
+    }
+  }
+  projStep(p, dt) {
+    const K = p.kind === 'bomblet' ? { r: 24, dmg: 18, push: 300 } : WEAPONS[p.kind === 'fuze' ? 'hava' : p.kind];
+    p.t += dt; p.fuse -= dt;
+    const wind = (p.kind === 'roket' || p.kind === 'fuze') ? this.wind * 190 : 0;
+    p.vx += wind * dt; p.vy += G * dt;
+    const steps = Math.ceil(Math.max(Math.abs(p.vx), Math.abs(p.vy)) * dt / 2) || 1;
+    const bounce = p.kind === 'bomba' || p.kind === 'parcali';
+    for (let i = 0; i < steps; i++) {
+      const px = p.x, py = p.y;
+      p.x += p.vx * dt / steps; p.y += p.vy * dt / steps;
+      // hayvana doğrudan isabet (bombalar sekiyor, roket patlar)
+      let hitWorm = false;
+      if (!bounce && p.t > 0.06) for (const o of this.worms.values()) if (!o.dead && Math.hypot(o.x - p.x, o.y - 12 - p.y) < 13) { hitWorm = true; break; }
+      if (!bounce && p.t > 0.06) for (const b of this.barrels) if (Math.hypot(b.x - p.x, b.y - 12 - p.y) < 13) { hitWorm = true; break; }
+      if (this.solid(p.x, p.y) || hitWorm) {
+        if (bounce && !hitWorm) {
+          // yüzey normalini kaba şekilde bul ve sek
+          let nx = 0, ny = 0;
+          for (let k = 0; k < 12; k++) { const a = k / 12 * Math.PI * 2, ax = Math.cos(a), ay = Math.sin(a); if (this.solid(p.x + ax * 6, p.y + ay * 6)) { nx -= ax; ny -= ay; } }
+          const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l;
+          const dot = p.vx * nx + p.vy * ny;
+          p.vx = (p.vx - 2 * dot * nx) * 0.45; p.vy = (p.vy - 2 * dot * ny) * 0.45;
+          p.x = px; p.y = py;
+          if (Math.abs(dot) > 90) this.ev.push({ k: 'bounce', x: r1(p.x), y: r1(p.y) });
+          if (Math.hypot(p.vx, p.vy) < 30) { p.vx = 0; p.vy = 0; }
+          break;
+        }
+        this.proj.splice(this.proj.indexOf(p), 1);
+        this.explode(p.x, p.y, K.r, K.dmg, K.push, p.owner);
+        return;
       }
     }
-    // mermi
-    const P = this.proj;
-    if (P) {
-      P.age += dt;
-      const w = this.wind || { x: 0, z: 0 };
-      P.vx += w.x * dt; P.vz += w.z * dt; P.vy -= G * dt;
-      const steps = 3;   // hızlı giderken içinden geçmesin diye küçük adımlarla kontrol
-      let hit = null;
-      for (let s = 0; s < steps && !hit; s++) {
-        P.x += P.vx * dt / steps; P.y += P.vy * dt / steps; P.z += P.vz * dt / steps;
-        for (const b of this.sky) if (Math.hypot(b.x - P.x, b.y - P.y, b.z - P.z) < 1.3) {
-          const o = this.players.get(P.owner); if (o) o.bub++;
-          this.ev.push({ k: 'pick', id: P.owner, b: b.id });
-          Object.assign(b, this.newSky());
-        }
-        for (const wl of this.walls) {
-          if (P.y > 2.0) continue;
-          const ca = Math.cos(wl.a), sa = Math.sin(wl.a), rx = P.x - wl.x, rz = P.z - wl.z;
-          if (Math.abs(rx * ca + rz * sa) < 1.3 && Math.abs(-rx * sa + rz * ca) < 0.4) { hit = 'wall'; break; }
-        }
-        if (!hit) for (const h of this.huts) if (P.y < 1.9 && Math.hypot(h.x - P.x, h.z - P.z) < 1.0) { hit = 'hut'; break; }
-        if (!hit && P.age > 0.25) for (const p of list) if (p.alive && !p.out && P.y < 1.8 && Math.hypot(p.x - P.x, p.z - P.z) < 0.85) { hit = 'pof'; break; }
-        if (!hit && P.y <= 0.05 && P.y > -1.5 && this.ground(P.x, P.z)) hit = 'ground';
-        if (!hit && P.y < -25) hit = 'miss';
-      }
-      if (hit) {
-        this.proj = null;
-        if (hit === 'miss') this.ev.push({ k: 'miss' });
-        else if (P.kind === 'tp') {
-          const o = this.players.get(P.owner), g = this.ground(P.x, P.z);
-          if (o && g && !o.out) { o.x = P.x; o.z = P.z; o.vx = o.vz = 0; this.ev.push({ k: 'tp', id: o.id, x: r2(P.x), z: r2(P.z) }); }
-          else this.ev.push({ k: 'boom', x: r2(P.x), z: r2(P.z), r: 0.6, kind: 'tp' });
-        } else {
-          this.explode(P.kind, P.x, P.z, P.owner);
-          if (P.kind === 'bee') for (let i = 0; i < 5; i++) {
-            const a = i / 5 * Math.PI * 2 + rnd(-.4, .4), d = rnd(1.4, 3.2);
-            this.pending.push({ t: 0.35 + i * 0.18, x: P.x + Math.cos(a) * d, z: P.z + Math.sin(a) * d, owner: P.owner });
-          }
-        }
-      }
+    if (p.kind === 'parcali' && p.fuse <= 0) {
+      this.proj.splice(this.proj.indexOf(p), 1);
+      this.explode(p.x, p.y, K.r, K.dmg, K.push, p.owner);
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + (i - 2) * 0.42; this.proj.push({ id: uid++, kind: 'bomblet', x: p.x, y: p.y - 6, vx: Math.cos(a) * rnd(160, 260), vy: Math.sin(a) * rnd(200, 300), fuse: 99, owner: p.owner, t: 0.1 }); }
+      return;
     }
-    for (let i = this.pending.length - 1; i >= 0; i--) {
-      const q = this.pending[i]; q.t -= dt;
-      if (q.t <= 0) { this.pending.splice(i, 1); if (this.ground(q.x, q.z)) this.explode('mini', q.x, q.z, q.owner); else this.ev.push({ k: 'boom', x: r2(q.x), z: r2(q.z), r: 0.5, kind: 'mini' }); }
-    }
-    // havadaki baloncuklar yavaşça süzülür
-    for (const b of this.sky) b.y = r2(b.y + Math.sin((this.tick + b.id * 7) / 40) * 0.01);
+    if (p.kind === 'bomba' && p.fuse <= 0) { this.proj.splice(this.proj.indexOf(p), 1); this.explode(p.x, p.y, K.r, K.dmg, K.push, p.owner); return; }
+    if (p.y > this.water || p.x < -300 || p.x > W + 300 || p.t > 14) { this.proj.splice(this.proj.indexOf(p), 1); this.ev.push({ k: 'splash', x: r1(p.x), y: r1(Math.min(p.y, this.water)) }); }
+  }
+
+  endRound() {
+    this.phase = 'break'; this.t = BREAK_TIME; this.turn = null;
+    const alive = this.aliveTeams();
+    const res = this.teams.map(T => {
+      const left = T.worms.filter(id => !this.worms.get(id).dead).length;
+      const win = alive.length === 1 && alive[0] === T;
+      return { team: T.idx, pid: T.pid, name: T.name, sp: T.sp, color: T.color, win, left, kills: T.kills, dealt: T.dealt, score: T.dealt + T.kills * 50 + (win ? 250 : 0) + left * 40 };
+    }).sort((a, b) => b.win - a.win || b.score - a.score);
+    res.forEach((r, i) => { r.stars = r.win ? 5 : i === 1 ? 3 : 2; });
+    this.broadcast({ t: 'end', res, next: BREAK_TIME });
   }
   sendState() {
-    const T = this.turn;
+    const U = this.turn;
     const msg = {
-      t: 's', ph: this.phase, tm: r2(this.t), el: r2(this.elapsed), lim: ROUND_LIMIT,
-      p: [...this.players.values()].map(q => [q.id, r2(q.x), r2(q.z), r2(Math.max(-60, q.y)), r2(q.vx), r2(q.vz), q.out ? 0 : q.alive ? 1 : 2, this.hidden(q) ? 1 : 0, q.bub, r2(q.aim.a), r2(q.aim.p), q.isl, q.ko, q.hp || 0]),
-      turn: T ? [T.id, r2(T.t), T.shot ? 1 : 0] : null, wind: this.wind ? [this.wind.x, this.wind.z] : [0, 0],
-      pr: this.proj ? [r2(this.proj.x), r2(this.proj.y), r2(this.proj.z), this.proj.kind] : null,
-      hu: this.huts.map(h => [h.id, h.x, h.z, h.hp, h.owner]), wa: this.walls.map(w => [w.id, w.x, w.z, w.a]),
-      sk: this.sky.map(b => [b.id, b.x, b.y, b.z]),
+      t: 's', ph: this.phase, el: Math.round(this.elapsed), wind: this.wind, wl: r1(this.water),
+      wo: [...this.worms.values()].map(o => [o.id, r1(o.x), r1(o.y), Math.max(0, o.hp | 0), o.face, o.dead ? 0 : o.st === 'g' ? 1 : 2]),
+      pr: this.proj.map(p => [p.id, p.kind, r1(p.x), r1(p.y)]),
+      mi: this.mines.map(m => [m.id, r1(m.x), r1(m.y), m.arm > 0 ? 0 : m.trig >= 0 ? 2 : 1]),
+      ba: this.barrels.map(b => [b.id, r1(b.x), r1(b.y)]),
+      cr: this.crates.map(c => [c.id, r1(c.x), r1(c.y), c.kind, c.land ? 1 : 0]),
+      hk: this.hook && this.hook.t < 1.2 ? [this.hook.wid, r1(this.hook.x), r1(this.hook.y)] : null,
     };
+    if (U) {
+      const T = this.teams[U.team];
+      msg.tu = [U.team, U.wid, Math.max(0, Math.ceil(U.t)), U.sub === 'move' ? 0 : U.sub === 'retreat' ? 1 : 2, U.weapon, Math.round(U.aim * 100) / 100, U.charge || 0];
+      msg.am = T.ammo;
+    }
+    if (this.phase === 'intro') msg.it = Math.ceil(this.t);
     if (this.ev.length) msg.ev = this.ev;
-    if (this.tick % 45 === 0 && this.islands.length) msg.cells = this.islands.map(I => I.cells.join(''));
     this.broadcast(msg);
   }
 }
 
 /* ---------------- botlar ---------------- */
-// Atışın nereye düşeceğini sunucudaki fizikle aynı şekilde hesapla (zemini düz kabul eder)
-function landing(sx, sz, a, pw, w) {
-  const d = D_MIN + pw * (D_MAX - D_MIN), v = speedFor(d), vh = v * Math.cos(ELEV);
-  let x = sx + Math.cos(a) * 0.7, z = sz + Math.sin(a) * 0.7, y = 1.4, vx = Math.cos(a) * vh, vz = Math.sin(a) * vh, vy = v * Math.sin(ELEV);
-  for (let i = 0; i < 400; i++) {
-    vx += w.x * TICK; vz += w.z * TICK; vy -= G * TICK;
-    x += vx * TICK; y += vy * TICK; z += vz * TICK;
-    if (y <= 0 && vy < 0) break;
+// Atışı sunucunun fiziğiyle aynı şekilde deneyip en iyi açıyı/gücü bulur
+function simShot(room, w, kind, a, p, fuse) {
+  const K = WEAPONS[kind], sp = K.speed * p;
+  let x = w.x + Math.cos(a) * 16, y = w.y - 13 + Math.sin(a) * 16, vx = Math.cos(a) * sp, vy = Math.sin(a) * sp, t = 0;
+  const dt = 1 / 60, wind = kind === 'roket' ? room.wind * 190 : 0;
+  while (t < 7) {
+    t += dt; vx += wind * dt; vy += G * dt;
+    const px = x, py = y; x += vx * dt; y += vy * dt;
+    if (kind === 'roket') {
+      for (const o of room.worms.values()) if (!o.dead && o !== w && Math.hypot(o.x - x, o.y - 12 - y) < 13) return { x, y };
+      if (room.solid(x, y)) return { x, y };
+    } else {
+      if (room.solid(x, y)) {
+        let nx = 0, ny = 0;
+        for (let k = 0; k < 8; k++) { const q = k / 8 * Math.PI * 2; if (room.solid(x + Math.cos(q) * 6, y + Math.sin(q) * 6)) { nx -= Math.cos(q); ny -= Math.sin(q); } }
+        const l = Math.hypot(nx, ny) || 1; nx /= l; ny /= l; const d = vx * nx + vy * ny;
+        vx = (vx - 2 * d * nx) * 0.45; vy = (vy - 2 * d * ny) * 0.45; x = px; y = py;
+      }
+      if (t >= fuse) return { x, y };
+    }
+    if (y > room.water || x < -300 || x > W + 300) return { x, y: room.water + 50, water: true };
   }
-  return { x, z };
+  return { x, y };
 }
-// Hedef noktaya düşecek açı ve gücü bul (birkaç denemede düzelterek)
-function solveAim(sx, sz, tx, tz, w) {
-  let ax = tx, az = tz, a = 0, pw = 0.5;
-  for (let k = 0; k < 8; k++) {
-    a = Math.atan2(az - sz, ax - sx);
-    pw = clamp((Math.hypot(ax - sx, az - sz) - D_MIN) / (D_MAX - D_MIN), 0.02, 1);
-    const L = landing(sx, sz, a, pw, w);
-    const ex = tx - L.x, ez = tz - L.z;
-    if (Math.hypot(ex, ez) < 0.2) break;
-    ax += ex; az += ez;
+function botPlan(room, w) {
+  const T = room.teams[w.team];
+  const enemies = [...room.worms.values()].filter(o => !o.dead && o.team !== w.team);
+  const mates = [...room.worms.values()].filter(o => !o.dead && o.team === w.team && o !== w);
+  if (!enemies.length) return null;
+  let best = null;
+  const evalHit = (hit, wpn) => {
+    if (hit.water) return -1;
+    let s = 0;
+    for (const o of enemies) { const d = Math.hypot(o.x - hit.x, o.y - 12 - hit.y); if (d < 60) s += (60 - d) * (o.hp < 40 ? 1.6 : 1) * (o.y > room.water - 80 ? 1.3 : 1); }
+    for (const o of [w, ...mates]) { const d = Math.hypot(o.x - hit.x, o.y - 12 - hit.y); if (d < 70) s -= (70 - d) * 2.2; }
+    return s;
+  };
+  // sopa: dibindeki rakibi uçur
+  for (const o of enemies) if (T.ammo.sopa !== 0 && Math.hypot(o.x - w.x, o.y - w.y) < 30) return { w: 'sopa', a: o.x > w.x ? -0.5 : -Math.PI + 0.5, p: 1 };
+  for (let ai = 0; ai < 36; ai++) {
+    const a = -Math.PI + (ai + 0.5) * (Math.PI / 36) * 1.0 - 0.0;   // yukarı yarım daire
+    const aa = a + (ai % 2 ? 0 : 0);
+    for (let pi = 2; pi <= 10; pi++) {
+      const p = pi / 10;
+      const h1 = simShot(room, w, 'roket', aa, p), s1 = evalHit(h1);
+      if (!best || s1 > best.s) best = { s: s1, w: 'roket', a: aa, p };
+      if (pi % 2 === 0) { const h2 = simShot(room, w, 'bomba', aa, p, 3), s2 = evalHit(h2) * 0.95; if (s2 > best.s) best = { s: s2, w: 'bomba', a: aa, p, f: 3 }; }
+    }
   }
-  return { a, pw };
+  // doğrudan görüş varsa çift atış
+  for (const o of enemies) {
+    const dx = o.x - w.x, dy = (o.y - 12) - (w.y - 13), d = Math.hypot(dx, dy);
+    if (d > 600) continue;
+    let clear = true; for (let s = 16; s < d - 10; s += 4) if (room.solid(w.x + dx / d * s, w.y - 13 + dy / d * s)) { clear = false; break; }
+    if (clear && (!best || best.s < 40)) return { w: 'cift', a: Math.atan2(dy, dx), p: 1 };
+  }
+  // hiçbir şey iyi değilse hava saldırısı
+  if ((!best || best.s < 15) && T.ammo.hava !== 0) { const o = pick(enemies); return { w: 'hava', a: -1.2, p: 1, tx: o.x }; }
+  if (best && T.ammo.parcali > 0 && best.w === 'bomba' && Math.random() < 0.3) best.w = 'parcali';
+  return best;
 }
-const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) * 2.6;   // botlar da bazen ıskalasın
-// Bot sırası gelince önce adasının güvenli ortasına yürür
-function botWalk(room, p) {
-  const I = room.islands[p.isl]; if (!I) return;
-  let best = -1;
-  CELLS.forEach((c, k) => { if (I.cells[k] && (best < 0 || c.ring < CELLS[best].ring)) best = k; });
-  if (best < 0) return;
-  const tx = I.cx + CELLS[best].x, tz = I.cz + CELLS[best].z, d = Math.hypot(tx - p.x, tz - p.z);
-  if (d > 0.8) { p.in.x = (tx - p.x) / d; p.in.z = (tz - p.z) / d; } else p.in.x = p.in.z = 0;
-}
-function botAct(room, p) {
-  const I = room.islands[p.isl], tiles = I.cells.reduce((a, b) => a + b, 0);
-  const holes = CELLS.some((c, k) => !I.cells[k] && c.ring <= 2);
-  if (p.bub >= PRICE.stone && (holes || tiles < 20) && Math.random() < 0.7) return room.build(p, 'stone');
-  if (p.bub >= PRICE.hut && p.huts < 1 && tiles >= 25 && Math.random() < 0.12) return room.build(p, 'hut');
-  const foes = [...room.players.values()].filter(o => o !== p && !o.out && o.alive && o.isl >= 0);
-  if (!foes.length) return room.fire(p, 0, 0.3, 'water');
-  // en zayıf (az canlı) ya da en yakın rakibi seç
-  foes.sort((a, b) => (a.hp - b.hp) * 0.04 + (Math.hypot(a.x - p.x, a.z - p.z) - Math.hypot(b.x - p.x, b.z - p.z)) * 0.05 + (Math.random() - 0.5) * 1.5);
-  const f = foes[0];
-  // saklanan rakip görünmez: o zaman adasının ortasına at
-  let tx = f.x, tz = f.z;
-  if (room.hidden(f)) { const FI = room.islands[f.isl]; tx = FI.cx; tz = FI.cz; }
-  // rakibi dışarı itmek için biraz içeriden (ada merkezi tarafından) vur
-  const FI = room.islands[f.isl], dc = Math.hypot(tx - FI.cx, tz - FI.cz) || 1;
-  tx -= (tx - FI.cx) / dc * 0.5; tz -= (tz - FI.cz) / dc * 0.5;
-  tx += gauss(); tz += gauss();
-  const { a, pw } = solveAim(p.x, p.z, tx, tz, room.wind || { x: 0, z: 0 });
-  const item = p.bub >= PRICE.bee && Math.random() < 0.22 ? 'bee' : p.bub >= PRICE.melon && Math.random() < 0.45 ? 'melon' : 'water';
-  p.aim = { a, p: pw };
-  room.fire(p, a, pw, item);
+function botThink(room, w, U, dt) {
+  const B = U.bot; if (!B) return;
+  if (!B.plan && w.st === 'g') {
+    B.plan = botPlan(room, w) || { w: 'roket', a: -1.2, p: 0.6 };
+    // insan gibi biraz hata payı (bot seviyesi)
+    if (B.plan.w === 'roket' || B.plan.w === 'bomba' || B.plan.w === 'parcali') { B.plan.a += (Math.random() - 0.5) * 0.11; B.plan.p = clamp(B.plan.p + (Math.random() - 0.5) * 0.09, 0.1, 1); }
+    U.weapon = B.plan.w;
+  }
+  if (!B.plan) return;
+  B.think -= dt;
+  // nişanı yavaşça hedefe çevir (izleyenler görsün)
+  let d = B.plan.a - U.aim; d = Math.atan2(Math.sin(d), Math.cos(d)); U.aim += d * Math.min(1, dt * 4);
+  if (B.think < 0.6) U.charge = clamp(1 - B.think / 0.6, 0, 1) * B.plan.p;
+  if (B.think <= 0) {
+    const P = B.plan; U.bot = null; U.charge = 0;
+    room.fire(w, P.w, P.a, P.p, P.f || 3, P.tx, P.ty);
+    if (P.w === 'cift' && room.turn && room.turn.sub === 'move') { U.bot = { think: 0.9, plan: P }; }
+  }
 }
 
 /* ---------------- bağlantı ---------------- */
+function newPlayer(o, ws, bot) {
+  return { id: nextId++, ws, bot: !!bot, name: cleanName(o.name), sp: SPECIES.includes(o.sp) ? o.sp : pick(SPECIES) };
+}
 function findPublic() {
-  for (const r of rooms.values()) if (r.isPublic && r.humans() < MAX_PLAYERS - 1) return r;
+  for (const r of rooms.values()) if (r.isPublic && r.humans() < MAX_TEAMS && (r.phase === 'wait' || r.phase === 'break' || r.phase === 'intro' || r.humans() < 2)) return r;
   const r = new WarRoom(makeCode(), true); rooms.set(r.code, r); return r;
 }
-// server.js ilk 'join' mesajında game:'war' görürse bağlantıyı buraya devreder
 function attach(ws, m) {
   let room;
   const code = String(m.room || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
@@ -468,26 +595,40 @@ function attach(ws, m) {
   else if (code) {
     room = rooms.get(code);
     if (!room) { ws.send(JSON.stringify({ t: 'err', e: 'noroom' })); return null; }
-    if (room.humans() >= MAX_PLAYERS) { ws.send(JSON.stringify({ t: 'err', e: 'full' })); return null; }
+    if (room.humans() >= MAX_TEAMS) { ws.send(JSON.stringify({ t: 'err', e: 'full' })); return null; }
   } else room = findPublic();
   const me = newPlayer(m, ws, false);
-  ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase, islands: room.islands }));
+  // bağlantısı kopan oyuncu aynı odaya dönerse kendi takımını geri alır
+  if (code && room.phase === 'play') {
+    const T = room.teams.find(t => t.bot && t.pid == null && t.name === me.name);
+    if (T) { T.pid = me.id; T.bot = false; me.sp = T.sp; }
+  }
+  ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase }));
+  // açık odada oyun sürüyorsa bir bot takımını devralabilir
+  if (room.isPublic && room.phase === 'play') {
+    const T = room.teams.find(t => t.bot && room.players.get(t.pid)?.bot);
+    if (T) { room.players.delete(T.pid); T.pid = me.id; T.bot = false; me.sp = T.sp; me.name = me.name; T.name = me.name; }
+  }
   room.addPlayer(me); room.balanceBots();
+  if (room.isPublic && room.phase === 'wait') room.t = Math.min(room.t, 1);
+  const mine = () => { const U = room.turn; if (!U || !room.canAct(me.id)) return null; return room.worms.get(U.wid); };
   return {
     onMessage(q) {
-      if (q.t === 'in') { me.in.x = clamp(+q.x || 0, -1, 1); me.in.z = clamp(+q.z || 0, -1, 1); }
-      else if (q.t === 'aim') { if (room.myTurn(me)) me.aim = { a: +q.a || 0, p: clamp(+q.p || 0, 0, 1) }; }
-      else if (q.t === 'fire') room.fire(me, q.a, q.p, q.item);
-      else if (q.t === 'build') room.build(me, q.item);
+      const U = room.turn;
+      if (q.t === 'in') { const w = mine(); if (w && U && U.sub !== 'resolve') { U.in.l = q.l ? 1 : 0; U.in.r = q.r ? 1 : 0; } }
+      else if (q.t === 'jump') { const w = mine(); if (w && U.sub !== 'resolve') room.jump(w, !!q.b); }
+      else if (q.t === 'aim') { if (mine()) { U.aim = +q.a || 0; if (WEAPONS[q.w]) U.weapon = q.w; U.charge = clamp(+q.c || 0, 0, 1); } }
+      else if (q.t === 'fire') { const w = mine(); if (w) { U.charge = 0; room.fire(w, q.w, q.a, q.p, q.f, q.tx, q.ty); } }
+      else if (q.t === 'skip') { if (mine() && U.sub === 'move') { U.sub = 'resolve'; U.resolveT = 0; } }
       else if (q.t === 'go') { if (me.id === room.host && room.phase === 'wait' && !room.go) { room.go = true; room.t = 0; } }
       else if (q.t === 'ping') ws.send(JSON.stringify({ t: 'pong', c: q.c }));
     },
     onClose() {
-      room.removePlayer(me.id); room.balanceBots();
+      room.removePlayer(me.id);
       if (room.humans() === 0) rooms.delete(room.code);
     },
   };
 }
 function stepAll() { for (const r of rooms.values()) r.step(TICK); }
 
-module.exports = { attach, stepAll, TICK, _test: { WarRoom, newPlayer, rooms } };
+module.exports = { attach, stepAll, TICK, _test: { WarRoom, newPlayer, rooms, botPlan, simShot } };
