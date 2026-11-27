@@ -565,7 +565,11 @@ function updateTiles(dt, now){
 const bubGeo = new THREE.SphereGeometry(.32, 20, 14);
 const bubMat = new THREE.MeshPhysicalMaterial({ color: '#bfefff', roughness: .05, metalness: 0, transparent: true, opacity: .62, iridescence: 1, iridescenceIOR: 1.3, clearcoat: 1, emissive: '#6fd3ff', emissiveIntensity: .25 });
 const bigMat = new THREE.MeshPhysicalMaterial({ color: '#ffd76a', roughness: .1, transparent: true, opacity: .78, iridescence: .6, clearcoat: 1, emissive: '#ffb020', emissiveIntensity: .45 });
-const bubbles = new Map();   // id -> mesh
+// baloncuklar: hepsi tek seferde çizilir (iki çizim: normal + altın), telefonu yormasın
+const bubbles = new Map();   // id -> {x,z,big,born,ph}
+const BUB_MAX = 120;
+const bubMesh = new THREE.InstancedMesh(bubGeo, bubMat, BUB_MAX), bigMesh = new THREE.InstancedMesh(bubGeo, bigMat, 24);
+for (const m of [bubMesh, bigMesh]){ m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; scene.add(m); }
 // yemler (turbo ve patlayan trenlerden): tek seferde çizilen parlak boncuklar
 const PEL_MAX = 420, pellets = new Map();
 const pelMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.17, 2), new THREE.MeshStandardMaterial({ roughness: .35, emissive: '#ffffff', emissiveIntensity: .32 }), PEL_MAX);
@@ -582,16 +586,21 @@ function updatePellets(now){
   }
   pelMesh.count = i; pelMesh.instanceMatrix.needsUpdate = true; if (pelMesh.instanceColor) pelMesh.instanceColor.needsUpdate = true;
 }
-function syncBubbles(list){
-  const seen = new Set();
-  for (const [id, x, z, big, own, v] of list){
-    seen.add(id);
-    if (big === 2){ if (!pellets.has(id)){ const o = players.get(own); pellets.set(id, { id, x, z, col: o ? o.info.color : '#ffffff', s: .8 + Math.min(1.4, (v || 4) / 10 * .5), born: performance.now(), ph: Math.random() * TAU }); } continue; }
-    let m = bubbles.get(id);
-    if (!m){ m = new THREE.Mesh(bubGeo, big ? bigMat : bubMat); m.position.set(x, .55, z); m.scale.setScalar(.01); m.userData = { born: performance.now(), big, ph: Math.random() * TAU }; scene.add(m); bubbles.set(id, m); }
-  }
-  for (const [id, m] of bubbles) if (!seen.has(id)){ scene.remove(m); bubbles.delete(id); }
-  for (const [id, q] of pellets) if (!seen.has(id) && !q.fly){ const h = q.eater != null ? q.eater : nearestHead(q.x, q.z); if (h != null) q.fly = { id: h, t: performance.now() }; else pellets.delete(id); }
+function addBubble(row){
+  const [id, x, z, big, own, v] = row;
+  if (big === 2){ if (!pellets.has(id)){ const o = players.get(own); pellets.set(id, { id, x, z, col: o ? o.info.color : '#ffffff', s: .8 + Math.min(1.4, (v || 4) / 10 * .5), born: performance.now(), ph: Math.random() * TAU }); } return; }
+  if (!bubbles.has(id)) bubbles.set(id, { x, z, big: !!big, born: performance.now(), ph: Math.random() * TAU });
+}
+function removeBubble(id){
+  if (bubbles.delete(id)) return;
+  const q = pellets.get(id); if (!q || q.fly) return;
+  const h = nearestHead(q.x, q.z); if (h != null) q.fly = { id: h, t: performance.now() }; else pellets.delete(id);
+}
+// sunucu ya tam listeyi (b) ya da sadece değişenleri (ba: eklenen, br: silinen) gönderir
+function syncBubbleMsg(m){
+  if (m.b){ const seen = new Set(); for (const row of m.b){ seen.add(row[0]); addBubble(row); } for (const id of [...bubbles.keys()]) if (!seen.has(id)) removeBubble(id); for (const [id, q] of pellets) if (!seen.has(id) && !q.fly) removeBubble(id); }
+  if (m.ba) for (const row of m.ba) addBubble(row);
+  if (m.br) for (const id of m.br) removeBubble(id);
 }
 function nearestHead(x, z){ let b = null, bd = 1.6; for (const [id, p] of players){ if (p.st === 0) continue; const d = Math.hypot(p.x - x, p.z - z) - p.rs; if (d < bd){ bd = d; b = id; } } return b; }
 /* =============================================================
@@ -611,7 +620,7 @@ const furTex = (() => {
   const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); return t;
 })();
 const babyMat = new THREE.MeshPhysicalMaterial({ roughness: .9, metalness: 0, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color('#ffffff'), bumpMap: furTex, bumpScale: 2.2, roughnessMap: furTex, emissive: '#ffffff', emissiveIntensity: .05 });
-const babyMesh = new THREE.InstancedMesh(babyGeo, babyMat, TAIL_MAX); babyMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); babyMesh.count = 0; babyMesh.castShadow = true; babyMesh.frustumCulled = false; scene.add(babyMesh);
+const babyMesh = new THREE.InstancedMesh(babyGeo, babyMat, TAIL_MAX); babyMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); babyMesh.count = 0; babyMesh.frustumCulled = false; scene.add(babyMesh);
 const beyeMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: '#2a1d3a', roughness: .3 }), TAIL_MAX * 2); beyeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); beyeMesh.count = 0; beyeMesh.frustumCulled = false; scene.add(beyeMesh);
 const bshineMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), TAIL_MAX * 2); bshineMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); bshineMesh.count = 0; bshineMesh.frustumCulled = false; scene.add(bshineMesh);
 const segR = m => .3 + (m - 1) * .07, segGap = m => segR(m) * 1.7;
@@ -666,11 +675,13 @@ function updateTails(now){
   if (babyMesh.instanceColor) babyMesh.instanceColor.needsUpdate = true;
 }
 function updateBubbles(now){
-  for (const m of bubbles.values()){
-    const age = (now - m.userData.born) / 1000, s = Math.min(1, age * 3) * (m.userData.big ? 1.6 : 1);
-    m.scale.setScalar(s * (1 + Math.sin(now / 300 + m.userData.ph) * .05));
-    m.position.y = .55 + Math.sin(now / 500 + m.userData.ph) * .12;
+  let a = 0, c = 0; _q.identity();
+  for (const q of bubbles.values()){
+    const age = (now - q.born) / 1000, s = Math.min(1, age * 3) * (q.big ? 1.6 : 1) * (1 + Math.sin(now / 300 + q.ph) * .05);
+    _p3.set(q.x, .55 + Math.sin(now / 500 + q.ph) * .12, q.z); _s3.setScalar(Math.max(.001, s)); _m4.compose(_p3, _q, _s3);
+    if (q.big){ if (c < 24) bigMesh.setMatrixAt(c++, _m4); } else if (a < BUB_MAX) bubMesh.setMatrixAt(a++, _m4);
   }
+  bubMesh.count = a; bigMesh.count = c; bubMesh.instanceMatrix.needsUpdate = bigMesh.instanceMatrix.needsUpdate = true;
 }
 
 /* =============================================================
@@ -731,10 +742,11 @@ function setStage(root, st){
 
 // ---- Tüy (kabuk tekniği): gövdenin etrafına üst üste ince kabuklar; her kabukta kılların sadece bir kısmı görünür ----
 const FUR_N = matchMedia('(pointer:coarse)').matches ? 12 : 16;
+const FUR_U = { value: FUR_N }, furs = new Set(); let furCount = FUR_N;
 const furVS = `
-  uniform float len; varying vec2 vUv; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
+  uniform float len; uniform float fn; varying vec2 vUv; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
   void main(){
-    float h = (float(gl_InstanceID) + 1.0) / ${FUR_N}.0; vH = h;
+    float h = (float(gl_InstanceID) + 1.0) / fn; vH = h;
     vec3 n = normalize(normal); vP = position; vUv = uv;
     float face = smoothstep(.45, .85, n.x) * smoothstep(-.75, -.2, n.y);   // yüzde kısa tüy
     float L = len * (1.0 - face * .8);
@@ -765,12 +777,12 @@ const furFS = `
     #include <colorspace_fragment>
   }`;
 function addFur(body, col, bodyMat, len = .15, dens = 95){
-  const u = { col: { value: col.clone() }, emi: { value: new THREE.Color() }, emiI: { value: 0 }, len: { value: len }, dens: { value: dens } };
+  const u = { fn: FUR_U, col: { value: col.clone() }, emi: { value: new THREE.Color() }, emiI: { value: 0 }, len: { value: len }, dens: { value: dens } };
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: furVS, fragmentShader: furFS });
   const fur = new THREE.InstancedMesh(body.geometry, mat, FUR_N);
   fur.frustumCulled = false;
   fur.onBeforeRender = () => { u.emi.value.copy(bodyMat.emissive); u.emiI.value = bodyMat.emissiveIntensity; };
-  body.add(fur);
+  body.add(fur); furs.add(fur); fur.count = furCount;
   bodyMat.color.copy(col).multiplyScalar(.78); bodyMat.sheen = 0; bodyMat.clearcoat = 0; bodyMat.roughness = .9;  // alttaki "deri" koyu kalsın
   return fur;
 }
@@ -1143,10 +1155,20 @@ function onMsg(m, slow){
   }
   if (m.t === 'end'){ phase = 'break'; introUntil = 0; $('#intro').classList.add('hidden'); syncJellies([], 0); showEnd(m.res, m.next); $('#nextmode').textContent = m.nm ? t('nexts', { m: MODE_IC[m.nm] + ' ' + t('m_' + m.nm) }) : ''; return; }
   if (m.t === 'pong'){ rtt = lerp(rtt, performance.now() - m.c, .3); return; }
+  if (m.t === 'welcome') net.off = null;
   if (m.t === 's'){
-    m.at = performance.now(); snaps.push(m); if (snaps.length > 30) snaps.shift();
+    // zamanlama: mesajın geliş anı yerine sunucunun adım sayacını kullan. İnternet dalgalanınca mesajlar
+    // toplu gelse bile hareket eşit aralıklı kalır (takılma/sekme olmaz).
+    const arr = performance.now();
+    if (m.tk != null){
+      const st = m.tk * 1000 / 30, off = arr - st;
+      if (net.off == null || off < net.off || Math.abs(off - net.off) > 1500) net.off = off; else net.off += (off - net.off) * .002;
+      net.jit += ((off - net.off) - net.jit) * .05;
+      m.at = st + net.off;
+    } else m.at = arr;
+    snaps.push(m); if (snaps.length > 40) snaps.shift();
     phase = m.ph; timeLeft = m.tm; arenaR = m.R; if (m.mo) mode = m.mo;
-    syncBubbles(m.b);
+    syncBubbleMsg(m);
     if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
     if (m.tc) for (const [i, v] of m.tc) tileVal[i] = v;
     eggS = m.eg || null; blS = m.bl || null; syncJellies(m.jl || [], m.at);
@@ -1237,6 +1259,7 @@ setInterval(() => {
 }, 33);
 // gecikmeyi ölç (ping): kendi Pof'unun tahmini için kullanılır
 let rtt = 120;
+const net = { off: null, jit: 20 };   // saat farkı ve dalgalanma tahmini
 const pred = { x: 0, z: 0, vx: 0, vz: 0, ok: false };
 setInterval(() => { if (ws && ws.readyState === 1 && inGame) ws.send(JSON.stringify({ t: 'ping', c: performance.now() })); }, 2000);
 
@@ -1550,8 +1573,34 @@ function updateArrows(){
   for (const [id, p] of players){ if (id === myId || id === crownId || p.st === 0) continue; const d = Math.hypot(p.x - mine.x, p.z - mine.z); if (d < nd){ nd = d; near = p; } }
   place(aR, near, 70);
 }
+// OTOMATİK KALİTE: oyun akıcı değilse (saniyede 50 kareden az) çözünürlük, gölge ve tüy katmanı kademeli düşer
+const babyMatLow = new THREE.MeshLambertMaterial({ color: '#ffffff' });
+const Q = { lvl: -1, frames: 0, time: 0, warm: 0 };
+function applyQuality(l){
+  Q.lvl = l;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, 2][l]));
+  if (sunL.castShadow !== (l >= 1)) sunL.castShadow = l >= 1;
+  const ms = l >= 2 ? 1024 : 512;
+  if (sunL.shadow.mapSize.x !== ms){ sunL.shadow.mapSize.set(ms, ms); if (sunL.shadow.map){ sunL.shadow.map.dispose(); sunL.shadow.map = null; } }
+  furCount = [5, Math.round(FUR_N * .6), FUR_N][l]; FUR_U.value = furCount;
+  for (const f of furs){ if (!f.parent) furs.delete(f); else f.count = furCount; }
+  babyMesh.material = l === 0 ? babyMatLow : babyMat;
+  resize();
+}
+applyQuality(matchMedia('(pointer:coarse)').matches ? 1 : 2);
+function watchQuality(rawDt){
+  if (!inGame || document.hidden || rawDt > .5){ Q.frames = Q.time = 0; Q.warm = 0; return; }
+  Q.warm += rawDt; if (Q.warm < 3) return;          // ilk saniyeler yükleme, sayma
+  Q.frames++; Q.time += rawDt;
+  if (Q.time >= 2.5){
+    const fps = Q.frames / Q.time; Q.frames = Q.time = 0;
+    if (fps < 50 && Q.lvl > 0) applyQuality(Q.lvl - 1);
+  }
+}
+window.__q = () => ({ lvl: Q.lvl, jit: Math.round(net.jit), pr: renderer.getPixelRatio() });
 function frame(now){
-  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  const rawDt = (now - prev) / 1000; watchQuality(rawDt);
+  const dt = Math.min(.05, rawDt); prev = now;
   clouds.children.forEach(c => { c.rotation.y += c.userData.sp * dt; });
   if (typeof updateDeco === 'function') updateDeco(dt, now);
   clouds.rotation.y += dt * .004;
@@ -1573,7 +1622,7 @@ function frame(now){
   } else {
     updateTiles(dt, now / 1000);
     updateBubbles(now); updatePellets(now); updateTails(now);
-    const rt = now - 80;      // diğer oyuncular: biraz geçmişi göster, hareket yumuşak olsun
+    const rt = now - clamp(60 + net.jit * 1.6, 70, 260);      // diğer oyuncular: biraz geçmişi göster (dalgalanmaya göre ayarlanır)
     for (const [id, p] of players){
       let s = sample(id, rt);
       if (!s) { p.obj.visible = false; p.tag.style.display = 'none'; continue; }
