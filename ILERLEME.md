@@ -15,5 +15,5 @@ Ada Savaşı'nın yerine geçti. Klasik sıra tabanlı 2D topçu oyunu mantığ�
 - [x] sunucu + botlar (fizikle atışı önceden hesaplar, biraz hata payı)
 - [x] istemci, dokunmatik kontroller, lobi + hayvan seçimi, sonuç ekranı
 - [x] testler: masaüstü, iPhone yatay/dikey, Pixel, 2 kişilik özel oda tam maç (hata yok)
-- [ ] canlıya al
+- [x] canlıya alındı (main)
 - [ ] Sonra: 10 kişilik parkur yarışı (onaylı plan)

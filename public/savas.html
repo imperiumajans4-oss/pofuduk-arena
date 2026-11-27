@@ -383,7 +383,12 @@ function paint(x0, y0, x1, y1){
     let depth = 0; for (let y = Math.max(0, y0 - 18); y < y0; y++) depth = mask[y * WW + x] ? depth + 1 : 0;
     for (let y = y0; y <= y1; y++){
       const i = y * WW + x, o = i * 4;
-      if (!mask[i]){ d[o + 3] = 0; depth = 0; continue; }
+      if (!mask[i]){
+        // kenar yumuşatma: toprağa komşu boş piksel yarı saydam kenar rengi alır
+        let n_ = 0; if (x > 0 && mask[i - 1]) n_++; if (x < WW - 1 && mask[i + 1]) n_++; if (y > 0 && mask[i - WW]) n_++; if (y < WH - 1 && mask[i + WW]) n_++;
+        if (n_){ d[o] = P.edge[0]; d[o + 1] = P.edge[1]; d[o + 2] = P.edge[2]; d[o + 3] = Math.min(200, n_ * 70); } else d[o + 3] = 0;
+        depth = 0; continue;
+      }
       depth++;
       // kenar: yakında boşluk varsa koyu çizgi (çizgi film görünümü)
       let edge = 0;
