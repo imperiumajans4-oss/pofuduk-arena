@@ -40,3 +40,8 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 ## Çıkış tuşu (2026-11-27)
 - Her modda ✕ / ← tuşu artık "Oyundan çıkılsın mı?" onay penceresi açıyor (Çık / Devam et). Ortak dosya: public/quit.js.
 - Arena + mini oyunlar: sol üstteki oda etiketinde ✕. Pati Savaşı ve öğretici: sağ üst ✕. Meyve Bahçesi: sol üst ←. Bilgisayarda Esc tuşu da açar.
+
+## Ada Kapışması: yutma + turbo (2026-11-27)
+- Pof'lar büyür (adada en fazla kütle 9). Senden en az %30 küçük olanı üstüne gelerek yutarsın (+100, taçlıysa +300). Yutulan 3 sn sonra geri gelir.
+- ⚡ Turbo: Z / Shift ya da ekrandaki mavi tuş. Basılı tutunca hızlanırsın (2,4 sn enerji, 5 sn'de dolar). Kaçarken kütlen azalır ve arkanda kendi renginde yem bırakırsın; kovalayan bunu yiyebilir.
+- Botlar büyükten turboyla kaçar, küçüğü kovalar. Adada yeni doğan 2 sn korunur.
