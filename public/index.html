@@ -91,9 +91,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .nametag svg{width:15px;height:15px;opacity:.8}
 .dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + var(--safe-b));width:min(420px,calc(100% - 28px));display:flex;flex-direction:column;gap:8px}
 .tiles{display:flex;gap:8px}
-.tile{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(255,255,255,.9);border-radius:18px;padding:9px 10px;font:800 15px var(--display);color:var(--ink);box-shadow:0 4px 0 #dccdf0,0 10px 20px rgba(120,80,170,.15)}
+.tile{flex:1;min-width:0;white-space:nowrap;flex-direction:column;line-height:1.05;gap:2px!important;display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(255,255,255,.9);border-radius:18px;padding:9px 10px;font:800 15px var(--display);color:var(--ink);box-shadow:0 4px 0 #dccdf0,0 10px 20px rgba(120,80,170,.15)}
 .tile:active{transform:translateY(2px);box-shadow:0 2px 0 #dccdf0}
-.tile i{font-style:normal;font-size:20px}
+.tile i{font-style:normal;font-size:22px}
+.tile span{font-size:13.5px;white-space:normal;text-align:center;line-height:1.05}
 .btn.play{display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px;padding:12px;border-radius:24px;color:#fff;
   background:linear-gradient(180deg,#a4ec6e,#5cc95a);box-shadow:0 7px 0 #3c9a45,0 14px 26px rgba(60,154,69,.35);text-shadow:0 2px 0 rgba(30,100,40,.35)}
 .btn.play svg{width:28px;height:28px;filter:drop-shadow(0 2px 0 rgba(30,100,40,.35))}
@@ -147,7 +148,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   .tile{font-size:14px;padding:8px}
   .logo{left:max(18px,var(--safe-l));transform:rotate(-3deg);top:calc(62px + var(--safe-t));font-size:44px;text-align:left}
   .logo small{font-size:11px}
-  .dock{left:auto;transform:none;right:max(16px,var(--safe-r));bottom:calc(14px + var(--safe-b));width:min(300px,34vw)}
+  .dock{left:auto;transform:none;right:max(16px,var(--safe-r));bottom:calc(14px + var(--safe-b));width:min(390px,44vw)}
   .btn.play{font-size:26px;padding:10px}
   .tabs{left:max(16px,var(--safe-l));transform:none}
   .nametag{bottom:calc(14px + var(--safe-b))}
@@ -278,6 +279,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="dock">
     <div class="tiles">
       <button class="tile war" id="war"><i>🐾</i><span data-i="war">Pati Savaşı</span></button>
+      <button class="tile zen" id="zen"><i>🍉</i><span data-i="zen">Meyve Bahçesi</span></button>
       <button class="tile fr" id="friends"><i>👫</i><span data-i="friends">Arkadaşlar</span></button>
     </div>
     <button class="btn play" id="play"><span data-i="play">Oyna</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
@@ -362,7 +364,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Rakibi adadan düşür (+100), <b>taçlıyı</b> düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof!', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -376,7 +378,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! +50', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. Knock rivals off (+100), knock out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof!', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -882,6 +884,7 @@ const openSheet = id => { audio(); $(id).classList.remove('hidden'); };
 document.querySelectorAll('.sheetwrap').forEach(w => w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-close]')) w.classList.add('hidden'); }));
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => openSheet('#' + b.dataset.tab));
 $('#friends').onclick = () => openSheet('#friendsheet');
+$('#zen').onclick = () => { location.href = '/meyve.html'; };
 $('#nametag').onclick = () => { openSheet('#closet'); setTimeout(() => $('#nm').focus(), 250); };
 $('.sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1175,8 +1178,8 @@ function addXp(n){
   showLevel(); return msg;
 }
 // günlük görevler: her gün aynı 3 görev (tarihten seçilir)
-const QPOOL = [ { k: 'rounds', g: 3, r: 3, i: '🎮' }, { k: 'top3', g: 2, r: 3, i: '🥉' }, { k: 'win', g: 1, r: 5, i: '👑' }, { k: 'score', g: 150, r: 4, i: '🫧' }, { k: 'ko', g: 3, r: 4, i: '💥' } ];
-const QTXT = { rounds: 'qRounds', top3: 'qTop3', win: 'qWin', score: 'qScore', ko: 'qKo' };
+const QPOOL = [ { k: 'rounds', g: 3, r: 3, i: '🎮' }, { k: 'top3', g: 2, r: 3, i: '🥉' }, { k: 'win', g: 1, r: 5, i: '👑' }, { k: 'score', g: 150, r: 4, i: '🫧' }, { k: 'ko', g: 3, r: 4, i: '💥' }, { k: 'fruit', g: 60, r: 3, i: '🍉' } ];
+const QTXT = { rounds: 'qRounds', top3: 'qTop3', win: 'qWin', score: 'qScore', ko: 'qKo', fruit: 'qFruit' };
 function today(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function daily(){
   let D = store.get('daily', null);
@@ -1201,6 +1204,7 @@ $('#qlist').onclick = e => {
   q.c = 1; store.set('daily', D); stars += q.r; store.set('stars', stars); showStars(); showQuests(); audio(); sfx.crown(); toast('+' + q.r + ' ⭐');
 };
 applyWorld(world); showLevel(); showQuests();
+addEventListener('pageshow', () => { stars = store.get('stars', 0); xp = store.get('xp', 0); showStars(); showLevel(); showQuests(); });
 
 function showEnd(res, next){
   const top = res.slice(0, 3), order = [1, 0, 2], H = [96, 70, 54], C = ['#ffc53d', '#b8c2d6', '#e09a63'];

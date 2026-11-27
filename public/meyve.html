@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#ffe3ef">
+<title>Meyve Bahçesi · Pofuduk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@700;800&display=swap">
+<style>
+:root{ --ink:#3a2a5c; --ink-2:#6a5a88; --card:#fffaf5; --pink:#ff7aa8; --pinkd:#e0528a;
+  --safe-t:env(safe-area-inset-top,0px); --safe-b:env(safe-area-inset-bottom,0px); --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
+  --display:"Baloo 2",system-ui,sans-serif; --body:"Nunito",system-ui,sans-serif }
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;overflow:hidden;background:#ffe3ef;font-family:var(--body);color:var(--ink);touch-action:none;-webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent}
+canvas{position:fixed;inset:0;width:100%;height:100%;display:block}
+button{font:inherit;border:0;background:none;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+.top{position:fixed;top:calc(12px + var(--safe-t));left:max(14px,var(--safe-l));right:max(14px,var(--safe-r));display:flex;justify-content:space-between;align-items:flex-start;pointer-events:none}
+.top > *{pointer-events:auto}
+.pill{background:rgba(255,255,255,.85);border-radius:999px;padding:7px 14px;font:800 16px var(--display);box-shadow:0 6px 18px rgba(160,90,150,.18);display:flex;align-items:center;gap:6px}
+.back{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 6px 18px rgba(160,90,150,.18);font-size:20px;display:grid;place-items:center}
+.count{text-align:center;font:800 44px var(--display);color:#fff;line-height:1;-webkit-text-stroke:7px var(--pink);paint-order:stroke fill;text-shadow:0 5px 0 var(--pinkd)}
+.count small{display:block;font:800 12px var(--body);letter-spacing:.2em;color:var(--ink-2);-webkit-text-stroke:0;text-shadow:none;margin-top:6px}
+.combo{position:fixed;font:800 26px var(--display);color:#fff;-webkit-text-stroke:6px #ff9f40;paint-order:stroke fill;pointer-events:none;animation:cb 1s ease-out forwards;white-space:nowrap}
+@keyframes cb{0%{transform:translate(-50%,0) scale(.5);opacity:0}20%{transform:translate(-50%,-10px) scale(1.15);opacity:1}100%{transform:translate(-50%,-60px) scale(1);opacity:0}}
+.intro{position:fixed;inset:0;display:grid;place-items:center;padding:16px;background:rgba(255,227,239,.55);backdrop-filter:blur(4px)}
+.card{background:var(--card);border-radius:28px;padding:22px 20px 18px;max-width:380px;width:100%;text-align:center;box-shadow:0 20px 50px rgba(160,90,150,.3)}
+.card .ic{font-size:60px;line-height:1}
+.card h1{font:800 34px var(--display);line-height:1;margin-top:6px}
+.card p{font-weight:700;color:var(--ink-2);margin-top:8px;line-height:1.45}
+.go{margin-top:16px;width:100%;font:800 24px var(--display);color:#fff;padding:12px;border-radius:22px;background:linear-gradient(180deg,#a4ec6e,#5cc95a);box-shadow:0 6px 0 #3c9a45,0 12px 24px rgba(60,154,69,.3)}
+.go:active{transform:translateY(3px);box-shadow:0 3px 0 #3c9a45}
+.hint{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(18px + var(--safe-b));font-weight:800;color:var(--ink-2);background:rgba(255,255,255,.7);border-radius:999px;padding:6px 14px;font-size:13px;pointer-events:none;transition:opacity 1s}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<div class="top">
+  <button class="back" id="back" aria-label="Geri">←</button>
+  <div class="count" id="count">0<small id="cl">MEYVE</small></div>
+  <div class="pill" id="mute">🔊</div>
+</div>
+<div class="hint" id="hint">Parmağını sürükle, meyveleri kes</div>
+<div class="intro" id="intro"><div class="card"><div class="ic">🍉</div><h1 id="ih">Meyve Bahçesi</h1><p id="ip"></p><button class="go" id="go">Başla</button></div></div>
+<script>
+'use strict';
+const $ = s => document.querySelector(s);
+const pofGet = k => { try { return JSON.parse(localStorage.getItem('pof-' + k)); } catch { return null; } };
+const pofSet = (k, v) => { try { localStorage.setItem('pof-' + k, JSON.stringify(v)); } catch {} };
+const lang = pofGet('lang') === 'en' ? 'en' : 'tr';
+const T = {
+  tr: { h: 'Meyve Bahçesi', p: 'Acele yok, kaybetmek yok. Parmağını kaydır, meyveleri dilimle, rahatla. Her 25 meyvede 1 ⭐ kazanırsın.', go: 'Başla', hint: 'Parmağını sürükle, meyveleri kes', cl: 'MEYVE', combo: '{n}\'li kesiş!', star: '+1 ⭐' },
+  en: { h: 'Fruit Garden', p: 'No rush, no losing. Swipe, slice the fruit and relax. Every 25 fruits gives you 1 ⭐.', go: 'Start', hint: 'Swipe to slice the fruit', cl: 'FRUIT', combo: '{n}x slice!', star: '+1 ⭐' },
+}[lang];
+$('#ih').textContent = T.h; $('#ip').textContent = T.p; $('#go').textContent = T.go; $('#hint').textContent = T.hint; $('#cl').textContent = T.cl;
+document.documentElement.lang = lang;
+
+const cv = $('#c'), g = cv.getContext('2d');
+let W = 0, H = 0, DPR = 1;
+function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; g.setTransform(DPR, 0, 0, DPR, 0, 0); }
+addEventListener('resize', resize); resize();
+
+/* ---- ses: yumuşak pentatonik çanlar ---- */
+let AC = null, muted = pofGet('mute') === true;
+$('#mute').textContent = muted ? '🔇' : '🔊';
+$('#mute').onclick = () => { muted = !muted; pofSet('mute', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; };
+function audio(){ if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch {} if (AC && AC.state === 'suspended') AC.resume(); }
+const PENTA = [0, 2, 4, 7, 9, 12, 14, 16, 19, 21];
+let noteI = 0;
+function chime(k){
+  if (muted || !AC) return;
+  const f = 392 * Math.pow(2, PENTA[k % PENTA.length] / 12), t = AC.currentTime;
+  for (const [mul, vol] of [[1, .09], [2, .025], [3, .012]]){
+    const o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f * mul;
+    v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .01); v.gain.exponentialRampToValueAtTime(.0001, t + 1.4);
+    o.connect(v).connect(AC.destination); o.start(t); o.stop(t + 1.5);
+  }
+}
+function squish(){
+  if (muted || !AC) return;
+  const t = AC.currentTime, n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * .12, AC.sampleRate), d = b.getChannelData(0);
+  for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
+  n.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = .8;
+  const v = AC.createGain(); v.gain.value = .12; n.connect(f).connect(v).connect(AC.destination); n.start(t);
+}
+
+/* ---- meyveler: elle çizilmiş gibi yumuşak şekiller ---- */
+const FRUITS = [
+  { k: 'karpuz', r: 46, skin: ['#5ccf6e', '#2f9d4a'], flesh: '#ff5e7a', rim: '#ffffff', seed: '#3a2a3a', juice: '#ff6f8a' },
+  { k: 'portakal', r: 34, skin: ['#ffb347', '#f08a1c'], flesh: '#ffc766', rim: '#fff3d6', seg: true, juice: '#ffb347' },
+  { k: 'elma', r: 32, skin: ['#ff6b6b', '#d93d4f'], flesh: '#fff2cf', rim: '#fff9ea', seed: '#6a4026', leaf: true, juice: '#ffe7a3' },
+  { k: 'kivi', r: 30, skin: ['#a8794e', '#7a5436'], flesh: '#9fdc5a', rim: '#e9ffd0', seed: '#2a2030', juice: '#b7e86a' },
+  { k: 'seftali', r: 33, skin: ['#ffc2a1', '#ff8f8f'], flesh: '#ffd89a', rim: '#fff0d6', pit: '#c46a4a', juice: '#ffcf9a' },
+  { k: 'erik', r: 27, skin: ['#a98bff', '#6f4fd8'], flesh: '#ffe28a', rim: '#fff6d0', pit: '#a86a3a', juice: '#c9b4ff' },
+  { k: 'limon', r: 30, skin: ['#fff07a', '#f2cf2a'], flesh: '#fff6a8', rim: '#ffffff', seg: true, juice: '#fff07a', oval: true },
+];
+const fruits = [], halves = [], drops = [], stains = [], trail = [];
+let sliced = 0, since = 0, started = false, spawnT = 0, combo = [], last = performance.now();
+
+function spawn(){
+  const f = FRUITS[Math.random() * FRUITS.length | 0];
+  const x = W * (.2 + Math.random() * .6), vx = (W / 2 - x) * (.25 + Math.random() * .3) + (Math.random() - .5) * 60;
+  const vy = -Math.sqrt(2 * 620 * (H * (.55 + Math.random() * .3)));
+  fruits.push({ f, x, y: H + f.r + 10, vx, vy, a: Math.random() * 6, va: (Math.random() - .5) * 3, s: Math.min(1.25, Math.max(.8, Math.min(W, H) / 520)) });
+}
+
+function drawWhole(o){
+  const { f } = o, r = f.r * o.s;
+  g.save(); g.translate(o.x, o.y); g.rotate(o.a);
+  // gölge
+  g.fillStyle = 'rgba(120,60,110,.12)'; g.beginPath(); g.ellipse(4, r * .9, r * .8, r * .22, 0, 0, Math.PI * 2); g.fill();
+  const gr = g.createRadialGradient(-r * .35, -r * .4, r * .1, 0, 0, r * 1.05);
+  gr.addColorStop(0, lighten(f.skin[0], .35)); gr.addColorStop(.55, f.skin[0]); gr.addColorStop(1, f.skin[1]);
+  g.fillStyle = gr; g.beginPath(); if (f.oval) g.ellipse(0, 0, r * 1.15, r * .9, 0, 0, Math.PI * 2); else g.arc(0, 0, r, 0, Math.PI * 2); g.fill();
+  if (f.k === 'karpuz'){ g.strokeStyle = 'rgba(30,110,50,.55)'; g.lineWidth = r * .12; for (let i = -2; i <= 2; i++){ g.beginPath(); g.ellipse(i * r * .38, 0, r * .12, r * .95, 0, 0, Math.PI * 2); g.stroke(); } }
+  if (f.k === 'kivi'){ g.fillStyle = 'rgba(255,255,255,.08)'; for (let i = 0; i < 14; i++){ const a = i * 2.4, d = r * (.3 + (i % 3) * .2); g.fillRect(Math.cos(a) * d, Math.sin(a) * d, 2, 2); } }
+  // parlama
+  g.fillStyle = 'rgba(255,255,255,.55)'; g.beginPath(); g.ellipse(-r * .38, -r * .45, r * .26, r * .14, -.6, 0, Math.PI * 2); g.fill();
+  if (f.leaf){ g.fillStyle = '#6a4026'; g.fillRect(-2, -r - 8, 4, 12); g.fillStyle = '#5ccf6e'; g.beginPath(); g.ellipse(9, -r - 6, 10, 5, -.5, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+function drawHalf(h){
+  const { f } = h, r = f.r * h.s;
+  g.save(); g.translate(h.x, h.y); g.rotate(h.a); g.globalAlpha = Math.min(1, h.life * 2);
+  g.beginPath(); g.arc(0, 0, r, h.side ? 0 : Math.PI, h.side ? Math.PI : Math.PI * 2); g.closePath();
+  g.fillStyle = f.skin[1]; g.fill();
+  g.beginPath(); g.arc(0, 0, r * .9, h.side ? 0 : Math.PI, h.side ? Math.PI : Math.PI * 2); g.closePath(); g.fillStyle = f.rim; g.fill();
+  g.beginPath(); g.arc(0, 0, r * .8, h.side ? 0 : Math.PI, h.side ? Math.PI : Math.PI * 2); g.closePath(); g.fillStyle = f.flesh; g.fill();
+  const sg = h.side ? 1 : -1;
+  if (f.seg){ g.strokeStyle = f.rim; g.lineWidth = 2; for (let i = 1; i < 6; i++){ const a = (h.side ? 0 : Math.PI) + i * Math.PI / 6; g.beginPath(); g.moveTo(0, 0); g.lineTo(Math.cos(a) * r * .8, Math.sin(a) * r * .8); g.stroke(); } }
+  if (f.seed){ g.fillStyle = f.seed; for (let i = 0; i < 5; i++){ const a = (h.side ? .4 : Math.PI + .4) + i * .55; g.beginPath(); g.ellipse(Math.cos(a) * r * .45, Math.sin(a) * r * .45, 2.4, 4, a, 0, Math.PI * 2); g.fill(); } }
+  if (f.pit){ g.fillStyle = f.pit; g.beginPath(); g.ellipse(0, sg * r * .12, r * .28, r * .2, 0, 0, Math.PI * 2); g.fill(); }
+  g.restore();
+}
+function lighten(hex, k){ const n = parseInt(hex.slice(1), 16); let r = n >> 16, gg = n >> 8 & 255, b = n & 255; r += (255 - r) * k; gg += (255 - gg) * k; b += (255 - b) * k; return `rgb(${r | 0},${gg | 0},${b | 0})`; }
+
+function slice(o, ang){
+  const r = o.f.r * o.s;
+  for (const side of [0, 1]){ const sg = side ? 1 : -1; halves.push({ f: o.f, s: o.s, x: o.x, y: o.y, a: ang, side, vx: o.vx * .5 + Math.cos(ang + Math.PI / 2) * sg * 90, vy: o.vy * .3 + Math.sin(ang + Math.PI / 2) * sg * 90 - 60, va: sg * 2.5, life: 2.2 }); }
+  for (let i = 0; i < 14; i++){ const a = Math.random() * Math.PI * 2, sp = 60 + Math.random() * 220; drops.push({ x: o.x, y: o.y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 80, r: 2 + Math.random() * 4, c: o.f.juice, life: .7 + Math.random() * .5 }); }
+  stains.push({ x: o.x, y: o.y, r: r * (1.1 + Math.random() * .5), c: o.f.juice, life: 4, a: Math.random() * 6 });
+  if (stains.length > 30) stains.shift();
+  sliced++; since++; $('#count').firstChild.textContent = sliced;
+  chime(noteI++); squish(); if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+  combo.push(performance.now());
+  // kayıt: toplam meyve, görev ilerlemesi, yıldız
+  const tot = (pofGet('fruit') || 0) + 1; pofSet('fruit', tot);
+  const D = pofGet('daily'); if (D && D.m) { for (const q of D.m) if (q.k === 'fruit') q.n = Math.min(q.g, q.n + 1); pofSet('daily', D); }
+  if (since >= 25){ since = 0; pofSet('stars', (pofGet('stars') || 0) + 1); pofSet('xp', (pofGet('xp') || 0) + 10); popText(o.x, o.y - 40, T.star); }
+}
+function popText(x, y, s){ const e = document.createElement('div'); e.className = 'combo'; e.textContent = s; e.style.left = x + 'px'; e.style.top = y + 'px'; document.body.appendChild(e); setTimeout(() => e.remove(), 1000); }
+
+/* ---- dokunma: kesme izi ---- */
+let down = false, lp = null;
+cv.addEventListener('pointerdown', e => { audio(); down = true; lp = { x: e.clientX, y: e.clientY }; trail.push({ x: lp.x, y: lp.y, t: performance.now() }); });
+addEventListener('pointerup', () => { down = false; lp = null; });
+addEventListener('pointermove', e => {
+  if (!down && e.pointerType !== 'mouse') return;
+  const p = { x: e.clientX, y: e.clientY };
+  if (!down){ return; }
+  trail.push({ x: p.x, y: p.y, t: performance.now() });
+  if (lp){
+    const ang = Math.atan2(p.y - lp.y, p.x - lp.x);
+    for (let i = fruits.length - 1; i >= 0; i--){
+      const o = fruits[i], r = o.f.r * o.s + 6;
+      if (segDist(o.x, o.y, lp.x, lp.y, p.x, p.y) < r){ fruits.splice(i, 1); slice(o, ang); }
+    }
+  }
+  lp = p; $('#hint').style.opacity = 0;
+});
+function segDist(px, py, ax, ay, bx, by){ const dx = bx - ax, dy = by - ay, L = dx * dx + dy * dy || 1; let t = ((px - ax) * dx + (py - ay) * dy) / L; t = Math.max(0, Math.min(1, t)); return Math.hypot(px - ax - dx * t, py - ay - dy * t); }
+
+/* ---- arka plan: pastel bahçe ---- */
+const blobs = Array.from({ length: 7 }, (_, i) => ({ x: Math.random(), y: Math.random(), r: .18 + Math.random() * .2, c: ['#ffd1e3', '#d9ccff', '#ffe9c2', '#c9f0dc'][i % 4], sp: .02 + Math.random() * .03, ph: Math.random() * 6 }));
+const petals = Array.from({ length: 22 }, () => ({ x: Math.random(), y: Math.random(), s: 3 + Math.random() * 4, v: .02 + Math.random() * .03, ph: Math.random() * 6 }));
+function bg(now){
+  const gr = g.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#ffd9ea'); gr.addColorStop(.6, '#ffeef5'); gr.addColorStop(1, '#fff6e8');
+  g.fillStyle = gr; g.fillRect(0, 0, W, H);
+  for (const b of blobs){ const x = (b.x + Math.sin(now / 1000 * b.sp + b.ph) * .05) * W, y = (b.y + Math.cos(now / 1000 * b.sp + b.ph) * .05) * H, r = b.r * Math.max(W, H);
+    const rg = g.createRadialGradient(x, y, 0, x, y, r); rg.addColorStop(0, b.c); rg.addColorStop(1, 'rgba(255,255,255,0)'); g.fillStyle = rg; g.fillRect(x - r, y - r, r * 2, r * 2); }
+  // tepeler
+  g.fillStyle = '#c9eed6'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, H - 60 - Math.sin(x / 140 + 1) * 22); g.lineTo(W, H); g.fill();
+  g.fillStyle = '#a9e3bf'; g.beginPath(); g.moveTo(0, H); for (let x = 0; x <= W + 20; x += 20) g.lineTo(x, H - 26 - Math.sin(x / 90) * 12); g.lineTo(W, H); g.fill();
+  g.fillStyle = 'rgba(255,255,255,.75)';
+  for (const p of petals){ p.y += p.v / 60; if (p.y > 1.05) p.y = -.05; const x = (p.x + Math.sin(now / 1400 + p.ph) * .03) * W, y = p.y * H; g.beginPath(); g.ellipse(x, y, p.s, p.s * .6, now / 900 + p.ph, 0, Math.PI * 2); g.fill(); }
+}
+
+function frame(now){
+  const dt = Math.min(.04, (now - last) / 1000); last = now;
+  bg(now);
+  for (let i = stains.length - 1; i >= 0; i--){ const st = stains[i]; st.life -= dt * .5; if (st.life <= 0){ stains.splice(i, 1); continue; }
+    g.globalAlpha = Math.min(.4, st.life * .12); const rg = g.createRadialGradient(st.x, st.y, 0, st.x, st.y, st.r); rg.addColorStop(0, st.c); rg.addColorStop(.7, st.c); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.beginPath(); g.arc(st.x, st.y, st.r, 0, Math.PI * 2); g.fill();
+    g.fillStyle = st.c; for (let k = 0; k < 5; k++){ const a = st.a + k * 1.3, d = st.r * (1 + (k % 3) * .25); g.beginPath(); g.arc(st.x + Math.cos(a) * d, st.y + Math.sin(a) * d, 3 + k % 3 * 2, 0, Math.PI * 2); g.fill(); }
+    g.globalAlpha = 1; }
+  if (started){
+    spawnT -= dt;
+    if (spawnT <= 0){ const n = 1 + (Math.random() < .35 ? 1 : 0) + (Math.random() < .12 ? 2 : 0); for (let i = 0; i < n; i++) setTimeout(spawn, i * 160); spawnT = 1.05 + Math.random() * .7; }
+  }
+  for (let i = fruits.length - 1; i >= 0; i--){ const o = fruits[i]; o.vy += 620 * dt; o.x += o.vx * dt; o.y += o.vy * dt; o.a += o.va * dt; if (o.y > H + 80 && o.vy > 0){ fruits.splice(i, 1); continue; } drawWhole(o); }
+  for (let i = halves.length - 1; i >= 0; i--){ const h = halves[i]; h.vy += 620 * dt; h.x += h.vx * dt; h.y += h.vy * dt; h.a += h.va * dt; h.life -= dt; if (h.life <= 0 || h.y > H + 80){ halves.splice(i, 1); continue; } drawHalf(h); }
+  for (let i = drops.length - 1; i >= 0; i--){ const d = drops[i]; d.vy += 700 * dt; d.x += d.vx * dt; d.y += d.vy * dt; d.life -= dt; if (d.life <= 0){ drops.splice(i, 1); continue; } g.globalAlpha = Math.min(1, d.life * 2); g.fillStyle = d.c; g.beginPath(); g.arc(d.x, d.y, d.r, 0, Math.PI * 2); g.fill(); g.globalAlpha = 1; }
+  // kesme izi: yumuşak parlayan şerit
+  while (trail.length && now - trail[0].t > 160) trail.shift();
+  if (trail.length > 1){
+    for (let i = 1; i < trail.length; i++){ const a = trail[i - 1], b = trail[i], k = i / trail.length;
+      g.strokeStyle = `rgba(255,255,255,${k * .95})`; g.lineWidth = 2 + k * 9; g.lineCap = 'round'; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke();
+      g.strokeStyle = `rgba(255,122,168,${k * .5})`; g.lineWidth = 1 + k * 3; g.beginPath(); g.moveTo(a.x, a.y); g.lineTo(b.x, b.y); g.stroke(); }
+  }
+  // kombo: 0.25 sn içinde 3+ kesiş
+  combo = combo.filter(t => now - t < 250);
+  if (combo.length >= 3 && !frame._cb){ frame._cb = 1; popText(W / 2, H * .3, T.combo.replace('{n}', combo.length)); chime(noteI + 5); setTimeout(() => frame._cb = 0, 600); }
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+$('#go').onclick = () => { audio(); $('#intro').classList.add('hidden'); started = true; spawnT = .3; };
+$('#back').onclick = () => { location.href = '/'; };
+window.__fruit = () => ({ sliced, fruits: fruits.length });
+</script>
+</body>
+</html>
