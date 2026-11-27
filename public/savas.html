@@ -269,7 +269,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import * as SkeletonUtils from 'three/addons/utils/SkeletonUtils.js';
+import { flatten, buildRig, rigUniforms, rigMaterial, setPose } from '/rig.js';
 
 const $ = s => document.querySelector(s);
 const TR = window.Terrain, WW = TR.W, WH = TR.H;
@@ -514,12 +514,13 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const MODELS = {};
 let modelsReady = false;
 const modelsP = Promise.all(SPECIES.map(s => new Promise(res => loader.load('/models/' + s.id + '.glb', g => {
-  const root = g.scene;
+  // parçaları tek uzaya topla ve kemiksiz iskeleti kur (kol, bacak, kafa, kuyruk)
+  const root = flatten(g.scene), rig = buildRig(root, s.id);
   root.traverse(o => { if (o.isMesh){ o.frustumCulled = false; if (o.material){ o.material.side = THREE.FrontSide; } } });
   const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
   // şemsiyeli tavşan gibi geniş modelleri boyuna göre değil gövdeye göre ölçekle
   const k = 36 / size.y;
-  MODELS[s.id] = { root, k, off: new THREE.Vector3(-c.x, -box.min.y, -c.z) };
+  MODELS[s.id] = { root, rig, k, off: new THREE.Vector3(-c.x, -box.min.y, -c.z) };
   res();
 }, undefined, () => res())))).then(() => { modelsReady = true; });
 function makeAnimal(sp){
@@ -527,9 +528,11 @@ function makeAnimal(sp){
   const outer = new THREE.Group(), inner = new THREE.Group();
   const mats = [];
   if (M){
-    const m = SkeletonUtils.clone(M.root); m.position.copy(M.off);
-    // her hayvanın kendi malzemesi olsun ki vurulunca sadece o kızarsın
-    m.traverse(o => { if (o.isMesh && o.material){ o.material = o.material.clone(); if (o.material.emissive) mats.push(o.material); } });
+    const m = M.root.clone(); m.position.copy(M.off);
+    // her hayvanın kendi malzemesi ve kendi kemik pozu olsun (vurulunca sadece o kızarsın, kendi kolunu sallasın)
+    const U = M.rig ? rigUniforms() : null;
+    m.traverse(o => { if (o.isMesh && o.material){ o.material = o.material.clone(); if (U) rigMaterial(o.material, U); if (o.material.emissive) mats.push(o.material); } });
+    if (U) outer.userData.rig = { U, R: M.rig, sp, pose: {} };
     const wrap = new THREE.Group(); wrap.add(m); wrap.scale.setScalar(M.k); inner.add(wrap);
   }
   else inner.add(new THREE.Mesh(new THREE.SphereGeometry(12, 16, 12), new THREE.MeshStandardMaterial({ color: '#f80' })));
@@ -551,6 +554,64 @@ function setHeld(kind){
   if (!kind) return;
   const W_ = WEAP.find(w => w.id === kind); if (!W_) return;
   const sp = emojiSprite(W_.e, 20); heldObj.add(sp);
+}
+
+/* ---------------- canlandırma: her hayvanın kendi yürüyüş ve hareket tarzı ---------------- */
+// stride = adım açısı, arm = kol sallama, sync = iki bacak birlikte (tavşan hoplar), tail = kuyruk, head = kafa sallama,
+// pace = adım hızı çarpanı, low = yürürken kafayı öne eğ (boğa), sway = yana yalpalama (inek)
+const STYLE = {
+  tavsan: { stride: .55, arm: .3, sync: 1, tail: 0, head: .08, pace: 1.15 },
+  tilki:  { stride: .7, arm: .55, tail: .6, tailSp: 2.4, head: .05, pace: 1.2 },
+  at:     { stride: .8, arm: .45, tail: .5, tailSp: 1.6, head: .1, pace: 1 },
+  fil:    { stride: .45, arm: .28, tail: .25, tailSp: 1, head: .16, pace: .75, sway: .06 },
+  boga:   { stride: .6, arm: .6, tail: .45, tailSp: 1.8, head: .08, low: .14, pace: .95 },
+  inek:   { stride: .5, arm: .32, tail: .7, tailSp: .9, head: .06, pace: .9, sway: .1 },
+};
+const POSE_KEYS = ['legL', 'legR', 'armLF', 'armLO', 'armRF', 'armRO', 'head', 'headY', 'headZ', 'tail', 'tailZ'];
+function animatePose(w, o, st, dt, now){
+  const rg = o.userData.rig; if (!rg) return;
+  const S = STYLE[rg.sp] || STYLE.tilki, t = now / 1000 + w.id * 1.7, P = {};
+  const near = w.yaw > 0 ? 'L' : 'R', far = near === 'L' ? 'R' : 'L';   // kameraya bakan kol
+  let snap = .0006;
+  // bekleme: nefes alır, kollar hafif açık, kafa ve kuyruk yavaşça sallanır
+  P.armLO = P.armRO = .12 + Math.sin(t * 1.7) * .04;
+  P.armLF = P.armRF = .05;
+  P.head = Math.sin(t * 1.1) * .04; P.headZ = Math.sin(t * .7) * .06;
+  P.tail = Math.sin(t * (S.tailSp || 1.2)) * S.tail * .7;
+  if (st.win){                                    // zafer: kollar havada sallanır
+    P.armLO = P.armRO = 2.4 + Math.sin(t * 9) * .25; P.armLF = P.armRF = .3;
+    P.legL = Math.max(0, Math.sin(t * 10)) * .4; P.legR = Math.max(0, -Math.sin(t * 10)) * .4;
+    P.headZ = Math.sin(t * 4) * .18; P.tail = Math.sin(t * 8) * S.tail * 1.3;
+  } else if (w.st === 2){                         // havada: bacakları topla, kolları çırp
+    const fl = w.hitSpin ? 1.3 : .8;
+    P.legL = .55; P.legR = .25; P.armLO = fl + Math.sin(t * 16) * .25; P.armRO = fl + Math.sin(t * 16 + 1) * .25; P.armLF = P.armRF = .5;
+    P.head = -.12; P.tail = Math.sin(t * 12) * S.tail;
+  } else if (st.moving){                          // yürüme: kendi tarzıyla adım
+    const ph = w.walkT * S.pace;
+    if (S.sync){ const h = Math.sin(ph); P.legL = P.legR = h * S.stride * .6; P.armLF = P.armRF = -h * S.arm; P.armLO = P.armRO = .35 + Math.abs(h) * .3; }
+    else { P.legL = Math.sin(ph) * S.stride; P.legR = -P.legL; P.armLF = -Math.sin(ph) * S.arm; P.armRF = Math.sin(ph) * S.arm; P.armLO = P.armRO = .18; }
+    P.head = (S.low || 0) + Math.abs(Math.sin(ph)) * S.head; P.headZ = Math.sin(ph) * (S.sway || .03);
+    P.tail = Math.sin(ph * .5 * (S.tailSp || 1)) * S.tail;
+    snap = .002;
+  }
+  if (st.aiming && !st.win && w.st !== 2){       // nişan: kameraya bakan kol hedefi gösterir
+    const elev = Math.atan2(-Math.sin(st.aim), Math.abs(Math.cos(st.aim)));
+    P['arm' + near + 'F'] = 1.45 + elev * .9; P['arm' + near + 'O'] = .15;
+    P['arm' + far + 'F'] = .25; P['arm' + far + 'O'] = .3; P.head = -elev * .25;
+  }
+  if (w.throwT > 0){                              // fırlatma: geriye kurulur, hızla öne savurur
+    const f = 1 - w.throwT / .4;
+    P['arm' + near + 'F'] = f < .35 ? 1.2 - f / .35 * 2.1 : -.9 + Math.min(1, (f - .35) / .3) * 3.3; P['arm' + near + 'O'] = .2;
+    P['arm' + far + 'O'] = .5; P.head = f < .35 ? -.12 : .12; snap = .000001;
+  }
+  if (w.swing > 0){                               // sopa: kol yay çizerek savrulur
+    const f = (.35 - w.swing) / .35; P['arm' + near + 'F'] = -.6 + f * 3; P['arm' + near + 'O'] = .4; P['arm' + far + 'O'] = .5; snap = .000001;
+  }
+  if (w.hurtT > 0){ P.armLO = P.armRO = 1 + Math.sin(now / 30) * .15; P.head = -.25; P.headZ = Math.sin(now / 40) * .15; snap = .00005; }
+  if (w.crouch > 0){ P.legL = P.legR = -.25; P.armLO = P.armRO = .45; }
+  const k = 1 - Math.pow(snap, dt), cur = rg.pose;
+  for (const key of POSE_KEYS){ const v = P[key] || 0; cur[key] = cur[key] == null ? v : cur[key] + (v - cur[key]) * k; }
+  setPose(rg.U, rg.R, cur);
 }
 
 /* ---------------- parçacıklar ---------------- */
@@ -1094,7 +1155,7 @@ function frame(now){
       rotZ = clamp((w.sx - w.x) * -.025, -.6, .6) + (w.hitSpin ? (w.hitSpin -= dt * 0, Math.sin(now / 70) * .5) : 0);
       const st_ = clamp(-vy / 900, -.2, .25); sy_ = 1 + st_; sx_ = 1 - st_ * .6;
     } else if (moving){                           // yürüme: sallanarak zıplar
-      posY = Math.abs(Math.sin(w.walkT)) * 4; rotZ = Math.sin(w.walkT) * .14; sy_ = 1 + Math.sin(w.walkT * 2) * .04;
+      posY = Math.abs(Math.sin(w.walkT * ((STYLE[o.userData.rig?.sp] || {}).pace || 1))) * ((STYLE[o.userData.rig?.sp] || {}).sync ? 7 : 3); rotZ = Math.sin(w.walkT) * .05; sy_ = 1 + Math.sin(w.walkT * 2) * .04;
     } else {                                      // bekleme: nefes, ara sıra küçük sekme
       const br = Math.sin(now / 420 + w.id); sy_ = 1 + br * .025; sx_ = 1 - br * .012;
       if (isCur && turnSub === 0) posY = Math.abs(Math.sin(now / 300)) * 1.5;
@@ -1102,9 +1163,10 @@ function frame(now){
     if (w.st !== 2) w.hitSpin = 0;
     if (w.crouch > 0){ const c = w.crouch / .12; sy_ *= 1 - .25 * c; sx_ *= 1 + .15 * c; }
     if (w.squash > 0){ sy_ *= 1 - w.squash * .5; sx_ *= 1 + w.squash * .35; }
-    if (w.throwT > 0){ const f = 1 - w.throwT / .4; rotZ += face * (f < .35 ? f / .35 * .35 : -(1 - (f - .35) / .65) * .5); }
-    if (w.swing > 0){ w.swing -= dt; rotZ = -face * Math.sin((.35 - w.swing) / .35 * Math.PI) * .9; }
+    if (w.throwT > 0){ const f = 1 - w.throwT / .4; rotZ += face * (f < .35 ? f / .35 * .15 : -(1 - (f - .35) / .65) * .2); }
+    if (w.swing > 0){ w.swing -= dt; rotZ = -face * Math.sin((.35 - Math.max(0, w.swing)) / .35 * Math.PI) * .35; }
     if (w.hurtT > 0){ sx_ += Math.sin(now / 25) * .07; }
+    animatePose(w, o, { moving, win: w.win, aiming: isCur && turnSub === 0 && !moving, aim: mine() ? aim.a : (cur ? cur.a : 0) }, dt, now);
     inner.rotation.z = rotZ; inner.position.y = posY; inner.scale.set(sx_, sy_, sx_);
     // vurulunca kırmızı parlama
     const hot = w.hurtT > 0 ? w.hurtT / .6 : 0;

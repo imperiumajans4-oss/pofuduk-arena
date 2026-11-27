@@ -196,6 +196,27 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .board li .n{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .board li .k{font-variant-numeric:tabular-nums}
 .board li.me{color:var(--accent)}
+.minimap{position:absolute;left:max(12px,var(--safe-l));top:calc(54px + var(--safe-t));width:96px;height:96px;border-radius:50%;background:rgba(43,33,64,.42);box-shadow:0 4px 14px rgba(20,8,40,.25),inset 0 0 0 2px rgba(255,250,243,.55);pointer-events:none}
+.tag.danger{color:#ff9a9a}.tag.danger::before{content:'⚠ '}
+.tag.prey{color:#a8ffc4}
+/* Oyun seçme ekranı */
+.pgsec{margin-top:12px}
+.isl2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.pg{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card-2);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 #e2d4f3;color:var(--ink);width:100%}
+.pg:active{transform:translateY(2px);box-shadow:0 1px 0 #e2d4f3}
+.pg .pi{font-size:26px;line-height:1;flex:0 0 auto}
+.pg b{display:block;font:800 17px var(--display);line-height:1.05}
+.pg small{display:block;font-size:12px;font-weight:700;color:var(--ink-2);line-height:1.2;margin-top:2px}
+.pg.isl{flex-direction:column;align-items:flex-start;gap:4px;padding:12px;background:linear-gradient(160deg,#dff6ff,#e9e2ff);box-shadow:0 4px 0 #c9c0ec}
+.pg.isl.endl{background:linear-gradient(160deg,#e3ffe9,#fff1d6);box-shadow:0 4px 0 #d9dcb6}
+.isltag{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px}
+.mrow{display:flex;gap:8px;align-items:stretch;margin-top:7px}
+.mrow .pg{flex:1;min-width:0}
+.mchk{flex:0 0 auto;width:52px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 2px #e2d4f3;font:900 20px var(--display);color:#cbbfe0;display:grid;place-items:center}
+.mchk[aria-pressed="true"]{background:var(--mint);color:#fff;box-shadow:0 3px 0 #4fb489}
+.mixgo{width:100%;margin-top:12px;display:flex;align-items:center;justify-content:center;gap:8px}
+.mixgo small{font:700 13px var(--body);opacity:.9}
+.mixhint{font-size:12px;font-weight:700;color:var(--muted);margin-top:6px;text-align:center}
 .feed{position:absolute;top:calc(84px + var(--safe-t));left:50%;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;gap:4px;width:min(90vw,360px)}
 .feed div{background:rgba(43,33,64,.78);color:#fff;font-weight:800;font-size:13px;padding:4px 10px;border-radius:999px;animation:feed 3.2s forwards;white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @keyframes feed{0%{opacity:0;transform:translateY(-6px)}8%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0}}
@@ -353,6 +374,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <p class="whint" data-i="shopNote">Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.</p>
 </div></div>
 <div class="adov hidden" id="adov"><div class="adbox"><div class="adtag">AD · <span data-i="adDemo">deneme reklamı</span></div><div class="adart">🍭☁️🐾</div><b data-i="adTitle">Pofuduk Adaları seni bekliyor!</b><div class="adcd" id="adcd">5</div></div></div>
+<div class="sheetwrap hidden" id="playsheet"><div class="sheet wide">
+  <div class="shead"><h2 data-i="whatplay">Ne oynayalım?</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="pgsec"><span class="rowlabel">🏝️ <span data-i="m_island">Ada Kapışması</span></span>
+    <div class="isl2">
+      <button class="pg isl" data-kind="timed"><span class="pi">⏱️</span><b data-i="islTimed">Süreli</b><small data-i="islTimedS">10 dakika. 5. dakikadan sonra ada yavaşça küçülür.</small></button>
+      <button class="pg isl endl" data-kind="endless"><span class="pi">♾️</span><b data-i="islEndless">Süresiz</b><small data-i="islEndlessS">Süre yok, ada hiç küçülmez. İstediğin kadar oyna.</small></button>
+    </div>
+    <div class="isltag" data-i="islTag">20 oyunculu dev ada · tüy yavru trenini büyüt</div>
+  </div>
+  <div class="pgsec"><span class="rowlabel" data-i="minis">Mini oyunlar</span><div id="minilist"></div>
+    <button class="btn mixgo" id="mixgo"><span>🔀 <span data-i="mixPlay">Karışık oyna</span></span><small id="mixn"></small></button>
+    <div class="mixhint" data-i="mixHint">✓ işaretlediğin oyunlar Karışık'ta sırayla gelir</div>
+  </div>
+</div></div>
 <div class="sheetwrap hidden" id="friendsheet"><div class="sheet">
   <div class="shead"><h2 data-i="friends">Arkadaşlar</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
   <div class="howto" data-i-html="howto"></div>
@@ -374,6 +409,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="timer" id="timer">1:30<small id="timersub"></small></div>
     <div class="board"><ol id="board"></ol></div>
   </div>
+  <canvas class="minimap hidden" id="minimap" width="192" height="192" aria-hidden="true"></canvas>
   <div class="score" id="score">0<small></small></div>
   <svg class="arrow k" id="arrK" viewBox="0 0 40 40"><path d="M20 3 L35 34 L20 26 L5 34 Z" fill="#ffc53d" stroke="#8a5a00" stroke-width="2.5" stroke-linejoin="round"/></svg>
   <svg class="arrow" id="arrR" viewBox="0 0 40 40"><path d="M20 4 L34 33 L20 25 L6 33 Z" fill="#fff" stroke="#2b2140" stroke-width="2.5" stroke-linejoin="round"/></svg>
@@ -407,7 +443,7 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;   // sunucudakiyle aynı formül
-const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
+const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 34;   // R_ISL: Ada Kapışması'nın dev adası
 
 /* =============================================================
    1) DİL (Türkçe / İngilizce)
@@ -421,7 +457,10 @@ const T = {
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
     pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Pati Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
     games:'Oyun seç', pickgame:'Oyun seç', pickhint:'Seçince yeni tur hemen başlar', close:'Kapat', mixN:'Karışık', mixR:'Her tur farklı bir oyun', nexts:'Sıradaki oyun: {m}', minigame:'Mini oyun', mode:'{m}',
-    m_island:'Ada Kapışması', r_island:'Pof hep ileri gider, sen yön ver. Yem ye, arkandaki tüy yavru trenin uzasın. Başkasının trenine kafanla çarpma! Önlerini kes, çarpınca yeme dönüşürler. ⚡ Turbo hızlandırır.',
+    whatplay:'Ne oynayalım?', islTimed:'Süreli', islTimedS:'10 dakika. 5. dakikadan sonra ada yavaşça küçülür.', islEndless:'Süresiz', islEndlessS:'Süre yok, ada hiç küçülmez. İstediğin kadar oyna.', islTag:'20 oyunculu dev ada · tüy yavru trenini büyüt', minis:'Mini oyunlar', mixPlay:'Karışık oyna', mixHint:'✓ işaretlediğin oyunlar Karışık\'ta sırayla gelir', mixN:'{n} oyun', mixNeed:'En az bir oyun seç',
+    sr_paint:'En çok taşı boya', sr_egg:'Yumurtayı kap ve tut', sr_jelly:'Jölelerden kaç, son kalan kazanır', sr_balloon:'Balonu patlamadan başkasına ver',
+    shrinkGo:'Ada küçülmeye başladı!', shrinkSub:'Kenardan uzak dur, merkeze yaklaş', endlessStar:'+1 ⭐ oynadığın için', islAlways:'Süresiz',
+    m_island:'Ada Kapışması', r_island:'Pof hep ileri gider, sen yön ver. Yem ye, tüy yavru trenin uzasın. Kafanla başkasının trenine çarpan patlar, çarpılan değil! Kırmızı isimliler senden %50 uzun: kafa kafaya gelirsen seni yutar. Yeşil isimlileri sen yutabilirsin. ⚡ Turbo hızlandırır.',
     m_paint:'Boya Kapışması', r_paint:'Bastığın taşlar senin rengine boyanır. Pof! ile etrafı boya. En çok taş kazanır!',
     m_egg:'Altın Yumurta', r_egg:'Yumurtayı kap ve tut: tuttuğun her an puan! Taşıyan yavaşlar, çarpıp düşürt.',
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
@@ -435,7 +474,10 @@ const T = {
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
     pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Paw Brawl', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
     games:'Pick game', pickgame:'Pick a game', pickhint:'A new round starts right away', close:'Close', mixN:'Mixed', mixR:'A different game every round', nexts:'Next game: {m}', minigame:'Mini game', mode:'{m}',
-    m_island:'Island Brawl', r_island:'Your Pof always moves forward, you steer. Eat to grow your fluffy baby train. Never hit another train with your head! Cut them off and they burst into food. ⚡ Turbo speeds you up.',
+    whatplay:'What shall we play?', islTimed:'Timed', islTimedS:'10 minutes. After minute 5 the island slowly shrinks.', islEndless:'Endless', islEndlessS:'No timer, the island never shrinks. Play as long as you like.', islTag:'Giant island for 20 players · grow your fluffy train', minis:'Mini games', mixPlay:'Play mixed', mixHint:'✓ ticked games take turns in Mixed', mixN:'{n} games', mixNeed:'Pick at least one game',
+    sr_paint:'Paint the most tiles', sr_egg:'Grab the egg and keep it', sr_jelly:'Dodge the jellies, last one wins', sr_balloon:'Pass the balloon before it pops',
+    shrinkGo:'The island is shrinking!', shrinkSub:'Stay away from the edge', endlessStar:'+1 ⭐ for playing', islAlways:'Endless',
+    m_island:'Island Brawl', r_island:'Your Pof always moves forward, you steer. Eat to grow your fluffy baby train. Whoever drives their head into a train bursts, not the train! Red names are 50% longer than you: head to head they gobble you. You can gobble green names. ⚡ Turbo speeds you up.',
     m_paint:'Paint Battle', r_paint:'Tiles you walk on turn your color. Pof! splashes paint around you. Most tiles wins!',
     m_egg:'Golden Egg', r_egg:'Grab the egg and keep it: points every moment you hold it! The carrier is slower, ram them to make it drop.',
     m_jelly:'Jelly Rain', r_jelly:'Dodge the shadows! Falling jellies break the tiles. Fall and you are out, last one standing wins.',
@@ -520,15 +562,26 @@ tileMesh.receiveShadow = true; tileMesh.castShadow = false;
 const RING_COLS = ['#fff3e2', '#ffe4ec', '#fff3e2', '#e9e2ff', '#fff3e2', '#dff5ec', '#fff3e2'].map(c => new THREE.Color(c));
 const WARN = new THREE.Color('#ff7a7a');
 tiles.forEach((tl, i) => { tl.base = RING_COLS[tl.ring % RING_COLS.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); tileMesh.setColorAt(i, tl.base); });
+const BIG_COLS = ['#fff3e2', '#e2f6ff', '#fff3e2', '#ffe9d6', '#fff3e2', '#e9ffe6', '#fff3e2', '#f3e6ff'].map(c => new THREE.Color(c));
 scene.add(tileMesh);
 // Adanın altı: ters koni kaya
 const rock = new THREE.Mesh(new THREE.ConeGeometry(R_START * .92, 12, 9, 3), new THREE.MeshStandardMaterial({ color: '#8a6fb0', roughness: 1, flatShading: true }));
 rock.rotation.x = PI; rock.position.y = -7.2; scene.add(rock);
+// Dev ada (Ada Kapışması): küçük adanın etrafına ikinci bir taş halkası. Sadece dev adada görünür.
+// Taşlar yerinde dururken hiç güncellenmez; sadece kenarda titreyen ya da düşen taşlar hesaplanır.
+const tilesO = [];
+for (let q = -26; q <= 26; q++) for (let r = -26; r <= 26; r++){
+  const x = HEX * 1.5 * q, z = HEX * Math.sqrt(3) * (r + q / 2), d = Math.hypot(x, z);
+  if (d >= R_START + 0.6 && d < R_ISL + 0.6) tilesO.push({ x, z, d, ring: Math.round(d / 2.5), fall: 0, vy: 0, rx: 0, rz: 0, y: 0, dirty: true });
+}
+const outerMesh = new THREE.InstancedMesh(tileGeo, tileMat, tilesO.length);
+outerMesh.receiveShadow = true; outerMesh.visible = false;
+scene.add(outerMesh);
 // Kenar ışığı (platform sınırı)
 const edge = new THREE.Mesh(new THREE.TorusGeometry(1, .06, 8, 120), new THREE.MeshBasicMaterial({ color: '#ffe066', transparent: true, opacity: .9 }));
 edge.rotation.x = PI / 2; edge.position.y = .04; scene.add(edge);
 const dummy = new THREE.Object3D();
-let arenaR = R_START;
+let arenaR = R_START, arenaR0 = R_START;   // arenaR0: turun başındaki ada yarıçapı (dev adada 34)
 // Mini oyun durumu: hangi oyun oynanıyor, her taşın değeri (boyada sahibi, jölede -1 = kırık)
 let mode = 'island';
 const tileVal = new Array(tiles.length).fill(0);
@@ -538,7 +591,29 @@ function paintCol(id){
   if (!c){ const p = players.get(id), hex = p ? p.info.color : '#bbbbbb'; c = new THREE.Color(hex === '#f4f1ea' ? '#9d8bc4' : hex).offsetHSL(0, .08, -.07); paintCols.set(id, c); }
   return c;
 }
-function resetTiles(){ tiles.forEach(tl => { tl.fall = 0; tl.y = 0; tl.vy = 0; tl.rx = tl.rz = 0; }); tileVal.fill(0); rock.scale.set(1, 1, 1); }
+function resetTiles(){ tiles.forEach(tl => { tl.fall = 0; tl.y = 0; tl.vy = 0; tl.rx = tl.rz = 0; }); tilesO.forEach(tl => { tl.fall = 0; tl.y = 0; tl.vy = 0; tl.dirty = true; }); tileVal.fill(0); rock.scale.set(1, 1, 1); }
+function updateOuter(dt, now){
+  outerMesh.visible = arenaR0 > R_START + 1;
+  if (!outerMesh.visible) return;
+  let ch = false, cc = false;
+  for (let i = 0; i < tilesO.length; i++){
+    const tl = tilesO[i];
+    if (!tl.base){ tl.base = BIG_COLS[tl.ring % BIG_COLS.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); }
+    if (!tl.fall && tl.d > arenaR + .55){ tl.fall = 1; tl.vy = -1 - Math.random() * 2; tl.rx = (Math.random() - .5) * 2; tl.rz = (Math.random() - .5) * 2; }
+    const warn = !tl.fall && arenaR < arenaR0 - .05 && tl.d > arenaR - .9;
+    if (!tl.dirty && !warn && !tl.warn && (!tl.fall || tl.y < -60)) continue;
+    if (tl.fall && tl.y >= -60){ tl.vy -= 18 * dt; tl.y += tl.vy * dt; }
+    dummy.scale.setScalar(tl.y < -60 ? 0 : 1);
+    dummy.position.set(tl.x + (warn ? Math.sin(now * 40 + i) * .05 : 0), tl.y, tl.z);
+    dummy.rotation.set(tl.fall ? tl.rx * (-tl.y) * .08 : 0, 0, tl.fall ? tl.rz * (-tl.y) * .08 : 0);
+    dummy.updateMatrix(); outerMesh.setMatrixAt(i, dummy.matrix); ch = true;
+    const col = warn ? WARN : tl.base;
+    if (tl.col !== col){ outerMesh.setColorAt(i, col); tl.col = col; cc = true; }
+    tl.warn = warn; tl.dirty = false;
+  }
+  if (ch) outerMesh.instanceMatrix.needsUpdate = true;
+  if (cc && outerMesh.instanceColor) outerMesh.instanceColor.needsUpdate = true;
+}
 function updateTiles(dt, now){
   for (let i = 0; i < tiles.length; i++){
     const tl = tiles[i];
@@ -546,7 +621,7 @@ function updateTiles(dt, now){
     if (!tl.fall && (tl.d > arenaR + .55 || tileVal[i] === -1)) { tl.fall = 1; tl.vy = -1 - Math.random() * 2; tl.rx = (Math.random() - .5) * 2; tl.rz = (Math.random() - .5) * 2; }
     let shake = 0;
     if (tl.fall){ tl.vy -= 18 * dt; tl.y += tl.vy * dt; }
-    else if (arenaR < R_START - .05 && tl.d > arenaR - .9) { shake = .05; col = WARN; }
+    else if (arenaR < arenaR0 - .05 && tl.d > arenaR - .9) { shake = .05; col = WARN; }
     else if (mode === 'paint' && tileVal[i] > 0) col = paintCol(tileVal[i]);
     if (tl.y < -60) { dummy.scale.setScalar(0); } else dummy.scale.setScalar(1);
     dummy.position.set(tl.x + (shake ? Math.sin(now * 40 + i) * shake : 0), tl.y, tl.z);
@@ -556,6 +631,9 @@ function updateTiles(dt, now){
   }
   tileMesh.instanceMatrix.needsUpdate = true;
   const k = arenaR / R_START; rock.scale.set(k, 1, k);
+  updateOuter(dt, now);
+  // kenar çizgisi: ada büyüse de küçülse de hep aynı incelikte kalsın
+  if (Math.abs((edge.userData.r || 0) - arenaR) > .2){ edge.userData.r = arenaR; edge.geometry.dispose(); edge.geometry = new THREE.TorusGeometry(1, .9 / Math.max(1, arenaR), 8, arenaR > 20 ? 220 : 120); }
   edge.scale.setScalar(arenaR); edge.material.opacity = .55 + Math.sin(now * 4) * .25;
 }
 
@@ -567,11 +645,11 @@ const bubMat = new THREE.MeshPhysicalMaterial({ color: '#bfefff', roughness: .05
 const bigMat = new THREE.MeshPhysicalMaterial({ color: '#ffd76a', roughness: .1, transparent: true, opacity: .78, iridescence: .6, clearcoat: 1, emissive: '#ffb020', emissiveIntensity: .45 });
 // baloncuklar: hepsi tek seferde çizilir (iki çizim: normal + altın), telefonu yormasın
 const bubbles = new Map();   // id -> {x,z,big,born,ph}
-const BUB_MAX = 120;
-const bubMesh = new THREE.InstancedMesh(bubGeo, bubMat, BUB_MAX), bigMesh = new THREE.InstancedMesh(bubGeo, bigMat, 24);
+const BUB_MAX = 300, BIG_MAX = 60;
+const bubMesh = new THREE.InstancedMesh(bubGeo, bubMat, BUB_MAX), bigMesh = new THREE.InstancedMesh(bubGeo, bigMat, BIG_MAX);
 for (const m of [bubMesh, bigMesh]){ m.instanceMatrix.setUsage(THREE.DynamicDrawUsage); m.count = 0; m.frustumCulled = false; scene.add(m); }
 // yemler (turbo ve patlayan trenlerden): tek seferde çizilen parlak boncuklar
-const PEL_MAX = 420, pellets = new Map();
+const PEL_MAX = 760, pellets = new Map();
 const pelMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.17, 2), new THREE.MeshStandardMaterial({ roughness: .35, emissive: '#ffffff', emissiveIntensity: .32 }), PEL_MAX);
 pelMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pelMesh.count = 0; pelMesh.frustumCulled = false; scene.add(pelMesh);
 const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s3 = new THREE.Vector3(), _p3 = new THREE.Vector3(), _c = new THREE.Color(), _e = new THREE.Euler();
@@ -606,7 +684,7 @@ function nearestHead(x, z){ let b = null, bd = 1.6; for (const [id, p] of player
 /* =============================================================
    4b) TÜY YAVRU TRENİ (Ada Kapışması): başın geçtiği izi takip eden minik pofuduklar
    ============================================================= */
-const TAIL_MAX = 800;
+const TAIL_MAX = 1100;
 const babyGeo = (() => {
   const g = new THREE.SphereGeometry(1, 28, 20), pos = g.attributes.position, v = new THREE.Vector3();
   for (let i = 0; i < pos.count; i++){ v.fromBufferAttribute(pos, i); const n = 1 + .025 * Math.sin(v.x * 11 + 1) * Math.sin(v.y * 13 + 2) * Math.sin(v.z * 12); v.multiplyScalar(n); v.y *= .92; if (v.y > .75) v.y += (v.y - .75) * .9 * Math.max(0, 1 - Math.hypot(v.x, v.z) * 4); pos.setXYZ(i, v.x, v.y, v.z); }
@@ -637,9 +715,12 @@ function tailSegs(p){
   }
   return segs;
 }
+// dev adada sadece ekrana yakın olanlar çizilir (kamera merkezine uzaklık)
+const viewR = () => arenaR0 > R_START + 1 ? 30 * camZoom : 1e9;
+let camZoom = 1;
 function updateTails(now){
   let bi = 0, ei = 0;
-  const on = mode === 'island';
+  const on = mode === 'island', VR = viewR(), cx = camLook.x, cz = camLook.z;
   for (const p of players.values()){
     if (!on || p.st === 0 || p.y < -1){ p.trail = null; p.deadAt = now; continue; }
     if (now - (p.deadAt || 0) < 300){ p.trail = null; continue; }   // yeniden doğarken ara konumlardan iz başlamasın
@@ -652,6 +733,7 @@ function updateTails(now){
     let fx = p.x, fz = p.z;
     for (let k = 0; k < segs.length && bi < TAIL_MAX; k++){
       const [x, z] = segs[k], dx = fx - x, dz = fz - z, a = Math.atan2(dx, dz);
+      if (Math.abs(x - cx) > VR || Math.abs(z - cz) > VR){ fx = x; fz = z; continue; }
       const hop = Math.abs(Math.sin(now / 140 - k * .55)) * r * .35 * (p.boost ? 1.6 : 1);
       const sc = r * (1 - Math.min(.35, Math.max(0, k - segs.length + 6) * .06)) * (ghost && (now / 120 | 0) % 2 ? .6 : 1);
       _p3.set(x, sc * .9 + hop, z); _q.setFromEuler(_e.set(0, a, Math.sin(now / 200 + k) * .12)); _s3.set(sc, sc, sc);
@@ -679,7 +761,7 @@ function updateBubbles(now){
   for (const q of bubbles.values()){
     const age = (now - q.born) / 1000, s = Math.min(1, age * 3) * (q.big ? 1.6 : 1) * (1 + Math.sin(now / 300 + q.ph) * .05);
     _p3.set(q.x, .55 + Math.sin(now / 500 + q.ph) * .12, q.z); _s3.setScalar(Math.max(.001, s)); _m4.compose(_p3, _q, _s3);
-    if (q.big){ if (c < 24) bigMesh.setMatrixAt(c++, _m4); } else if (a < BUB_MAX) bubMesh.setMatrixAt(a++, _m4);
+    if (q.big){ if (c < BIG_MAX) bigMesh.setMatrixAt(c++, _m4); } else if (a < BUB_MAX) bubMesh.setMatrixAt(a++, _m4);
   }
   bubMesh.count = a; bigMesh.count = c; bubMesh.instanceMatrix.needsUpdate = bigMesh.instanceMatrix.needsUpdate = true;
 }
@@ -1068,17 +1150,20 @@ const urlCode = new URLSearchParams(location.search).get('oda') || new URLSearch
 if (urlCode){ $('#friendsheet').classList.remove('hidden'); $('#joinrow').classList.remove('hidden'); $('#code').value = urlCode.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
 // Oda sahibi için oyun seçme penceresi
 const MODE_IC = { mix: '🔀', island: '🏝️', paint: '🎨', egg: '🥚', jelly: '🍮', balloon: '🎈' };
-let roomPick = 'mix', hostId = null;
+let roomPick = 'mix', hostId = null, roomKind = 'mini';
 function buildModes(){
-  $('#modelist').innerHTML = ['mix', 'island', 'paint', 'egg', 'jelly', 'balloon'].map(k =>
-    `<button class="mo" data-mo="${k}" aria-pressed="${k === roomPick}"><span class="ic">${MODE_IC[k]}</span><span><b>${k === 'mix' ? t('mixN') : t('m_' + k)}</b><span>${k === 'mix' ? t('mixR') : t('r_' + k)}</span></span></button>`).join('');
+  const cur = roomKind === 'mini' ? roomPick : roomKind;
+  const nm = k => k === 'mix' ? t('mixN') + ' (' + mixPool.map(x => MODE_IC[x]).join(' ') + ')' : k === 'timed' ? t('m_island') + ' · ' + t('islTimed') : k === 'endless' ? t('m_island') + ' · ' + t('islEndless') : t('m_' + k);
+  const rl = k => k === 'mix' ? t('mixR') : k === 'timed' ? t('islTimedS') : k === 'endless' ? t('islEndlessS') : t('sr_' + k);
+  $('#modelist').innerHTML = ['timed', 'endless', 'paint', 'egg', 'jelly', 'balloon', 'mix'].map(k =>
+    `<button class="mo" data-mo="${k}" aria-pressed="${k === cur}"><span class="ic">${k === 'timed' ? '⏱️' : k === 'endless' ? '♾️' : MODE_IC[k]}</span><span><b>${nm(k)}</b><span>${rl(k)}</span></span></button>`).join('');
   $('#modelist').style.cssText = 'display:flex;flex-direction:column;gap:7px';
 }
 $('#gmbtn').onclick = e => { e.stopPropagation(); buildModes(); $('#modes').classList.remove('hidden'); };
 $('#modesclose').onclick = () => $('#modes').classList.add('hidden');
 $('#modelist').onclick = e => {
   const b = e.target.closest('[data-mo]'); if (!b || !ws || ws.readyState !== 1) return;
-  ws.send(JSON.stringify({ t: 'mode', m: b.dataset.mo })); roomPick = b.dataset.mo; $('#modes').classList.add('hidden');
+  ws.send(JSON.stringify({ t: 'mode', m: b.dataset.mo, pool: mixPool })); $('#modes').classList.add('hidden');
 };
 function updateHostUi(){ $('#gmbtn').classList.toggle('hidden', roomPublic || hostId !== myId); }
 // Turun başında oyun tanıtım kartı (3-2-1)
@@ -1090,7 +1175,26 @@ function showIntro(md, secs){
   $('#intro').classList.remove('hidden'); $('#center').classList.add('hidden'); sfx.whistle();
 }
 function showErr(k){ const e = $('#err'); e.textContent = t(k); e.classList.remove('hidden'); setTimeout(() => e.classList.add('hidden'), 3500); }
-$('#play').onclick = () => start({});
+// OYUN SEÇME: Ada Kapışması (Süreli / Süresiz) ya da mini oyunlar (tek tek ya da Karışık)
+const MINIS = ['paint', 'egg', 'jelly', 'balloon'];
+let mixPool = (() => { const v = store.get('mix', MINIS); const ok = Array.isArray(v) ? MINIS.filter(k => v.includes(k)) : []; return ok.length ? ok : MINIS.slice(); })();
+function buildPlaySheet(){
+  $('#minilist').innerHTML = MINIS.map(k => `<div class="mrow"><button class="pg" data-mini="${k}"><span class="pi">${MODE_IC[k]}</span><span><b>${t('m_' + k)}</b><small>${t('sr_' + k)}</small></span></button><button class="mchk" data-mix="${k}" aria-pressed="${mixPool.includes(k)}" aria-label="${t('mixPlay')}: ${t('m_' + k)}">✓</button></div>`).join('');
+  $('#mixn').textContent = '(' + t('mixN', { n: mixPool.length }) + ')';
+}
+$('#play').onclick = () => { buildPlaySheet(); $('#playsheet').classList.remove('hidden'); };
+$('#playsheet').addEventListener('click', e => {
+  const k = e.target.closest('[data-kind]'), mi = e.target.closest('[data-mini]'), mx = e.target.closest('[data-mix]');
+  if (k){ $('#playsheet').classList.add('hidden'); start({ kind: k.dataset.kind }); }
+  else if (mi){ $('#playsheet').classList.add('hidden'); start({ kind: 'mini', pool: [mi.dataset.mini] }); }
+  else if (mx){
+    const id = mx.dataset.mix, on = mixPool.includes(id);
+    if (on && mixPool.length === 1) return toast(t('mixNeed'));
+    mixPool = on ? mixPool.filter(x => x !== id) : MINIS.filter(x => x === id || mixPool.includes(x));
+    store.set('mix', mixPool); buildPlaySheet();
+  }
+});
+$('#mixgo').onclick = () => { $('#playsheet').classList.add('hidden'); start({ kind: 'mini', pool: mixPool }); };
 $('#war').onclick = () => { store.set('name', (me.name || '').trim() || $('#nm').placeholder); location.href = '/savas.html'; };
 $('#create').onclick = () => start({ create: true });
 $('#joinbtn').onclick = () => { const c = $('#code').value; if (c.length !== 4) return showErr('noroom'); start({ room: c }); };
@@ -1128,8 +1232,8 @@ function onMsg(m, slow){
       $('#roomchip').onclick = e => { if (e.target.id === 'mute' || e.target.id === 'quitbtn' || e.target.closest('#gmbtn')) return; navigator.clipboard?.writeText(u).then(() => toast(t('copied'))).catch(() => {}); };
       toast(t('room') + ': ' + roomCode + ' · ' + t('share'));
     }
-    snaps.length = 0; resetTiles(); music.on = true; finalOn = m.phase === 'play' && m.time <= 20; music.fast = finalOn;
-    mode = m.mode || 'island'; hostId = m.host ?? null; roomPick = m.pick || 'mix'; updateHostUi();
+    snaps.length = 0; resetTiles(); music.on = true; finalOn = m.phase === 'play' && m.time >= 0 && m.time <= 20; music.fast = finalOn;
+    mode = m.mode || 'island'; hostId = m.host ?? null; roomPick = m.pick || 'mix'; roomKind = m.kind || 'mini'; arenaR0 = arenaR = m.R0 || R_START; updateHostUi();
     if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
     if (m.phase === 'intro') showIntro(mode, Math.max(1, m.time));
     else setTimeout(() => flash(MODE_IC[mode] + ' ' + t('m_' + mode), t('r_' + mode)), 300);
@@ -1149,7 +1253,7 @@ function onMsg(m, slow){
     return;
   }
   if (m.t === 'round'){
-    phase = 'intro'; mode = m.mode || 'island'; roomPick = m.pick || roomPick; finalOn = false; music.fast = false; arenaR = R_START; snaps.length = 0;
+    phase = 'intro'; mode = m.mode || 'island'; roomPick = m.pick || roomPick; roomKind = m.kind || roomKind; finalOn = false; music.fast = false; arenaR0 = arenaR = m.R0 || R_START; snaps.length = 0;
     resetTiles(); eggS = blS = null; syncJellies([], 0); pred.ok = false;
     $('#endc').classList.add('hidden'); $('#modes').classList.add('hidden'); showIntro(mode, m.intro || 3); return;
   }
@@ -1167,14 +1271,14 @@ function onMsg(m, slow){
       m.at = st + net.off;
     } else m.at = arr;
     snaps.push(m); if (snaps.length > 40) snaps.shift();
-    phase = m.ph; timeLeft = m.tm; arenaR = m.R; if (m.mo) mode = m.mo;
+    phase = m.ph; timeLeft = m.tm; arenaR = m.R; if (m.R0) arenaR0 = m.R0; if (m.mo) mode = m.mo;
     syncBubbleMsg(m);
     if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
     if (m.tc) for (const [i, v] of m.tc) tileVal[i] = v;
     eggS = m.eg || null; blS = m.bl || null; syncJellies(m.jl || [], m.at);
-    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; p.out = !!row[11]; p.boost = !!row[12]; p.en = row[13] ?? 1; p.tn = row[14] || 0; p.hd = row[15] || 0; } }
+    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; p.out = !!row[11]; p.boost = !!row[12]; p.en = row[13] ?? 1; p.tn = row[14] || 0; p.hd = row[15] || 0; p.len = row[16] || 0; } }
     crownId = m.cr ?? null;
-    if (m.ph === 'play' && m.tm <= 20 && !finalOn){ finalOn = true; music.fast = true; flash(t('final'), t('finalSub')); sfx.final(); }
+    if (m.ph === 'play' && m.tm >= 0 && m.tm <= 20 && !finalOn){ finalOn = true; music.fast = true; flash(t('final'), t('finalSub')); sfx.final(); }
     if (m.ev) for (const e of m.ev) onEvent(e);
   }
 }
@@ -1215,6 +1319,7 @@ function onEvent(e){
     if (d < 9) { sfx.pof(); shake = Math.max(shake, e.id === myId ? .35 : .5 * (1 - d / 9)); }
   }
   else if (e.k === 'bump'){ spawnPuffs(e.x, e.z, 5, '#fff3b0', 3, .9); const mine = players.get(myId); if (mine && Math.hypot(mine.x - e.x, mine.z - e.z) < 6) sfx.bump(e.s); }
+  else if (e.k === 'shrink'){ flash(t('shrinkGo'), t('shrinkSub')); sfx.whistle(); }
   else if (e.k === 'go'){ introUntil = 0; $('#intro').classList.add('hidden'); flash(t('go'), MODE_IC[mode] + ' ' + t('m_' + mode)); sfx.level(); }
   else if (e.k === 'egot' && p){
     spawnRing(p.x, p.z, 2.5, '#ffe066', .5); spawnPuffs(p.x, p.z, 8, '#ffe066', 4, 1);
@@ -1493,18 +1598,26 @@ function showEnd(res, next){
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 $('#retry').onclick = () => location.href = location.pathname;
 function updateHud(){
-  const s = Math.max(0, Math.ceil(timeLeft));
-  $('#timer').firstChild.nodeValue = phase === 'play' ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : '—';
-  const shrinking = phase === 'play' && arenaR < R_START - .05 && arenaR > 6.05;
+  const inf = timeLeft < 0, s = inf ? 999 : Math.max(0, Math.ceil(timeLeft));
+  $('#timer').firstChild.nodeValue = phase === 'play' ? (inf ? '∞' : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : '—';
+  const shrinking = phase === 'play' && arenaR < arenaR0 - .05 && arenaR > 6.05;
   $('#timersub').textContent = shrinking ? t('shrinking') : (MODE_IC[mode] || '') + ' ' + t('m_' + mode);
   $('#timer').classList.toggle('warn', phase === 'play' && s <= 10);
   $('#timer').classList.toggle('final', phase === 'play' && s <= 20);
   if (phase === 'play' && s <= 5 && s !== lastSec && s > 0) sfx.tick();
+  drawMinimap();
+  // Süresiz modda tur sonu yok: oynadığın her 3 dakika için 1 yıldız
+  if (roomKind === 'endless' && phase === 'play' && !document.hidden){ endlessT += .1; if (endlessT >= 180){ endlessT = 0; stars++; store.set('stars', stars); showStars(); toast(t('endlessStar')); } }
   lastSec = s;
   const list = [...players.values()].sort((a, b) => b.score - a.score || b.ko - a.ko);
   let rows = list.slice(0, 5); const mine = players.get(myId);
   if (mine && !rows.includes(mine)) rows = rows.slice(0, 4).concat(mine);
   $('#board').innerHTML = rows.map(p => `<li class="${p.info.id === myId ? 'me' : ''}"><span class="d" style="background:${p.info.color}"></span><span class="n">${p.info.id === crownId ? '👑 ' : list.indexOf(p) + 1 + '. '}${esc(p.info.name)}</span><span class="k">${p.score}</span></li>`).join('');
+  if (mine && mode === 'island'){
+    // isim rengi: kırmızı = seni yutabilir (senden %50 uzun), yeşil = sen onu yutabilirsin
+    const ml = mine.len || 0;
+    for (const p of players.values()) if (p !== mine){ const L = p.len || 0; p.tag.classList.toggle('danger', ml > 0 && L >= ml * 1.5 && L - ml >= 8); p.tag.classList.toggle('prey', L > 0 && ml >= L * 1.5 && ml - L >= 8); }
+  } else for (const p of players.values()) p.tag.classList.remove('danger', 'prey');
   if (mine){
     const sc = $('#score'); sc.firstChild.nodeValue = mine.score; sc.lastChild.textContent = mode === 'paint' ? t('s_paint') : t('pts');
     if (mine.score !== lastScore){ sc.classList.add('bump'); setTimeout(() => sc.classList.remove('bump'), 150); lastScore = mine.score; }
@@ -1523,6 +1636,26 @@ function updateHud(){
   }
 }
 setInterval(() => { if (inGame) updateHud(); }, 100);
+let endlessT = 0;
+// MİNİ HARİTA (dev ada): ada sınırı, sen (büyük nokta), taçlı (altın) ve diğer Pof'lar
+const mm = $('#minimap'), mmx = mm.getContext('2d');
+function drawMinimap(){
+  const on = arenaR0 > R_START + 1 && phase !== 'break';
+  mm.classList.toggle('hidden', !on); if (!on) return;
+  const W = mm.width, c = W / 2, k = (W / 2 - 8) / arenaR0;
+  mmx.clearRect(0, 0, W, W);
+  if (arenaR < arenaR0 - .05){ mmx.setLineDash([6, 6]); mmx.strokeStyle = 'rgba(255,255,255,.35)'; mmx.lineWidth = 2; mmx.beginPath(); mmx.arc(c, c, arenaR0 * k, 0, TAU); mmx.stroke(); mmx.setLineDash([]); }
+  mmx.fillStyle = 'rgba(255,243,226,.22)'; mmx.beginPath(); mmx.arc(c, c, arenaR * k, 0, TAU); mmx.fill();
+  mmx.strokeStyle = arenaR < arenaR0 - .05 ? '#ff8a8a' : '#ffe066'; mmx.lineWidth = 3; mmx.stroke();
+  for (const [id, p] of players){
+    if (id === myId || p.st === 0) continue;
+    mmx.fillStyle = id === crownId ? '#ffc53d' : p.info.color; mmx.globalAlpha = id === crownId ? 1 : .8;
+    mmx.beginPath(); mmx.arc(c + p.x * k, c + p.z * k, id === crownId ? 6 : 3.5, 0, TAU); mmx.fill();
+  }
+  mmx.globalAlpha = 1;
+  const me_ = players.get(myId);
+  if (me_ && me_.st !== 0){ mmx.fillStyle = '#ffffff'; mmx.beginPath(); mmx.arc(c + me_.x * k, c + me_.z * k, 7, 0, TAU); mmx.fill(); mmx.fillStyle = me_.info.color; mmx.beginPath(); mmx.arc(c + me_.x * k, c + me_.z * k, 4.5, 0, TAU); mmx.fill(); }
+}
 
 /* =============================================================
    12) ANA DÖNGÜ: ara değer, animasyon, kamera
@@ -1534,9 +1667,13 @@ function sample(id, rt){
   let a = null, b = null;
   for (let i = snaps.length - 1; i >= 0; i--){ if (snaps[i].at <= rt){ a = snaps[i]; b = snaps[i + 1] || null; break; } }
   if (!a) a = snaps[0];
-  const ra = a && a.p.find(r => r[0] === id); if (!ra) return null;
-  if (!b) return { x: ra[1], z: ra[2], y: ra[3], vx: ra[5], vz: ra[6] };
-  const rb = b.p.find(r => r[0] === id); if (!rb) return { x: ra[1], z: ra[2], y: ra[3], vx: ra[5], vz: ra[6] };
+  // dev adada uzaktaki Pof'lar her mesajda gelmeyebilir: o Pof'u içeren en yakın önceki/sonraki durumu bul
+  let ia = snaps.indexOf(a), ra = a && a.p.find(r => r[0] === id);
+  for (let k = ia - 1; !ra && k >= 0 && k >= ia - 6; k--){ ra = snaps[k].p.find(r => r[0] === id); if (ra) a = snaps[k]; }
+  if (!ra) return null;
+  let rb = null;
+  for (let k = snaps.indexOf(a) + 1; k < snaps.length && k <= ia + 6; k++){ rb = snaps[k].p.find(r => r[0] === id); if (rb){ b = snaps[k]; break; } }
+  if (!b || !rb) return { x: ra[1], z: ra[2], y: ra[3], vx: ra[5], vz: ra[6] };
   const k = clamp((rt - a.at) / (b.at - a.at), 0, 1);
   if (Math.hypot(rb[1] - ra[1], rb[2] - ra[2]) > 4) return { x: rb[1], z: rb[2], y: rb[3], vx: rb[5], vz: rb[6] }; // yeniden doğma: zıpla
   return { x: lerp(ra[1], rb[1], k), z: lerp(ra[2], rb[2], k), y: lerp(ra[3], rb[3], k), vx: lerp(ra[5], rb[5], k), vz: lerp(ra[6], rb[6], k) };
@@ -1607,7 +1744,7 @@ function frame(now){
 
   if (!inGame){
     // lobi: platformun ortasında önizleme, kamera yavaşça döner
-    arenaR = R_START; updateTiles(dt, now / 1000);
+    arenaR = arenaR0 = R_START; updateTiles(dt, now / 1000);
     if (preview){
       const u = preview.userData; const tt = now / 1000;
       preview.rotation.y = Math.sin(tt * .6) * .7 - .3;
@@ -1622,7 +1759,7 @@ function frame(now){
   } else {
     updateTiles(dt, now / 1000);
     updateBubbles(now); updatePellets(now); updateTails(now);
-    const rt = now - clamp(60 + net.jit * 1.6, 70, 260);      // diğer oyuncular: biraz geçmişi göster (dalgalanmaya göre ayarlanır)
+    const rt = now - clamp(60 + net.jit * 1.6, 70, 260), cullR = viewR();      // diğer oyuncular: biraz geçmişi göster (dalgalanmaya göre ayarlanır)
     for (const [id, p] of players){
       let s = sample(id, rt);
       if (!s) { p.obj.visible = false; p.tag.style.display = 'none'; continue; }
@@ -1640,10 +1777,10 @@ function frame(now){
               if (pred.h == null) pred.h = row[15] || 0;
               if (phase === 'play' && il > .2) pred.ta = Math.atan2(iz, ix); if (pred.ta == null) pred.ta = pred.h;
               const tb = phase === 'play' && input.boost && (p.en ?? 0) > 0;
-              const turn = 4.8 / (1 + (p.m - 1) * .22) * (tb ? .85 : 1);
+              const turn = 3.6 / (1 + (p.m - 1) * .22) * (tb ? .85 : 1);
               let dh = Math.atan2(Math.sin(pred.ta - pred.h), Math.cos(pred.ta - pred.h)); pred.h += clamp(dh, -turn * dt, turn * dt);
               let ds = Math.atan2(Math.sin(row[15] - pred.h), Math.cos(row[15] - pred.h)); if (Math.abs(ds) > 1.2) pred.h += ds * (1 - Math.exp(-3 * dt));
-              const sp = phase === 'play' ? (tb ? 10.5 : 6.2) : 0;
+              const sp = phase === 'play' ? (tb ? 7.6 : 4.5) : 0;
               pred.vx = Math.cos(pred.h) * sp; pred.vz = Math.sin(pred.h) * sp; pred.x += pred.vx * dt; pred.z += pred.vz * dt;
               const kp = 1 - Math.exp(-4 * dt); pred.x += (sx - pred.x) * kp; pred.z += (sz - pred.z) * kp;
             } else {
@@ -1665,6 +1802,7 @@ function frame(now){
         p.x = s.x; p.z = s.z;
       } else { p.x = s.x; p.z = s.z; }
       p.y = s.y; p.vx = s.vx; p.vz = s.vz;
+      if (id !== myId && (Math.abs(p.x - camLook.x) > cullR || Math.abs(p.z - camLook.z) > cullR)){ p.obj.visible = false; p.tag.style.display = 'none'; continue; }
       const o = p.obj, u = o.userData; o.visible = true;
       const r = radiusOf(p.m); p.rs = lerp(Number.isFinite(p.rs) ? p.rs : r, r, 1 - Math.pow(.002, dt));
       o.position.set(p.x, p.y, p.z); o.scale.setScalar(p.rs);
@@ -1729,8 +1867,10 @@ function frame(now){
     // kamera: kendi Pof'unu takip et, büyüdükçe uzaklaş
     let mine = players.get(myId);
     if (mine && !mine.obj.visible) mine = null;   // konumu henüz gelmediyse kamerayı merkeze tut
-    const fx0 = mine ? clamp(mine.x, -20, 20) * .8 : 0, fz0 = mine ? clamp(mine.z, -20, 20) * .8 : 0;
+    const bigI = arenaR0 > R_START + 1;   // dev adada kamera Pof'u tam takip eder
+    const fx0 = mine ? (bigI ? mine.x : clamp(mine.x, -20, 20) * .8) : 0, fz0 = mine ? (bigI ? mine.z : clamp(mine.z, -20, 20) * .8) : 0;
     const zoom = mine ? 1 + (mine.rs - .7) * .35 + (mode === 'island' ? Math.min(.35, (mine.tn || 0) * .006) : 0) : 1.2;
+    camZoom = zoom;
     const portrait = innerHeight > innerWidth;
     v3.set(fx0, 0, fz0 + (portrait ? 1.5 : .8));
     camLook.lerp(v3, 1 - Math.pow(.02, dt));
@@ -1745,7 +1885,7 @@ function frame(now){
   renderer.render(scene, camera);
   requestAnimationFrame(frame);
 }
-window.__pof = () => { const p = players.get(myId); return p && { x: p.x, z: p.z, st: p.st, mode, egg: eggObj.visible, bl: blObj.visible, jel: jellies.size }; };   // test yardımcısı
+window.__pof = () => { const p = players.get(myId); return p && { x: p.x, z: p.z, st: p.st, mode, egg: eggObj.visible, bl: blObj.visible, jel: jellies.size, cam: [camera.position.x, camera.position.y, camera.position.z, camLook.x, camLook.z].map(v => +v.toFixed(1)), R0: arenaR0, R: arenaR, ov: outerMesh.visible, oc: outerMesh.count }; };   // test yardımcısı
 applyLang();
 requestAnimationFrame(frame);
 </script>

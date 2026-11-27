@@ -52,3 +52,21 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Kafa kafaya: en az %30 daha uzun olan yutar. Turbo (büyük mavi tuş / ekranın sağ yarısı / Boşluk / Z / farenin sol tuşu) hızlandırır, treni kısaltır, arkada yem bırakır.
 - Ölünce 2 sn sonra yeniden doğar (2 sn hayalet korunma). Botlar trenlerden kaçar, önünü keser, kısa olanı avlar.
 - Kod: server.js slMove/slSegs/slCollide/burst/crash/gulp + slBot; index.html updateTails (InstancedMesh yavrular, sheen tüy dokusu), updatePellets.
+
+## Performans (2026-11-27)
+- Baloncuklar InstancedMesh (2 çizim), tren yavruları gölge çizmez, otomatik kalite (Q: 2 yüksek / 1 orta / 0 düşük; 50 fps altına düşerse kademeli iner: piksel oranı, gölge, tüy katmanı, yavru malzemesi).
+- Ağ: baloncuklar delta (ba/br), tam liste 2 sn'de bir → 68 → 11 KB/sn. Durum mesajında sunucu adımı (tk); istemci zamanlamayı sunucu saatine göre yapar, gecikme tamponu dalgalanmaya göre (net.jit) ayarlanır.
+
+## Pati Savaşı: kol/bacak animasyonu (2026-11-27)
+- public/rig.js: modeller tek uzaya toplanır (flatten), her köşe bir kemiğe bağlanır (sol/sağ bacak, sol/sağ kol, kafa, kuyruk). Ayrı parçalar (kafa, kuyruk, fırça/palet/şemsiye) bütünüyle, gövdeyle tek parça kollar/bacaklar kapsül ağırlığıyla. Ölçüler RIGCFG'de (model boyuna göre 0-1).
+- savas.html animatePose: bekleme (nefes, kuyruk), yürüme (her hayvanın STYLE'ı: tavşan iki ayak hoplar, fil ağır, boğa kafa önde, tilki hızlı kuyruk), nişan (kameraya bakan kol hedefi gösterir), fırlatma (geri kurulup savurma), sopa, havada kol çırpma, vurulma, zafer dansı.
+
+## 2026-11-27 · Dev ada, Süreli/Süresiz mod, adil çarpışma, oyun seçme menüsü
+- **Oyna** artık "Ne oynayalım?" ekranını açıyor:
+  - Ada Kapışması → **Süreli** (10 dk; ilk 5 dk ada sabit, sonra 10. dakikaya kadar yavaşça küçülür) ya da **Süresiz** (süre yok, ada küçülmez; her 3 dk oynayışa +1 ⭐).
+  - Mini oyunlar (Boya, Yumurta, Jöle, Balon) ayrı: tek tek oynanır ya da ✓ ile seçilenler **Karışık**'ta sırayla döner (seçim telefonda hatırlanır).
+  - Ada Kapışması artık mini oyun dönüşünün içinde değil. Özel odada oda sahibi aynı seçenekleri seçebilir.
+- Dev ada: yarıçap 15 → 34, odada 20 Pof (boş yerleri botlar doldurur), sol üstte mini harita.
+- Hız: normal 4.5, turbo 7.6, dönüş 3.6 (~%28 yavaş).
+- Adil çarpışma: sadece kafasıyla başkasının trenine giren patlar. Daha küçük çarpışma alanı, gecikme payı (trenin en önündeki ~0.14 sn'lik kısım sayılmaz), kafa kafaya sekmeden sonra 0.45 sn koruma. Yutma: en az %50 ve 8 birim daha uzun olan, kafası rakibe dönükse yutar. Kırmızı isim = seni yutabilir, yeşil isim = sen yutabilirsin. Doğunca 3 sn koruma.
+- Ağ: dev adada her oyuncuya sadece ekranına yakın yemler gider, uzaktaki Pof'lar 3 adımda bir (~29 KB/sn). Ekran dışındaki Pof ve yavrular çizilmez.
