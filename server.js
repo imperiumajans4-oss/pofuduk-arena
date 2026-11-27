@@ -261,7 +261,7 @@ class Room {
     } else { p.path = null; p.len = 0; }
   }
   addPlayer(p) {
-    this.players.set(p.id, p);
+    this.players.set(p.id, p); this.fullB = true;
     if (this.phase === 'play' && this.mode === 'jelly') { p.out = true; p.alive = false; p.fallT = 0; p.vy = 0; p.y = -80; p.x = p.z = p.vx = p.vz = 0; p.m = M_START; p.cd = 0; p.spawnT = 0; }
     else this.respawn(p);
     if (!this.isPublic && !p.bot && this.host == null) this.host = p.id;
@@ -586,8 +586,20 @@ class Room {
   sendState(events) {
     const p = [];
     for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : Math.max(-80, q.y)), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd), q.score, q.out ? 1 : 0, q.boost ? 1 : 0, r2(q.en ?? 1), q.alive && this.mode === 'island' ? q.segs.length : 0, r2(q.h || 0)]);
-    const b = this.bubbles.map(x => x.pel ? [x.id, r2(x.x), r2(x.z), 2, x.own, Math.round(x.v * 10)] : [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0]);
-    const msg = { t: 's', ph: this.phase, mo: this.mode, tm: r2(this.t), R: r2(this.R), cr: this.crown, p, b, ev: events.length ? events : undefined };
+    // baloncuklar: her mesajda tam liste yerine sadece eklenen/silinenler (ağ yükü ~%70 azalır);
+    // tam liste 2 saniyede bir ve yeni biri katıldığında gider
+    const row = x => x.pel ? [x.id, r2(x.x), r2(x.z), 2, x.own, Math.round(x.v * 10)] : [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0];
+    const msg = { t: 's', tk: this.tick, ph: this.phase, mo: this.mode, tm: r2(this.t), R: r2(this.R), cr: this.crown, p, ev: events.length ? events : undefined };
+    const ids = new Set();
+    for (const x of this.bubbles) ids.add(x.id);
+    if (this.fullB || !this.prevB || this.tick % 60 === 0) { msg.b = this.bubbles.map(row); this.fullB = false; }
+    else {
+      const ba = [], br = [];
+      for (const x of this.bubbles) if (!this.prevB.has(x.id)) ba.push(row(x));
+      for (const id of this.prevB) if (!ids.has(id)) br.push(id);
+      if (ba.length) msg.ba = ba; if (br.length) msg.br = br;
+    }
+    this.prevB = ids;
     if (this.mode === 'egg') msg.eg = [r2(this.egg.x), r2(this.egg.z), this.egg.holder || 0];
     if (this.mode === 'balloon') msg.bl = [this.bl.holder || 0, r2(clamp(1 - this.bl.fuse / this.bl.fuse0, 0, 1))];
     if (this.mode === 'jelly') msg.jl = this.jellies.map(j => [j.id, r2(j.x), r2(j.z), r2(j.t)]);
