@@ -219,6 +219,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .turbobtn.off .core{filter:grayscale(.8) brightness(.85)}
 .turbobtn .lbl{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 @media (min-width:760px){ .turbobtn{right:max(150px,calc(var(--safe-r) + 140px))} }
+.isl .pofbtn{display:none}
+.isl .turbobtn{right:max(20px,calc(var(--safe-r) + 14px));bottom:calc(26px + var(--safe-b));width:104px;height:104px}
+.isl .turbobtn .core{width:84px;height:84px;font-size:34px}
+@media (min-width:760px){ .isl .turbobtn{width:118px;height:118px} .isl .turbobtn .core{width:96px;height:96px} }
 .stick{position:absolute;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.14);border:2px solid rgba(255,255,255,.35);transform:translate(-50%,-50%);pointer-events:none}
 .stick i{position:absolute;left:50%;top:50%;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 4px 10px rgba(0,0,0,.25)}
 .stickhint{position:absolute;left:max(24px,calc(var(--safe-l) + 18px));bottom:calc(40px + var(--safe-b));color:#fff;font-weight:800;font-size:13px;opacity:.85;text-shadow:0 1px 3px rgba(0,0,0,.5);transition:opacity .6s}
@@ -410,28 +414,28 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
    ============================================================= */
 const T = {
   tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
-    howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada <b>senden küçükleri yut</b> (+100), büyükten <b>⚡ Turbo</b> ile kaç. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
-    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
+    howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
+    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
     pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Pati Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
     games:'Oyun seç', pickgame:'Oyun seç', pickhint:'Seçince yeni tur hemen başlar', close:'Kapat', mixN:'Karışık', mixR:'Her tur farklı bir oyun', nexts:'Sıradaki oyun: {m}', minigame:'Mini oyun', mode:'{m}',
-    m_island:'Ada Kapışması', r_island:'Baloncuk ye, büyü, senden küçükleri yut! Büyük biri gelirse ⚡ Turbo ile kaç (kaçarken arkanda yem bırakırsın).',
+    m_island:'Ada Kapışması', r_island:'Pof hep ileri gider, sen yön ver. Yem ye, arkandaki tüy yavru trenin uzasın. Başkasının trenine kafanla çarpma! Önlerini kes, çarpınca yeme dönüşürler. ⚡ Turbo hızlandırır.',
     m_paint:'Boya Kapışması', r_paint:'Bastığın taşlar senin rengine boyanır. Pof! ile etrafı boya. En çok taş kazanır!',
     m_egg:'Altın Yumurta', r_egg:'Yumurtayı kap ve tut: tuttuğun her an puan! Taşıyan yavaşlar, çarpıp düşürt.',
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! +50', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
   en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
-    howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island <b>gobble smaller Pofs</b> (+100) and <b>⚡ Turbo</b> away from bigger ones. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
-    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
+    howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
+    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
     pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Paw Brawl', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
     games:'Pick game', pickgame:'Pick a game', pickhint:'A new round starts right away', close:'Close', mixN:'Mixed', mixR:'A different game every round', nexts:'Next game: {m}', minigame:'Mini game', mode:'{m}',
-    m_island:'Island Brawl', r_island:'Eat bubbles, grow and gobble up smaller Pofs! If a bigger one comes, ⚡ Turbo away (you drop food behind you).',
+    m_island:'Island Brawl', r_island:'Your Pof always moves forward, you steer. Eat to grow your fluffy baby train. Never hit another train with your head! Cut them off and they burst into food. ⚡ Turbo speeds you up.',
     m_paint:'Paint Battle', r_paint:'Tiles you walk on turn your color. Pof! splashes paint around you. Most tiles wins!',
     m_egg:'Golden Egg', r_egg:'Grab the egg and keep it: points every moment you hold it! The carrier is slower, ram them to make it drop.',
     m_jelly:'Jelly Rain', r_jelly:'Dodge the shadows! Falling jellies break the tiles. Fall and you are out, last one standing wins.',
@@ -562,21 +566,107 @@ const bubGeo = new THREE.SphereGeometry(.32, 20, 14);
 const bubMat = new THREE.MeshPhysicalMaterial({ color: '#bfefff', roughness: .05, metalness: 0, transparent: true, opacity: .62, iridescence: 1, iridescenceIOR: 1.3, clearcoat: 1, emissive: '#6fd3ff', emissiveIntensity: .25 });
 const bigMat = new THREE.MeshPhysicalMaterial({ color: '#ffd76a', roughness: .1, transparent: true, opacity: .78, iridescence: .6, clearcoat: 1, emissive: '#ffb020', emissiveIntensity: .45 });
 const bubbles = new Map();   // id -> mesh
-const pelGeo = new THREE.IcosahedronGeometry(.17, 1), pelMats = new Map();
-function pelMat(col){ let m = pelMats.get(col); if (!m){ m = new THREE.MeshStandardMaterial({ color: col, roughness: .45, emissive: col, emissiveIntensity: .35 }); pelMats.set(col, m); } return m; }
+// yemler (turbo ve patlayan trenlerden): tek seferde çizilen parlak boncuklar
+const PEL_MAX = 420, pellets = new Map();
+const pelMesh = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(.17, 2), new THREE.MeshStandardMaterial({ roughness: .35, emissive: '#ffffff', emissiveIntensity: .32 }), PEL_MAX);
+pelMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); pelMesh.count = 0; pelMesh.frustumCulled = false; scene.add(pelMesh);
+const _m4 = new THREE.Matrix4(), _q = new THREE.Quaternion(), _s3 = new THREE.Vector3(), _p3 = new THREE.Vector3(), _c = new THREE.Color(), _e = new THREE.Euler();
+function updatePellets(now){
+  let i = 0;
+  for (const q of pellets.values()){
+    if (i >= PEL_MAX) break;
+    const age = (now - q.born) / 1000; let sc = Math.min(1, age * 5) * q.s * (1 + Math.sin(now / 180 + q.ph) * .12);
+    if (q.fly){ const t = Math.min(1, (now - q.fly.t) / 160), h = players.get(q.fly.id); if (h){ q.x += (h.x - q.x) * t; q.z += (h.z - q.z) * t; } sc *= 1 - t; if (t >= 1){ pellets.delete(q.id); continue; } }
+    _p3.set(q.x, .3 + Math.abs(Math.sin(now / 260 + q.ph)) * .14, q.z); _q.setFromEuler(_e.set(0, now / 600 + q.ph, 0)); _s3.setScalar(Math.max(.001, sc));
+    pelMesh.setMatrixAt(i, _m4.compose(_p3, _q, _s3)); pelMesh.setColorAt(i, _c.set(q.col)); i++;
+  }
+  pelMesh.count = i; pelMesh.instanceMatrix.needsUpdate = true; if (pelMesh.instanceColor) pelMesh.instanceColor.needsUpdate = true;
+}
 function syncBubbles(list){
   const seen = new Set();
-  for (const [id, x, z, big, own] of list){
+  for (const [id, x, z, big, own, v] of list){
     seen.add(id);
+    if (big === 2){ if (!pellets.has(id)){ const o = players.get(own); pellets.set(id, { id, x, z, col: o ? o.info.color : '#ffffff', s: .8 + Math.min(1.4, (v || 4) / 10 * .5), born: performance.now(), ph: Math.random() * TAU }); } continue; }
     let m = bubbles.get(id);
-    if (!m && big === 2){ const o = players.get(own); m = new THREE.Mesh(pelGeo, pelMat(o ? o.info.color : '#ffffff')); m.position.set(x, .3, z); m.scale.setScalar(.01); m.userData = { born: performance.now(), big: false, pel: true, ph: Math.random() * TAU }; scene.add(m); bubbles.set(id, m); continue; }
     if (!m){ m = new THREE.Mesh(bubGeo, big ? bigMat : bubMat); m.position.set(x, .55, z); m.scale.setScalar(.01); m.userData = { born: performance.now(), big, ph: Math.random() * TAU }; scene.add(m); bubbles.set(id, m); }
   }
   for (const [id, m] of bubbles) if (!seen.has(id)){ scene.remove(m); bubbles.delete(id); }
+  for (const [id, q] of pellets) if (!seen.has(id) && !q.fly){ const h = q.eater != null ? q.eater : nearestHead(q.x, q.z); if (h != null) q.fly = { id: h, t: performance.now() }; else pellets.delete(id); }
+}
+function nearestHead(x, z){ let b = null, bd = 1.6; for (const [id, p] of players){ if (p.st === 0) continue; const d = Math.hypot(p.x - x, p.z - z) - p.rs; if (d < bd){ bd = d; b = id; } } return b; }
+/* =============================================================
+   4b) TÜY YAVRU TRENİ (Ada Kapışması): başın geçtiği izi takip eden minik pofuduklar
+   ============================================================= */
+const TAIL_MAX = 800;
+const babyGeo = (() => {
+  const g = new THREE.SphereGeometry(1, 28, 20), pos = g.attributes.position, v = new THREE.Vector3();
+  for (let i = 0; i < pos.count; i++){ v.fromBufferAttribute(pos, i); const n = 1 + .025 * Math.sin(v.x * 11 + 1) * Math.sin(v.y * 13 + 2) * Math.sin(v.z * 12); v.multiplyScalar(n); v.y *= .92; if (v.y > .75) v.y += (v.y - .75) * .9 * Math.max(0, 1 - Math.hypot(v.x, v.z) * 4); pos.setXYZ(i, v.x, v.y, v.z); }
+  g.computeVertexNormals(); return g;
+})();
+// tüy dokusu: binlerce kısa çizgi, ışığı yumuşak dağıtsın (sheen = kumaş/tüy parlaması)
+const furTex = (() => {
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#808080'; x.fillRect(0, 0, 256, 256); x.lineCap = 'round';
+  for (let i = 0; i < 5200; i++){ const px = Math.random() * 256, py = Math.random() * 256, a = Math.PI / 2 + (Math.random() - .5) * 1.1, l = 4 + Math.random() * 7, g = 70 + Math.random() * 150 | 0; x.strokeStyle = `rgb(${g},${g},${g})`; x.lineWidth = .8 + Math.random() * 1.2; x.beginPath(); x.moveTo(px, py); x.lineTo(px + Math.cos(a) * l, py + Math.sin(a) * l); x.stroke(); }
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(3, 2); return t;
+})();
+const babyMat = new THREE.MeshPhysicalMaterial({ roughness: .9, metalness: 0, sheen: 1, sheenRoughness: .45, sheenColor: new THREE.Color('#ffffff'), bumpMap: furTex, bumpScale: 2.2, roughnessMap: furTex, emissive: '#ffffff', emissiveIntensity: .05 });
+const babyMesh = new THREE.InstancedMesh(babyGeo, babyMat, TAIL_MAX); babyMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); babyMesh.count = 0; babyMesh.castShadow = true; babyMesh.frustumCulled = false; scene.add(babyMesh);
+const beyeMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 10, 8), new THREE.MeshStandardMaterial({ color: '#2a1d3a', roughness: .3 }), TAIL_MAX * 2); beyeMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); beyeMesh.count = 0; beyeMesh.frustumCulled = false; scene.add(beyeMesh);
+const bshineMesh = new THREE.InstancedMesh(new THREE.SphereGeometry(1, 6, 5), new THREE.MeshBasicMaterial({ color: '#ffffff' }), TAIL_MAX * 2); bshineMesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage); bshineMesh.count = 0; bshineMesh.frustumCulled = false; scene.add(bshineMesh);
+const segR = m => .3 + (m - 1) * .07, segGap = m => segR(m) * 1.7;
+function tailSegs(p){
+  // sunucudaki ile aynı kural: baştan geriye doğru iz üzerinde eşit aralıklarla diz
+  const n = p.tn || 0, P = p.trail, segs = [];
+  if (!P || !n) return segs;
+  let px = p.x, pz = p.z, need = radiusOf(p.m) * .8 + segR(p.m) * .75; const gap = segGap(p.m);
+  for (let i = P.length - 1; i >= 0; i--){
+    const qx = P[i][0], qz = P[i][1]; let dx = qx - px, dz = qz - pz, L = Math.hypot(dx, dz);
+    while (L >= need && segs.length < n){ const t = need / L; px += dx * t; pz += dz * t; segs.push([px, pz]); dx = qx - px; dz = qz - pz; L = Math.hypot(dx, dz); need = gap; }
+    if (segs.length >= n){ if (i > 1) P.splice(0, i - 1); break; }
+    need -= L; px = qx; pz = qz;
+  }
+  return segs;
+}
+function updateTails(now){
+  let bi = 0, ei = 0;
+  const on = mode === 'island';
+  for (const p of players.values()){
+    if (!on || p.st === 0 || p.y < -1){ p.trail = null; p.deadAt = now; continue; }
+    if (now - (p.deadAt || 0) < 300){ p.trail = null; continue; }   // yeniden doğarken ara konumlardan iz başlamasın
+    if (!p.trail) p.trail = [[p.x - Math.cos(p.hd || 0) * 3, p.z - Math.sin(p.hd || 0) * 3], [p.x, p.z]];
+    const L = p.trail[p.trail.length - 1], dd = Math.hypot(p.x - L[0], p.z - L[1]);
+    if (dd > 3.5) p.trail = [[p.x, p.z]]; else if (dd > .08) p.trail.push([p.x, p.z]);
+    if (p.trail.length > 1500) p.trail.splice(0, p.trail.length - 1500);
+    const segs = tailSegs(p), r = segR(p.m), base = _c.set(p.info.color);
+    const ghost = p.st === 2;
+    let fx = p.x, fz = p.z;
+    for (let k = 0; k < segs.length && bi < TAIL_MAX; k++){
+      const [x, z] = segs[k], dx = fx - x, dz = fz - z, a = Math.atan2(dx, dz);
+      const hop = Math.abs(Math.sin(now / 140 - k * .55)) * r * .35 * (p.boost ? 1.6 : 1);
+      const sc = r * (1 - Math.min(.35, Math.max(0, k - segs.length + 6) * .06)) * (ghost && (now / 120 | 0) % 2 ? .6 : 1);
+      _p3.set(x, sc * .9 + hop, z); _q.setFromEuler(_e.set(0, a, Math.sin(now / 200 + k) * .12)); _s3.set(sc, sc, sc);
+      babyMesh.setMatrixAt(bi, _m4.compose(_p3, _q, _s3));
+      const c = _c.set(p.info.color).offsetHSL(0, k % 2 ? -.04 : .02, k % 2 ? .07 : 0); if (p.boost) c.offsetHSL(0, 0, .08);
+      babyMesh.setColorAt(bi, c); bi++;
+      // gözler: öndeki yavruya bakar
+      const fxn = Math.sin(a), fzn = Math.cos(a), sxn = fzn, szn = -fxn;
+      for (const sd of [-1, 1]){
+        if (ei >= TAIL_MAX * 2) break;
+        const ex = x + fxn * sc * .78 + sxn * sd * sc * .34, ez = z + fzn * sc * .78 + szn * sd * sc * .34, ey = sc * .9 + hop + sc * .22;
+        _p3.set(ex, ey, ez); _s3.setScalar(sc * .17); beyeMesh.setMatrixAt(ei, _m4.compose(_p3, _q, _s3));
+        _p3.set(ex + fxn * sc * .1 - sxn * sd * .0, ey + sc * .07, ez + fzn * sc * .1); _s3.setScalar(sc * .06); bshineMesh.setMatrixAt(ei, _m4.compose(_p3, _q, _s3));
+        ei++;
+      }
+      fx = x; fz = z;
+    }
+  }
+  babyMesh.count = bi; beyeMesh.count = ei; bshineMesh.count = ei;
+  babyMesh.instanceMatrix.needsUpdate = beyeMesh.instanceMatrix.needsUpdate = bshineMesh.instanceMatrix.needsUpdate = true;
+  if (babyMesh.instanceColor) babyMesh.instanceColor.needsUpdate = true;
 }
 function updateBubbles(now){
   for (const m of bubbles.values()){
-    if (m.userData.pel){ const age = (now - m.userData.born) / 1000; m.scale.setScalar(Math.min(1, age * 5) * (1 + Math.sin(now / 180 + m.userData.ph) * .1)); m.position.y = .3 + Math.abs(Math.sin(now / 260 + m.userData.ph)) * .12; m.rotation.y += .03; continue; }
     const age = (now - m.userData.born) / 1000, s = Math.min(1, age * 3) * (m.userData.big ? 1.6 : 1);
     m.scale.setScalar(s * (1 + Math.sin(now / 300 + m.userData.ph) * .05));
     m.position.y = .55 + Math.sin(now / 500 + m.userData.ph) * .12;
@@ -1060,7 +1150,7 @@ function onMsg(m, slow){
     if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
     if (m.tc) for (const [i, v] of m.tc) tileVal[i] = v;
     eggS = m.eg || null; blS = m.bl || null; syncJellies(m.jl || [], m.at);
-    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; p.out = !!row[11]; p.boost = !!row[12]; p.en = row[13] ?? 1; } }
+    for (const row of m.p){ const p = players.get(row[0]); if (p){ p.ko = row[7]; p.st = row[8]; p.cd = row[9]; p.m = row[4]; p.score = row[10] || 0; p.out = !!row[11]; p.boost = !!row[12]; p.en = row[13] ?? 1; p.tn = row[14] || 0; p.hd = row[15] || 0; } }
     crownId = m.cr ?? null;
     if (m.ph === 'play' && m.tm <= 20 && !finalOn){ finalOn = true; music.fast = true; flash(t('final'), t('finalSub')); sfx.final(); }
     if (m.ev) for (const e of m.ev) onEvent(e);
@@ -1078,10 +1168,19 @@ function onEvent(e){
     return;
   }
   if (e.k === 'eat' && p && e.pel){ if (e.id === myId) sfx.eat(false); return; }
+  if (e.k === 'crash'){
+    const w = players.get(e.who), b = players.get(e.by);
+    if (w){ spawnRing(e.x, e.z, 2.2, w.info.color, .45, .15); spawnPuffs(e.x, e.z, 18, w.info.color, 6, .8); spawnPuffs(e.x, e.z, 8, '#ffffff', 4, 1); }
+    if (w && b) feed(t('crash', { a: b.info.name, b: w.info.name }));
+    if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = 'crashed'; shake = Math.max(shake, .55); if (navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch {} }
+    else if (e.by === myId){ sfx.ko(); if (e.king) sfx.crown(); shake = Math.max(shake, .25); if (b && e.n) floatPts(b, e.n, true); }
+    else if (b && e.n) floatPts(b, e.n, true);
+    return;
+  }
   if (e.k === 'eat' && p){ p.squash = .25; spawnPuffs(p.x, p.z, 4, e.big ? '#ffd76a' : '#bfefff', 2.5, radiusOf(p.m) * 1.2); if (e.id === myId){ sfx.eat(e.big); if (e.n) floatPts(p, e.n, e.big); } }
   else if (e.k === 'stage' && p){
     spawnRing(p.x, p.z, 3.5, p.info.color, .6, .15); spawnPuffs(p.x, p.z, 10, '#ffffff', 5, radiusOf(p.m));
-    if (e.id === myId){ sfx.level(); flash(t('st' + e.s), t('stSub')); }
+    if (e.id === myId){ sfx.level(); flash(t('st' + e.s), mode === 'island' ? t('tailSub') : t('stSub')); }
   }
   else if (e.k === 'crown' && p){
     feed(t('newking', { a: p.info.name }));
@@ -1157,7 +1256,8 @@ const endTurbo = e => { if (e.pointerId !== turboId) return; turboId = null; set
 turboBtn.addEventListener('pointerup', endTurbo); turboBtn.addEventListener('pointercancel', endTurbo); turboBtn.addEventListener('lostpointercapture', endTurbo);
 window.addEventListener('pointerdown', e => {
   if (!inGame || e.target.closest('button') || stickId !== null) return;
-  if (e.clientX > innerWidth * .6 && e.pointerType === 'touch'){ pressPof(); return; } // sağ taraf da Pof! olsun
+  if (mode === 'island' && e.pointerType === 'mouse'){ if (e.button === 0){ turboId = e.pointerId; setTurbo(true); } return; } // adada fare: tıkla = turbo
+  if (e.clientX > innerWidth * .6 && e.pointerType === 'touch'){ if (mode === 'island'){ turboId = e.pointerId; setTurbo(true); } else pressPof(); return; } // sağ taraf: Pof! (adada turbo)
   stickId = e.pointerId; sx = e.clientX; sy = e.clientY;
   stickEl.style.left = sx + 'px'; stickEl.style.top = sy + 'px'; knob.style.transform = ''; stickEl.classList.remove('hidden');
   if (!hintGone){ hintGone = true; $('#stickhint').style.opacity = 0; }
@@ -1170,18 +1270,30 @@ window.addEventListener('pointermove', e => {
   const k = Math.min(1, l / STICK_R) < .15 ? 0 : 1;
   input.x = dx / STICK_R * k; input.z = dy / STICK_R * k;
 });
-const endStick = e => { if (e.pointerId !== stickId) return; stickId = null; input.x = input.z = 0; stickEl.classList.add('hidden'); };
+window.addEventListener('pointerup', e => { if (e.pointerId === turboId){ turboId = null; setTurbo(false); } });
+window.addEventListener('pointercancel', e => { if (e.pointerId === turboId){ turboId = null; setTurbo(false); } });
+// adada fareyle yön: imleç Pof'una göre nerede ise o yöne gider
+let mouseSteer = false;
+window.addEventListener('pointermove', e => {
+  if (!inGame || mode !== 'island' || e.pointerType !== 'mouse' || keys.size) return;
+  const mine = players.get(myId); if (!mine) return;
+  const [hx, hy] = toScr(mine.x, mine.z), dx = e.clientX - hx, dy = e.clientY - hy, l = Math.hypot(dx, dy);
+  if (l < 12) return;
+  mouseSteer = true; input.x = dx / l; input.z = dy / l;
+  if (!hintGone){ hintGone = true; $('#stickhint').style.opacity = 0; }
+});
+const endStick = e => { if (e.pointerId !== stickId) return; stickId = null; if (mode !== 'island') input.x = input.z = 0; stickEl.classList.add('hidden'); };
 window.addEventListener('pointerup', endStick); window.addEventListener('pointercancel', endStick);
 const keys = new Set();
-function keyVec(){ if (stickId !== null) return; input.x = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0); input.z = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0); }
+function keyVec(){ if (stickId !== null) return; if (mode === 'island' && !keys.size) return; mouseSteer = false; input.x = (keys.has('d') || keys.has('arrowright') ? 1 : 0) - (keys.has('a') || keys.has('arrowleft') ? 1 : 0); input.z = (keys.has('s') || keys.has('arrowdown') ? 1 : 0) - (keys.has('w') || keys.has('arrowup') ? 1 : 0); }
 window.addEventListener('keydown', e => {
   if (!inGame || e.target.tagName === 'INPUT') return;
   const k = e.key.toLowerCase();
-  if (k === ' '){ e.preventDefault(); if (!e.repeat) pressPof(); return; }
+  if (k === ' '){ e.preventDefault(); if (!e.repeat){ if (mode === 'island') setTurbo(true); else pressPof(); } return; }
   if (k === 'z' || k === 'shift'){ e.preventDefault(); if (!e.repeat) setTurbo(true); return; }
   keys.add(k); keyVec(); if (!hintGone){ hintGone = true; $('#stickhint').style.opacity = 0; }
 });
-window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if ((k === 'z' || k === 'shift') && turboId === null) setTurbo(false); keys.delete(k); keyVec(); });
+window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if ((k === 'z' || k === 'shift' || (k === ' ' && mode === 'island')) && turboId === null) setTurbo(false); keys.delete(k); keyVec(); });
 window.addEventListener('blur', () => { keys.clear(); keyVec(); if (turboId === null) setTurbo(false); });
 
 /* =============================================================
@@ -1378,12 +1490,12 @@ function updateHud(){
     pofBtn.classList.toggle('off', !ok);
     $('#poflbl').textContent = mine.m >= POF_MIN ? t('pofready') : t('pofneed');
     const isl = mode === 'island';
-    turboBtn.classList.toggle('hidden', !isl);
+    turboBtn.classList.toggle('hidden', !isl); $('#hud').classList.toggle('isl', isl);
     if (isl){ $('#tring').style.strokeDashoffset = 283 * (1 - clamp(mine.en ?? 1, 0, 1)); turboBtn.classList.toggle('off', (mine.en ?? 1) < .05 || mine.st === 0); }
     if (mine.st > 0) eatenMe = false;
     if (introUntil){ const n = Math.ceil((introUntil - performance.now()) / 1000); if (n > 0) $('#icd').textContent = n; else { introUntil = 0; $('#intro').classList.add('hidden'); } }
     if (mine.out && phase === 'play'){ $('#cbig').textContent = t('out'); $('#csm').textContent = t('outSub'); $('#center').classList.remove('hidden'); }
-    else if (mine.st === 0 && fellAt){ const n = Math.max(1, Math.ceil(3 - (performance.now() - fellAt) / 1000)); $('#cbig').textContent = eatenMe ? t('eaten') : t('fell'); $('#csm').textContent = t('back3', { n }); $('#center').classList.remove('hidden'); }
+    else if (mine.st === 0 && fellAt){ const n = Math.max(1, Math.ceil((mode === 'island' ? 2 : 3) - (performance.now() - fellAt) / 1000)); $('#cbig').textContent = eatenMe === 'crashed' ? t('crashed') : eatenMe ? t('eaten') : t('fell'); $('#csm').textContent = t('back3', { n }); $('#center').classList.remove('hidden'); }
     else if (performance.now() > flashT) $('#center').classList.add('hidden');
   }
 }
@@ -1413,6 +1525,7 @@ function resize(){
 }
 addEventListener('resize', resize); resize();
 const v3 = new THREE.Vector3(), v4 = new THREE.Vector3();
+function toScr(x, z){ v4.set(x, .5, z).project(camera); return [(v4.x * .5 + .5) * innerWidth, (-v4.y * .5 + .5) * innerHeight]; }
 // Yön okları: taçlıyı (altın) ve en yakın rakibi (beyaz) gösterir
 function updateArrows(){
   const mine = players.get(myId), aK = $('#arrK'), aR = $('#arrR');
@@ -1459,7 +1572,7 @@ function frame(now){
     camera.lookAt(0, portrait ? .9 : 1.15, 0);
   } else {
     updateTiles(dt, now / 1000);
-    updateBubbles(now);
+    updateBubbles(now); updatePellets(now); updateTails(now);
     const rt = now - 80;      // diğer oyuncular: biraz geçmişi göster, hareket yumuşak olsun
     for (const [id, p] of players){
       let s = sample(id, rt);
@@ -1471,10 +1584,21 @@ function frame(now){
         if (row){
           const lead = Math.min(.35, (now - last.at) / 1000 + rtt / 2000);
           const sx = row[1] + row[5] * lead, sz = row[2] + row[6] * lead;
-          if (!pred.ok || p.st === 0 || Math.hypot(sx - pred.x, sz - pred.z) > 3.5){ Object.assign(pred, { x: sx, z: sz, vx: row[5], vz: row[6], ok: p.st !== 0 }); }
+          if (!pred.ok || p.st === 0 || Math.hypot(sx - pred.x, sz - pred.z) > 3.5){ Object.assign(pred, { x: sx, z: sz, vx: row[5], vz: row[6], ok: p.st !== 0, h: row[15] || 0, ta: row[15] || 0 }); }
           else {
             let ix = phase === 'play' ? input.x : 0, iz = phase === 'play' ? input.z : 0; const il = Math.hypot(ix, iz); if (il > 1){ ix /= il; iz /= il; }
-            const tb = mode === 'island' && phase === 'play' && input.boost && (p.en ?? 1) > .02 && il > .1;
+            if (mode === 'island'){
+              if (pred.h == null) pred.h = row[15] || 0;
+              if (phase === 'play' && il > .2) pred.ta = Math.atan2(iz, ix); if (pred.ta == null) pred.ta = pred.h;
+              const tb = phase === 'play' && input.boost && (p.en ?? 0) > 0;
+              const turn = 4.8 / (1 + (p.m - 1) * .22) * (tb ? .85 : 1);
+              let dh = Math.atan2(Math.sin(pred.ta - pred.h), Math.cos(pred.ta - pred.h)); pred.h += clamp(dh, -turn * dt, turn * dt);
+              let ds = Math.atan2(Math.sin(row[15] - pred.h), Math.cos(row[15] - pred.h)); if (Math.abs(ds) > 1.2) pred.h += ds * (1 - Math.exp(-3 * dt));
+              const sp = phase === 'play' ? (tb ? 10.5 : 6.2) : 0;
+              pred.vx = Math.cos(pred.h) * sp; pred.vz = Math.sin(pred.h) * sp; pred.x += pred.vx * dt; pred.z += pred.vz * dt;
+              const kp = 1 - Math.exp(-4 * dt); pred.x += (sx - pred.x) * kp; pred.z += (sz - pred.z) * kp;
+            } else {
+            const tb = false;
             const mul = (mode === 'egg' && eggS && eggS[2] === myId ? .72 : mode === 'balloon' && blS && blS[0] === myId ? 1.12 : 1) * (tb ? 1.75 : 1);
             const acc = 44 / Math.pow(p.m, .35) * mul;
             pred.vx += ix * acc * dt; pred.vz += iz * acc * dt;
@@ -1484,6 +1608,7 @@ function frame(now){
             const dvx = row[5] - pred.vx, dvz = row[6] - pred.vz;
             if (Math.hypot(dvx, dvz) > 3){ const kv = 1 - Math.exp(-10 * dt); pred.vx += dvx * kv; pred.vz += dvz * kv; }
             const kp = 1 - Math.exp(-4 * dt); pred.x += (sx - pred.x) * kp; pred.z += (sz - pred.z) * kp;
+            }
           }
           s = { x: pred.x, z: pred.z, y: row[3], vx: pred.vx, vz: pred.vz };
           if (p.st === 0){ s = { x: row[1], z: row[2], y: row[3], vx: row[5], vz: row[6] }; pred.ok = false; }
@@ -1497,7 +1622,7 @@ function frame(now){
       // dönme: gittiği yöne bak
       const sp = Math.hypot(p.vx, p.vz);
       const il = Math.hypot(input.x, input.z);
-      if (id === myId && il > .2 && p.st !== 0){ const target = Math.atan2(-input.z, input.x); let d = target - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.pow(.00002, dt)); }
+      if (id === myId && il > .2 && p.st !== 0 && mode !== 'island'){ const target = Math.atan2(-input.z, input.x); let d = target - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.pow(.00002, dt)); }
       else if (sp > .4){ const target = Math.atan2(-p.vz, p.vx); let d = target - p.yaw; d = Math.atan2(Math.sin(d), Math.cos(d)); p.yaw += d * (1 - Math.pow(.0005, dt)); }
       o.rotation.y = p.yaw;
       // zıplayarak yürüme + basılma
@@ -1556,7 +1681,7 @@ function frame(now){
     let mine = players.get(myId);
     if (mine && !mine.obj.visible) mine = null;   // konumu henüz gelmediyse kamerayı merkeze tut
     const fx0 = mine ? clamp(mine.x, -20, 20) * .8 : 0, fz0 = mine ? clamp(mine.z, -20, 20) * .8 : 0;
-    const zoom = mine ? 1 + (mine.rs - .7) * .35 : 1.2;
+    const zoom = mine ? 1 + (mine.rs - .7) * .35 + (mode === 'island' ? Math.min(.35, (mine.tn || 0) * .006) : 0) : 1.2;
     const portrait = innerHeight > innerWidth;
     v3.set(fx0, 0, fz0 + (portrait ? 1.5 : .8));
     camLook.lerp(v3, 1 - Math.pow(.02, dt));

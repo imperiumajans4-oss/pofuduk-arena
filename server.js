@@ -34,16 +34,16 @@ const PTS = { bubble: 1, big: 5, ko: 100, crownKo: 300, koMini: 30 };
 const POF_COOLDOWN = 1.2;
 const RESPAWN = 3;
 const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;
-// Ada Kapışması: büyük Pof küçüğü yutar, küçük olan turboyla kaçar (kaçarken arkasında yem bırakır)
-const ISL_MAX = 9;              // adada ulaşılabilecek en büyük kütle
-const EAT_RATIO = 1.3;          // yutmak için en az bu kadar daha büyük olmalısın
-const EAT_GAIN = 0.6;           // yutulanın kütlesinin bu kadarı sana geçer
-const TURBO_MUL = 1.75, TURBO_CAP = 30;
-const TURBO_USE = 1 / 2.4;      // dolu turbo 2,4 saniye yeter
-const TURBO_FILL = 1 / 5;       // boştan dolmaya 5 saniye
-const PELLET_EVERY = 0.09, PELLET_COST = 0.04, PELLET_GAIN = 0.035, PELLET_LIFE = 14, PELLET_MAX = 90;
-const maxMass = mode => mode === 'island' ? ISL_MAX : M_MAX;
-const canEat = (a, b) => a.m >= b.m * EAT_RATIO;
+// Ada Kapışması (yılan tarzı): Pof hep ileri gider, parmağını takip eder. Yedikçe arkasına tüy yavrular
+// dizilir ve tren uzar. Başkasının trenine kafayla çarpan patlar, yeme dönüşür. Turbo hızlandırır ama
+// treni kısaltır, arkada yem bırakır. Kafa kafaya çarpışmada en az %30 daha uzun olan diğerini yutar.
+const SL = { SPEED: 6.2, BOOST: 10.5, TURN: 4.8, START_LEN: 10, BOOST_MIN: 8, DROP_EVERY: 0.11, DROP_COST: 0.6, DROP_VAL: 0.45, BUBBLES: 58, MAX_TAIL: 70, EAT_RATIO: 1.3, PELLET_MAX: 320 };
+const tailN = len => clamp(Math.floor(len / 2.5), 2, SL.MAX_TAIL);
+const lenMass = len => 1 + Math.min(2.9, Math.max(0, len - 6) * 0.02);
+const segR = m => 0.3 + (m - 1) * 0.07;           // tüy yavru yarıçapı
+const segGap = m => segR(m) * 1.7;                // yavrular arası mesafe
+const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
+const canEat = (a, b) => a.len >= b.len * SL.EAT_RATIO;
 
 // Mini oyunlar: her tur sıradaki oyuna geçilir
 //  island  = Ada Kapışması (ada küçülür, düşür)
@@ -137,13 +137,103 @@ class Room {
     }
     this.bubbles.push({ id: this.bubbleId++, x, z, big: Math.random() < 0.12 });
   }
+  /* ---------------- Ada Kapışması: yılan tarzı ---------------- */
+  slMove(p, playing, dt) {
+    let ix = p.in.x, iz = p.in.z; const il = Math.hypot(ix, iz);
+    if (playing && il > 0.2) p.ta = Math.atan2(iz, ix);
+    if (p.h == null) p.h = p.ta = 0;
+    const turn = SL.TURN / (1 + (p.m - 1) * 0.22) * (p.boost ? 0.85 : 1);
+    p.h = wrapA(p.h + clamp(wrapA(p.ta - p.h), -turn * dt, turn * dt));
+    p.boost = playing && !!p.in.b && p.len > SL.BOOST_MIN;
+    if (p.boost) {
+      p.pelT -= dt;
+      if (p.pelT <= 0) {
+        p.pelT = SL.DROP_EVERY; p.len -= SL.DROP_COST;
+        const tail = p.segs.length ? p.segs[p.segs.length - 1] : [p.x - Math.cos(p.h), p.z - Math.sin(p.h)];
+        const pel = { id: this.bubbleId++, x: tail[0] + rnd(-0.25, 0.25), z: tail[1] + rnd(-0.25, 0.25), big: false, pel: true, v: SL.DROP_VAL, own: p.id, ot: 0.8, life: 18 };
+        if (Math.hypot(pel.x, pel.z) < this.R - 0.4) this.bubbles.push(pel);
+      }
+    }
+    const sp = playing ? (p.boost ? SL.BOOST : SL.SPEED) : 0;
+    const kd = Math.exp(-6 * dt); p.kx = (p.kx || 0) * kd; p.kz = (p.kz || 0) * kd;
+    p.vx = Math.cos(p.h) * sp + p.kx; p.vz = Math.sin(p.h) * sp + p.kz;
+    p.x += p.vx * dt; p.z += p.vz * dt;
+    p.m = lenMass(p.len); p.en = clamp((p.len - SL.BOOST_MIN) / 8, 0, 1);
+    const P = p.path || (p.path = [[p.x, p.z]]), last = P[P.length - 1];
+    if (Math.hypot(p.x - last[0], p.z - last[1]) > 0.12) P.push([p.x, p.z]);
+    this.slSegs(p);
+  }
+  slSegs(p) {
+    // başın geçtiği iz boyunca yavruları eşit aralıkla diz
+    const n = tailN(p.len), sr = segR(p.m), gap = segGap(p.m), P = p.path, segs = [];
+    let px = p.x, pz = p.z, need = radiusOf(p.m) * 0.8 + sr * 0.75;
+    for (let i = P.length - 1; i >= 0; i--) {
+      const qx = P[i][0], qz = P[i][1];
+      let dx = qx - px, dz = qz - pz, L = Math.hypot(dx, dz);
+      while (L >= need && segs.length < n) {
+        const t = need / L; px += dx * t; pz += dz * t; segs.push([px, pz]);
+        dx = qx - px; dz = qz - pz; L = Math.hypot(dx, dz); need = gap;
+      }
+      if (segs.length >= n) { if (i > 1) P.splice(0, i - 1); break; }
+      need -= L; px = qx; pz = qz;
+    }
+    if (P.length > 1500) P.splice(0, P.length - 1500);
+    p.segs = segs; p.sr = sr;
+  }
+  slCollide(list, events, playing) {
+    if (!playing) return;
+    // 1) kafa başkasının trenine değerse patlar
+    for (const a of list) {
+      if (!a.alive || a.spawnT > 0) continue;
+      const ra = radiusOf(a.m) * 0.7;
+      let hit = null;
+      for (const b of list) {
+        if (b === a || !b.alive || b.spawnT > 0) continue;
+        const lim = ra + b.sr * 0.85;
+        if (Math.abs(b.x - a.x) > 40 || Math.abs(b.z - a.z) > 40) continue;
+        for (const s of b.segs) { const dx = s[0] - a.x, dz = s[1] - a.z; if (dx * dx + dz * dz < lim * lim) { hit = b; break; } }
+        if (hit) break;
+      }
+      if (hit) this.crash(a, hit, events);
+    }
+    // 2) kafa kafaya: çok daha uzun olan yutar, yoksa iki taraf seker
+    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+      const a = list[i], b = list[j];
+      if (!a.alive || !b.alive) continue;
+      const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 0.001, rr = radiusOf(a.m) + radiusOf(b.m);
+      if (d >= rr) continue;
+      if (a.spawnT <= 0 && b.spawnT <= 0 && (canEat(a, b) || canEat(b, a))) { const big = canEat(a, b) ? a : b; this.gulp(big, big === a ? b : a, events); continue; }
+      const nx = dx / d, nz = dz / d, over = rr - d;
+      a.x -= nx * over / 2; a.z -= nz * over / 2; b.x += nx * over / 2; b.z += nz * over / 2;
+      a.kx -= nx * 5; a.kz -= nz * 5; b.kx += nx * 5; b.kz += nz * 5;
+      if (a.spawnT <= 0) { b.lastHit = a.id; b.lastHitT = 3; }
+      if (b.spawnT <= 0) { a.lastHit = b.id; a.lastHitT = 3; }
+      events.push({ k: 'bump', x: r2((a.x + b.x) / 2), z: r2((a.z + b.z) / 2), s: 0.5 });
+    }
+  }
+  burst(v, frac) {
+    // treni parlak yemlere dönüşür
+    const pts = [[v.x, v.z], ...(v.segs || [])].filter(q => Math.hypot(q[0], q[1]) < this.R - 0.4);
+    if (!pts.length) return;
+    const val = Math.max(0.6, v.len * frac / pts.length);
+    for (const q of pts) this.bubbles.push({ id: this.bubbleId++, x: q[0] + rnd(-0.2, 0.2), z: q[1] + rnd(-0.2, 0.2), big: false, pel: true, fe: true, v: val, own: v.id, ot: 0, life: 25 });
+  }
+  kill(v) { Object.assign(v, { alive: false, fallT: 0, vy: 0, y: -80, vx: 0, vz: 0, lastHit: null, segs: [], boost: false }); v.falls++; }
+  crash(v, by, events) {
+    const wasKing = this.crown === v.id;
+    by.ko++; const n = this.award(by, wasKing ? PTS.crownKo : PTS.ko);
+    this.burst(v, 0.7);
+    events.push({ k: 'crash', who: v.id, by: by.id, n, king: wasKing, x: r2(v.x), z: r2(v.z) });
+    this.kill(v);
+  }
   gulp(big, small, events) {
     const st0 = stageOf(big.m), wasKing = this.crown === small.id;
-    big.m = Math.min(ISL_MAX, big.m + small.m * EAT_GAIN);
-    big.ko++; small.falls++;
+    big.len += small.len * 0.5; big.m = lenMass(big.len);
+    big.ko++;
     const n = this.award(big, wasKing ? PTS.crownKo : PTS.ko);
-    Object.assign(small, { alive: false, fallT: 0, vy: 0, y: -80, vx: 0, vz: 0, lastHit: null });
+    this.burst(small, 0.3);
     events.push({ k: 'gulp', id: big.id, who: small.id, n, king: wasKing, x: r2(small.x), z: r2(small.z) });
+    this.kill(small);
     if (stageOf(big.m) > st0) events.push({ k: 'stage', id: big.id, s: stageOf(big.m) });
   }
   award(p, n) {
@@ -162,7 +252,13 @@ class Room {
       for (const o of this.players.values()) if (o !== p && o.alive) near = Math.min(near, Math.hypot(o.x - x, o.z - z));
       if (near > bestD) { bestD = near; best = { x, z }; }
     }
-    Object.assign(p, { x: best.x, z: best.z, vx: 0, vz: 0, m: M_START, alive: true, y: 0, fallT: 0, lastHit: null, lastHitT: 0, cd: 0, spawnT: this.mode === 'island' ? 2 : 1.2, en: 1, boost: false, pelT: 0 });
+    Object.assign(p, { x: best.x, z: best.z, vx: 0, vz: 0, m: M_START, alive: true, y: 0, fallT: 0, lastHit: null, lastHitT: 0, cd: 0, spawnT: this.mode === 'island' ? 2 : 1.2, en: 1, boost: false, pelT: 0, kx: 0, kz: 0, segs: [] });
+    if (this.mode === 'island') {
+      // merkeze doğru bakarak doğar; arkasında kısa bir iz hazır olsun ki tren hemen görünsün
+      p.len = SL.START_LEN; p.m = lenMass(p.len); p.h = p.ta = Math.atan2(-p.z, -p.x) + rnd(-0.6, 0.6);
+      p.path = []; for (let k = 12; k >= 0; k--) p.path.push([p.x - Math.cos(p.h) * k * 0.25, p.z - Math.sin(p.h) * k * 0.25]);
+      this.slSegs(p);
+    } else { p.path = null; p.len = 0; }
   }
   addPlayer(p) {
     this.players.set(p.id, p);
@@ -237,11 +333,6 @@ class Room {
       if (this.t <= 0) { this.phase = 'play'; this.t = this.time; events.push({ k: 'go' }); }
     } else if (this.phase === 'play') {
       this.t -= dt;
-      if (mode === 'island') {
-        const el = this.time - this.t, from = Math.min(20, this.time * .2);
-        const k = clamp((el - from) / (this.time - from - 8), 0, 1);
-        this.R = R_START + (R_END - R_START) * (k * k * (3 - 2 * k));
-      }
       if (this.t <= 0) { this.endRound(); return; }
     } else {
       this.t -= dt;
@@ -258,32 +349,26 @@ class Room {
       if (!p.alive) {
         p.boost = false; p.fallT += dt;
         if (p.y > -80) { p.vy -= 22 * dt; p.y += p.vy * dt; p.x += p.vx * dt; p.z += p.vz * dt; }
-        if (p.fallT >= RESPAWN && !p.out) this.respawn(p);
+        if (p.fallT >= (mode === 'island' ? 2 : RESPAWN) && !p.out) this.respawn(p);
         continue;
       }
       p.cd = Math.max(0, p.cd - dt); p.spawnT = Math.max(0, p.spawnT - dt); p.eggCd = Math.max(0, (p.eggCd || 0) - dt);
+      if (mode === 'island') {
+        this.slMove(p, playing, dt);
+        p.in.pof = false;
+        if (p.lastHitT > 0) { p.lastHitT -= dt; if (p.lastHitT <= 0) p.lastHit = null; }
+        continue;
+      }
       let ix = playing ? p.in.x : 0, iz = playing ? p.in.z : 0; const il = Math.hypot(ix, iz);
       if (il > 1) { ix /= il; iz /= il; }
       let mul = 1;
       if (mode === 'egg' && E.holder === p.id) mul = 0.72;        // yumurta taşıyan yavaşlar
       if (mode === 'balloon' && B.holder === p.id) mul = 1.12;    // balonu olan biraz hızlanır (yakalasın diye)
-      // Turbo (sadece Ada Kapışması): basılı tutunca hızlanır, enerji biter; kütlen varsa arkada yem bırakırsın
-      p.boost = mode === 'island' && playing && !!p.in.b && p.en > 0.02 && il > 0.1;
-      if (p.boost) {
-        mul *= TURBO_MUL; p.en = Math.max(0, p.en - TURBO_USE * dt);
-        p.pelT -= dt;
-        if (p.pelT <= 0 && p.m > M_START + PELLET_COST) {
-          p.pelT = PELLET_EVERY; p.m -= PELLET_COST;
-          const sp0 = Math.hypot(p.vx, p.vz) || 1, back = radiusOf(p.m) + 0.35;
-          const pel = { id: this.bubbleId++, x: p.x - p.vx / sp0 * back + rnd(-0.3, 0.3), z: p.z - p.vz / sp0 * back + rnd(-0.3, 0.3), big: false, pel: true, own: p.id, ot: 0.6, life: PELLET_LIFE };
-          if (Math.hypot(pel.x, pel.z) < this.R - 0.4) this.bubbles.push(pel);
-        }
-      } else if (mode === 'island') p.en = Math.min(1, p.en + TURBO_FILL * dt * (p.in.b ? 0 : 1));
       const acc = 44 / Math.pow(p.m, 0.35) * mul;   // telefondaki tahminle aynı formül
       p.vx += ix * acc * dt; p.vz += iz * acc * dt;
       const drag = Math.exp(-5.5 * dt);
       p.vx *= drag; p.vz *= drag;
-      const sp = Math.hypot(p.vx, p.vz), cap = p.boost ? TURBO_CAP : 22;
+      const sp = Math.hypot(p.vx, p.vz), cap = 22;
       if (sp > cap) { p.vx *= cap / sp; p.vz *= cap / sp; }
       p.x += p.vx * dt; p.z += p.vz * dt;
 
@@ -314,24 +399,13 @@ class Room {
     }
 
     // çarpışma (iki Pof birbirine değince seker)
-    for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
+    if (mode === 'island') this.slCollide(list, events, playing);
+    else for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j];
       if (!a.alive || !b.alive) continue;
       const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 0.001;
       const rr = radiusOf(a.m) + radiusOf(b.m);
       if (d >= rr) continue;
-      // Ada Kapışması: yeterince büyük olan küçüğü sekmeden üstüne alır ve yutar
-      if (mode === 'island' && playing && (canEat(a, b) || canEat(b, a))) {
-        const big = canEat(a, b) ? a : b, small = big === a ? b : a;
-        if (small.spawnT > 0 || big.spawnT > 0) { /* yeni doğan korunur: normal seksin */ }
-        else {
-          if (d < radiusOf(big.m) - radiusOf(small.m) * 0.15) this.gulp(big, small, events);
-          else { // yutana doğru hafifçe çekilir (kaçmak için turbo lazım)
-            small.vx -= (dx / d) * (big === a ? 1 : -1) * 2.2 * TICK; small.vz -= (dz / d) * (big === a ? 1 : -1) * 2.2 * TICK;
-          }
-          continue;
-        }
-      }
       const nx = dx / d, nz = dz / d, over = rr - d, tot = a.m + b.m;
       // Sıcak Balon: dokununca balon geçer
       if (mode === 'balloon' && playing && B.cd <= 0) {
@@ -366,11 +440,12 @@ class Room {
       for (let i = this.bubbles.length - 1; i >= 0; i--) {
         const b = this.bubbles[i];
         if (b.pel && b.own === p.id && b.ot > 0) continue;
-        if (Math.hypot(b.x - p.x, b.z - p.z) < pr + (b.pel ? 0.22 : 0.35)) {
+        if (Math.hypot(b.x - p.x, b.z - p.z) < pr + (b.pel ? 0.28 : 0.4)) {
           const st0 = stageOf(p.m);
-          p.m = Math.min(maxMass(mode), p.m + (b.pel ? PELLET_GAIN : b.big ? M_BUBBLE * 4 : M_BUBBLE));
+          if (mode === 'island') { p.len += b.pel ? b.v : b.big ? 5 : 1; p.m = lenMass(p.len); }
+          else p.m = Math.min(M_MAX, p.m + (b.big ? M_BUBBLE * 4 : M_BUBBLE));
           this.bubbles.splice(i, 1);
-          const n = mode === 'island' && !b.pel ? this.award(p, b.big ? PTS.big : PTS.bubble) : 0;
+          const n = mode === 'island' ? (b.pel ? (b.fe ? this.award(p, 1) : 0) : this.award(p, b.big ? PTS.big : PTS.bubble)) : 0;
           events.push({ k: 'eat', id: p.id, big: b.big, pel: b.pel ? 1 : undefined, n });
           if (stageOf(p.m) > st0) events.push({ k: 'stage', id: p.id, s: stageOf(p.m) });
         }
@@ -379,6 +454,7 @@ class Room {
       if (!fell && mode === 'jelly') { const ti = tileAt(p.x, p.z); fell = ti < 0 || this.tv[ti] === -1; }
       if (fell) {
         p.alive = false; p.fallT = 0; p.vy = 1.5; p.falls++;
+        if (mode === 'island') { this.burst(p, 0.5); p.segs = []; }
         const killer = p.lastHit != null ? this.players.get(p.lastHit) : null;
         let n = 0; const wasKing = this.crown === p.id && mode === 'island';
         if (killer && killer !== p && playing) {
@@ -493,8 +569,9 @@ class Room {
     for (const b of this.bubbles) if (b.pel) { b.ot -= dt; b.life -= dt; }
     this.bubbles = this.bubbles.filter(b => Math.hypot(b.x, b.z) < this.R - (b.pel ? 0.3 : 0.6) && (!b.pel || b.life > 0));
     let pels = 0, normal = 0; for (const b of this.bubbles) b.pel ? pels++ : normal++;
-    if (pels > PELLET_MAX) { let drop = pels - PELLET_MAX; this.bubbles = this.bubbles.filter(b => !(b.pel && drop-- > 0)); }
-    for (; normal < BUBBLES; normal++) this.spawnBubble();
+    const pmax = SL.PELLET_MAX;
+    if (pels > pmax) { let drop = pels - pmax; this.bubbles = this.bubbles.filter(b => !(b.pel && drop-- > 0)); }
+    for (const want = mode === 'island' ? SL.BUBBLES : BUBBLES; normal < want; normal++) this.spawnBubble();
 
     // taç: o an en çok puanı olan Pof'ta
     let best = null;
@@ -508,8 +585,8 @@ class Room {
 
   sendState(events) {
     const p = [];
-    for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : Math.max(-80, q.y)), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd), q.score, q.out ? 1 : 0, q.boost ? 1 : 0, r2(q.en ?? 1)]);
-    const b = this.bubbles.map(x => x.pel ? [x.id, r2(x.x), r2(x.z), 2, x.own] : [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0]);
+    for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : Math.max(-80, q.y)), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd), q.score, q.out ? 1 : 0, q.boost ? 1 : 0, r2(q.en ?? 1), q.alive && this.mode === 'island' ? q.segs.length : 0, r2(q.h || 0)]);
+    const b = this.bubbles.map(x => x.pel ? [x.id, r2(x.x), r2(x.z), 2, x.own, Math.round(x.v * 10)] : [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0]);
     const msg = { t: 's', ph: this.phase, mo: this.mode, tm: r2(this.t), R: r2(this.R), cr: this.crown, p, b, ev: events.length ? events : undefined };
     if (this.mode === 'egg') msg.eg = [r2(this.egg.x), r2(this.egg.z), this.egg.holder || 0];
     if (this.mode === 'balloon') msg.bl = [this.bl.holder || 0, r2(clamp(1 - this.bl.fuse / this.bl.fuse0, 0, 1))];
@@ -542,11 +619,59 @@ function nearestOther(room, p, filter) {
   }
   return best ? { o: best, d: bd } : null;
 }
+// Ada Kapışması botu: önündeki trenlere ve kenara çarpmamak için en açık yönü seçer,
+// yeme gider, kendinden kısa olanın önünü keser, uzun olandan kaçar.
+function slBot(room, p) {
+  const R = room.R, obs = [], rh = radiusOf(p.m);
+  let target = null, tv = -1e9, threat = null, prey = null;
+  for (const o of room.players.values()) {
+    if (o === p || !o.alive) continue;
+    const dh = Math.hypot(o.x - p.x, o.z - p.z);
+    if (dh > 9) continue;
+    for (const sg of o.segs) obs.push([sg[0], sg[1], o.sr + rh * 0.7 + 0.25]);
+    if (canEat(o, p) && dh < 4.5 && o.spawnT <= 0) { obs.push([o.x, o.z, radiusOf(o.m) + rh + 0.8]); if (!threat || dh < threat.d) threat = { o, d: dh }; }
+    else if (canEat(p, o) && o.spawnT <= 0) { if (!prey || dh < prey.d) prey = { o, d: dh }; }
+    else obs.push([o.x, o.z, radiusOf(o.m) + rh + 0.3]);
+  }
+  for (const b of room.bubbles) {
+    const d = Math.hypot(b.x - p.x, b.z - p.z);
+    if (d > 8 || (b.pel && b.own === p.id)) continue;
+    const v = (b.pel ? b.v * 1.6 : b.big ? 5 : 1) / (d + 1.5);
+    if (v > tv) { tv = v; target = [b.x, b.z]; }
+  }
+  if (prey && Math.random() < 0.8) target = [prey.o.x + Math.cos(prey.o.h) * 1.2, prey.o.z + Math.sin(prey.o.h) * 1.2];
+  else if (!threat && p.len > 24) {
+    // kendinden kısa birinin önünü kesmeye çalış
+    for (const o of room.players.values()) {
+      if (o === p || !o.alive || o.len > p.len) continue;
+      const d = Math.hypot(o.x - p.x, o.z - p.z);
+      if (d < 5 && Math.random() < 0.5) { target = [o.x + Math.cos(o.h) * 3, o.z + Math.sin(o.h) * 3]; p.hunt = d < 3.5; break; }
+    }
+  }
+  if (!target) target = [Math.cos(p.h + 0.4) * R * 0.4, Math.sin(p.h + 0.4) * R * 0.4];
+  const ta = Math.atan2(target[1] - p.z, target[0] - p.x);
+  let best = p.h, bs = -1e9;
+  for (let k = 0; k < 16; k++) {
+    const a = p.h + (k / 16) * Math.PI * 2;
+    let sc = Math.cos(wrapA(a - ta)) * 2 - Math.abs(wrapA(a - p.h)) * 0.35;
+    if (threat) sc -= Math.cos(wrapA(a - Math.atan2(threat.o.z - p.z, threat.o.x - p.x))) * 2.5;
+    for (const d of [0.8, 1.6, 2.6, 3.8]) {
+      const qx = p.x + Math.cos(a) * d, qz = p.z + Math.sin(a) * d;
+      if (Math.hypot(qx, qz) > R - 1) sc -= 9 / d;
+      for (const o of obs) { const dx = o[0] - qx, dz = o[1] - qz; if (dx * dx + dz * dz < o[2] * o[2]) { sc -= 12 / d; break; } }
+    }
+    if (sc > bs) { bs = sc; best = a; }
+  }
+  p.in.x = Math.cos(best); p.in.z = Math.sin(best);
+  p.in.b = p.len > 14 && ((threat && threat.d < 3) || (prey && prey.d < 3) || (p.hunt && Math.random() < 0.6));
+  p.hunt = false;
+}
 function botThink(room, p, dt) {
   if (!p.alive) return;
   p.think = (p.think || 0) - dt;
   if (p.think > 0) return;
   p.think = rnd(0.15, 0.35);
+  if (room.mode === 'island') { p.think = rnd(0.08, 0.16); return slBot(room, p); }
   const d0 = Math.hypot(p.x, p.z), mode = room.mode;
   let tx = 0, tz = 0, done = false;
   const toward = (x, z) => { tx = x - p.x; tz = z - p.z; done = true; };
@@ -587,30 +712,6 @@ function botThink(room, p, dt) {
     if (p.target == null || room.tv[p.target] === p.id || Math.random() < 0.15) p.target = bi;
     if (p.target >= 0) toward(TILES[p.target].x, TILES[p.target].z);
     if (near && near.d < radiusOf(p.m) + 2.2 && p.m >= POF_MIN + 0.3 && Math.random() < 0.3) p.in.pof = true;
-  }
-  p.in.b = false;
-  if (!done && mode === 'island' && room.phase === 'play') {
-    // 1) beni yutabilecek biri yakınsa: kaç, çok yakınsa turbo
-    let threat = null, td = 1e9, prey = null, pd = 1e9;
-    for (const o of room.players.values()) {
-      if (o === p || !o.alive) continue;
-      const d = Math.hypot(o.x - p.x, o.z - p.z) - radiusOf(o.m) - radiusOf(p.m);
-      if (canEat(o, p) && o.spawnT <= 0 && d < 4.5 && d < td) { td = d; threat = o; }
-      if (canEat(p, o) && o.spawnT <= 0 && d < 5 && d < pd) { pd = d; prey = o; }
-    }
-    if (threat) {
-      away(threat.x, threat.z);
-      const l = Math.hypot(tx, tz) || 1; tx /= l; tz /= l;
-      // kenara kaçmasın: merkeze doğru biraz kıvır
-      const edge = clamp((d0 - room.R * 0.45) / (room.R * 0.5), 0, 1);
-      tx += -p.x / (d0 || 1) * edge * 1.3; tz += -p.z / (d0 || 1) * edge * 1.3;
-      if (td < 2.2 && p.en > 0.15) p.in.b = true;
-      p.think = rnd(0.08, 0.18);
-    } else if (prey && Math.random() < (prey.bot ? 0.7 : 0.5)) {
-      toward(prey.x + prey.vx * 0.25, prey.z + prey.vz * 0.25);
-      if (pd < 3 && p.en > 0.6 && Math.random() < 0.5) p.in.b = true;
-      p.think = rnd(0.1, 0.22);
-    }
   }
   if (!done) {
     // Ada Kapışması: kendinden küçük ve kenara yakın birini it, yoksa en yakın balona git

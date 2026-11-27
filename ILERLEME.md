@@ -45,3 +45,10 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Pof'lar büyür (adada en fazla kütle 9). Senden en az %30 küçük olanı üstüne gelerek yutarsın (+100, taçlıysa +300). Yutulan 3 sn sonra geri gelir.
 - ⚡ Turbo: Z / Shift ya da ekrandaki mavi tuş. Basılı tutunca hızlanırsın (2,4 sn enerji, 5 sn'de dolar). Kaçarken kütlen azalır ve arkanda kendi renginde yem bırakırsın; kovalayan bunu yiyebilir.
 - Botlar büyükten turboyla kaçar, küçüğü kovalar. Adada yeni doğan 2 sn korunur.
+
+## Ada Kapışması artık yılan (slither) tarzı (2026-11-27)
+- Pof hep ileri gider; parmak (sol tarafta sürükle), WASD ya da fare ile yön verilir. Ada küçülmez, 58 yem + patlayan trenlerin yemleri.
+- Yedikçe arkaya tüy yavru treni dizilir (en fazla 70). Başkasının trenine kafayla çarpan patlar, treni yeme dönüşür (+100 çarptırana, taçlıysa +300).
+- Kafa kafaya: en az %30 daha uzun olan yutar. Turbo (büyük mavi tuş / ekranın sağ yarısı / Boşluk / Z / farenin sol tuşu) hızlandırır, treni kısaltır, arkada yem bırakır.
+- Ölünce 2 sn sonra yeniden doğar (2 sn hayalet korunma). Botlar trenlerden kaçar, önünü keser, kısa olanı avlar.
+- Kod: server.js slMove/slSegs/slCollide/burst/crash/gulp + slBot; index.html updateTails (InstancedMesh yavrular, sheen tüy dokusu), updatePellets.
