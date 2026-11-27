@@ -109,6 +109,40 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .shead h2{font:800 26px var(--display);color:var(--ink);line-height:1}
 .x{width:36px;height:36px;border-radius:50%;background:var(--card-2);font-weight:800;color:var(--ink-2)}
 @media (orientation:portrait){ .logo{top:calc(118px + var(--safe-t))} }
+.lvl{cursor:pointer}
+.tabs button{position:relative}
+.dot{position:absolute;top:2px;right:12px;width:10px;height:10px;border-radius:50%;background:#ff4d6d;box-shadow:0 0 0 2px #fff}
+.sheet.wide{max-width:560px}
+.lvcard{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,#fff0f7,#f0ebff);border-radius:20px;padding:12px}
+.lvn.big{width:58px;height:58px;font-size:28px;flex:0 0 auto}
+.lvcard div{flex:1}
+.lvcard b{font:800 20px var(--display);color:var(--ink);display:block;line-height:1}
+.lvcard .bar{display:block;height:12px;border-radius:99px;background:#fff;margin:7px 0 4px;overflow:hidden;box-shadow:inset 0 1px 3px rgba(120,80,170,.2)}
+.lvcard .bar em{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#ffd36e,#ff9f6e)}
+.lvcard small{font-weight:800;color:var(--ink-2);font-size:12.5px}
+.worlds{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory}
+.wd{flex:0 0 138px;height:170px;border-radius:22px;position:relative;scroll-snap-align:start;display:flex;flex-direction:column;justify-content:flex-end;padding:10px;text-align:left;color:#fff;overflow:hidden;box-shadow:0 6px 0 rgba(58,42,92,.12)}
+.wd .e{position:absolute;top:14px;left:50%;transform:translateX(-50%);font-size:58px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.18))}
+.wd .isl{position:absolute;left:14px;right:14px;top:84px;height:22px;border-radius:50%;opacity:.9}
+.wd b{font:800 16px var(--display);line-height:1.05;text-shadow:0 2px 0 rgba(0,0,0,.18)}
+.wd small{font-weight:800;font-size:11.5px;opacity:.95;text-shadow:0 1px 0 rgba(0,0,0,.2)}
+.wd[aria-pressed="true"]{outline:4px solid var(--ink);outline-offset:-4px}
+.wd.locked{filter:grayscale(.75) brightness(.95)}
+.wd.locked .e{opacity:.5}
+.wd .lk{position:absolute;top:8px;right:8px;background:rgba(58,42,92,.85);border-radius:999px;padding:3px 8px;font:800 11px var(--body)}
+.whint{font-weight:700;color:var(--ink-2);font-size:13px;line-height:1.4}
+.qlist{display:flex;flex-direction:column;gap:8px}
+.q{display:flex;align-items:center;gap:10px;background:var(--card-2);border-radius:18px;padding:10px 12px}
+.q .qi{font-size:28px;flex:0 0 auto}
+.q .qb{flex:1;min-width:0}
+.q .qb b{display:block;font:800 15px var(--display);color:var(--ink);line-height:1.1}
+.q .qb i{display:block;height:9px;border-radius:99px;background:#fff;margin-top:6px;overflow:hidden}
+.q .qb em{display:block;height:100%;background:linear-gradient(90deg,#9be86e,#4cc463);border-radius:99px}
+.q .qb small{font-weight:800;color:var(--muted);font-size:11.5px}
+.q .qr{font:800 14px var(--display);border-radius:14px;padding:8px 10px;background:#fff;color:var(--ink-2);white-space:nowrap}
+.q .qr.go{background:linear-gradient(180deg,#a4ec6e,#5cc95a);color:#fff;box-shadow:0 3px 0 #3c9a45;animation:pulse .8s infinite alternate}
+.q.done{opacity:.55}
+.lvup{font:800 18px var(--display);color:var(--pinkd);margin-top:6px}
 @media (orientation:landscape) and (max-height:560px){
   .tile{font-size:14px;padding:8px}
   .logo{left:max(18px,var(--safe-l));transform:rotate(-3deg);top:calc(62px + var(--safe-t));font-size:44px;text-align:left}
@@ -119,6 +153,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   .nametag{bottom:calc(14px + var(--safe-b))}
   .sheetwrap{place-items:center}
   .sheetwrap .sheet{max-width:520px}
+  .wd{height:128px;flex-basis:118px}.wd .e{font-size:42px;top:10px}.wd .isl{top:58px;height:16px}
 }
 
 /* ---------- Oyun içi ---------- */
@@ -249,6 +284,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="err hidden" id="err" role="alert"></div>
   </div>
   <nav class="tabs" id="tabs">
+    <button data-tab="map"><i>🗺️</i><span data-i="map">Adalar</span></button>
+    <button data-tab="quests"><i>🎯</i><span data-i="quests">Görevler</span><b class="dot hidden" id="qdot"></b></button>
     <button data-tab="closet"><i>👕</i><span data-i="closet">Dolap</span></button>
   </nav>
 </div>
@@ -258,6 +295,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
   <div><span class="rowlabel" data-i="hat">Şapka</span><div class="picks" id="hats"></div></div>
   <div><span class="rowlabel" data-i="eyes">Gözler</span><div class="picks" id="eyes"></div></div>
+</div></div>
+<div class="sheetwrap hidden" id="map"><div class="sheet wide">
+  <div class="shead"><h2 data-i="islands">Pofuduk Adaları</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="lvcard"><span class="lvn big" id="mlvn">1</span><div><b id="mlvt"></b><i class="bar"><em id="mlvbar"></em></i><small id="mlvs"></small></div></div>
+  <div class="worlds" id="worlds"></div>
+  <p class="whint" data-i="whint">Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.</p>
+</div></div>
+<div class="sheetwrap hidden" id="quests"><div class="sheet">
+  <div class="shead"><h2 data-i="quests">Görevler</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <p class="whint" data-i="qhint">Her gün yeni görevler. Tamamla, yıldızları topla!</p>
+  <div class="qlist" id="qlist"></div>
 </div></div>
 <div class="sheetwrap hidden" id="friendsheet"><div class="sheet">
   <div class="shead"><h2 data-i="friends">Arkadaşlar</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
@@ -314,7 +362,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Rakibi adadan düşür (+100), <b>taçlıyı</b> düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof!', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -328,7 +376,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! +50', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. Knock rivals off (+100), knock out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof!', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -353,6 +401,7 @@ function applyLang(){
   document.querySelectorAll('[data-i-html]').forEach(el => { el.innerHTML = t(el.dataset.iHtml); });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
   $('#logo').innerHTML = (lang === 'tr' ? 'Pofuduk' : 'Puffy') + '<br><small>' + t('tag') + '</small>';
+  try { showLevel(); showQuests(); } catch {}
   document.title = lang === 'tr' ? 'Pofuduk Arena' : 'Puff Arena';
   if (!('ontouchstart' in window)) $('#stickhint').textContent = t('keyhint');
 }
@@ -1078,6 +1127,81 @@ function floatPts(p, n, gold){
   d.style.transform = `translate(${(v3.x * .5 + .5) * innerWidth}px,${(-v3.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
   $('#names').appendChild(d); setTimeout(() => d.remove(), 1000);
 }
+
+/* ---------------- İlerleme: seviye, adalar, günlük görevler ---------------- */
+const WORLDS = [
+  { id: 'cotton', lv: 1, e: '☁️', n: ['Pamuk Çayırı', 'Cotton Meadow'], sky: ['#7ec4ff', '#ffd3e6', '#fff0d2', '#b8a2f0'], tiles: ['#fff3e2', '#ffe4ec', '#fff3e2', '#e9e2ff', '#fff3e2', '#dff5ec', '#fff3e2'], rock: '#a88bd0', edge: '#ffe066', isl: '#9be2a0' },
+  { id: 'candy', lv: 3, e: '🍭', n: ['Şeker Adası', 'Candy Isle'], sky: ['#ff8fc8', '#ffd2ee', '#fff2fb', '#c99bff'], tiles: ['#ffd1e8', '#fff3b0', '#c8f2ff', '#ffd1e8', '#e8d6ff', '#fff3b0'], rock: '#ff8fc6', edge: '#ff5fa8', isl: '#ffb3dc' },
+  { id: 'snow', lv: 6, e: '❄️', n: ['Kar Tepesi', 'Snowy Peak'], sky: ['#5fa8ff', '#d6eaff', '#f6fbff', '#9fb6e8'], tiles: ['#ffffff', '#e8f4ff', '#f6fbff', '#dcefff', '#ffffff'], rock: '#8fb0d8', edge: '#7fd8ff', isl: '#e8f4ff' },
+  { id: 'autumn', lv: 10, e: '🍂', n: ['Sonbahar Ormanı', 'Autumn Woods'], sky: ['#ff9f5e', '#ffd5a6', '#fff0d0', '#c58a6a'], tiles: ['#ffe2b8', '#ffcf96', '#ffefd8', '#f7c19a', '#ffe2b8'], rock: '#a0674a', edge: '#ff8a3d', isl: '#ffb36b' },
+  { id: 'night', lv: 15, e: '🌙', n: ['Yıldız Bahçesi', 'Star Garden'], sky: ['#2b2a80', '#8a62d0', '#ffb8dc', '#1c1440'], tiles: ['#e0d8ff', '#cbbfff', '#efeaff', '#bff2ff', '#e0d8ff'], rock: '#5a48a8', edge: '#b4f0ff', isl: '#8a62d0' },
+];
+const wName = w => w.n[lang === 'en' ? 1 : 0];
+function levelOf(xp){ let lv = 1, need = 100; while (xp >= need){ xp -= need; lv++; need = 100 + (lv - 1) * 40; } return { lv, cur: xp, need }; }
+let xp = store.get('xp', 0), world = store.get('world', 'cotton');
+function applyWorld(id){
+  const w = WORLDS.find(q => q.id === id) || WORLDS[0]; world = w.id;
+  const U = sky.material.uniforms; U.top.value.set(w.sky[0]); U.mid.value.set(w.sky[1]); U.low.value.set(w.sky[2]); U.bot.value.set(w.sky[3]);
+  scene.background.set(w.sky[1]); scene.fog.color.set(w.sky[1]).lerp(new THREE.Color(w.sky[2]), .5);
+  tiles.forEach(tl => { tl.base = new THREE.Color(w.tiles[tl.ring % w.tiles.length]).offsetHSL(0, 0, (Math.random() - .5) * .03); tl.col = null; });
+  rock.material.color.set(w.rock); edge.material.color.set(w.edge);
+  document.querySelector('meta[name=theme-color]').content = w.sky[1]; document.documentElement.style.background = w.sky[1];
+}
+function showLevel(){
+  const L = levelOf(xp);
+  $('#lvn').textContent = $('#mlvn').textContent = L.lv; $('#lvt').textContent = $('#mlvt').textContent = t('lvl', { n: L.lv });
+  $('#lvbar').style.width = $('#mlvbar').style.width = (L.cur / L.need * 100) + '%';
+  const nx = WORLDS.find(w => w.lv > L.lv);
+  $('#mlvs').textContent = t('lvNext', { a: L.cur, b: L.need }) + ' · ' + (nx ? t('nextIsl', { n: nx.lv, a: nx.e + ' ' + wName(nx) }) : t('lvMax'));
+  $('#worlds').innerHTML = WORLDS.map(w => { const lk = w.lv > L.lv; return `<button class="wd ${lk ? 'locked' : ''}" data-w="${w.id}" aria-pressed="${w.id === world}" style="background:linear-gradient(180deg,${w.sky[0]},${w.sky[1]} 55%,${w.sky[2]})">
+    <span class="e">${w.e}</span><span class="isl" style="background:${w.isl}"></span>${lk ? `<span class="lk">🔒 ${t('lvAt', { n: w.lv })}</span>` : ''}<b>${wName(w)}</b><small>${lk ? t('lvAt', { n: w.lv }) : w.id === world ? '✓' : ''}</small></button>`; }).join('');
+}
+$('#worlds').onclick = e => {
+  const b = e.target.closest('.wd'); if (!b) return;
+  const w = WORLDS.find(q => q.id === b.dataset.w);
+  if (w.lv > levelOf(xp).lv){ toast(t('nextIsl', { n: w.lv, a: wName(w) })); return; }
+  store.set('world', w.id); applyWorld(w.id); showLevel(); audio(); sfx.level();
+};
+$('#lvlbox').onclick = () => { showLevel(); openSheet('#map'); };
+function addXp(n){
+  const before = levelOf(xp).lv; xp += n; store.set('xp', xp);
+  const after = levelOf(xp).lv; let msg = '';
+  if (after > before){
+    const gift = after * 2; stars += gift; store.set('stars', stars); showStars();
+    msg = t('lvUp', { n: after }) + ' +' + gift + ' ⭐';
+    const isl = WORLDS.find(w => w.lv === after);
+    if (isl){ msg += ' · ' + t('newIsl', { a: isl.e + ' ' + wName(isl) }); store.set('world', isl.id); applyWorld(isl.id); }
+  }
+  showLevel(); return msg;
+}
+// günlük görevler: her gün aynı 3 görev (tarihten seçilir)
+const QPOOL = [ { k: 'rounds', g: 3, r: 3, i: '🎮' }, { k: 'top3', g: 2, r: 3, i: '🥉' }, { k: 'win', g: 1, r: 5, i: '👑' }, { k: 'score', g: 150, r: 4, i: '🫧' }, { k: 'ko', g: 3, r: 4, i: '💥' } ];
+const QTXT = { rounds: 'qRounds', top3: 'qTop3', win: 'qWin', score: 'qScore', ko: 'qKo' };
+function today(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
+function daily(){
+  let D = store.get('daily', null);
+  if (!D || D.day !== today()){
+    const seed = today().split('-').reduce((a, b) => a * 31 + +b, 7), pool = QPOOL.slice(), m = [];
+    for (let i = 0; i < 3; i++){ const j = Math.abs(seed * (i + 3)) % pool.length; m.push({ ...pool.splice(j, 1)[0], n: 0, c: 0 }); }
+    D = { day: today(), m }; store.set('daily', D);
+  }
+  return D;
+}
+function questProgress(ev){ const D = daily(); for (const q of D.m) if (ev[q.k]) q.n = Math.min(q.g, q.n + ev[q.k]); store.set('daily', D); showQuests(); }
+function showQuests(){
+  const D = daily(); let ready = false;
+  $('#qlist').innerHTML = D.m.map((q, i) => { const ok = q.n >= q.g; if (ok && !q.c) ready = true;
+    return `<div class="q ${q.c ? 'done' : ''}"><span class="qi">${q.i}</span><div class="qb"><b>${t(QTXT[q.k], { n: q.g })}</b><i><em style="width:${q.n / q.g * 100}%"></em></i><small>${q.n}/${q.g}</small></div>
+      <button class="qr ${ok && !q.c ? 'go' : ''}" data-q="${i}" ${q.c || !ok ? 'disabled' : ''}>${q.c ? '✓' : (ok ? t('claim') + ' ' : '') + '+' + q.r + ' ⭐'}</button></div>`; }).join('');
+  $('#qdot').classList.toggle('hidden', !ready);
+}
+$('#qlist').onclick = e => {
+  const b = e.target.closest('.qr'); if (!b || b.disabled) return;
+  const D = daily(), q = D.m[+b.dataset.q]; if (q.c || q.n < q.g) return;
+  q.c = 1; store.set('daily', D); stars += q.r; store.set('stars', stars); showStars(); showQuests(); audio(); sfx.crown(); toast('+' + q.r + ' ⭐');
+};
+applyWorld(world); showLevel(); showQuests();
+
 function showEnd(res, next){
   const top = res.slice(0, 3), order = [1, 0, 2], H = [96, 70, 54], C = ['#ffc53d', '#b8c2d6', '#e09a63'];
   $('#podium').innerHTML = order.map(i => {
@@ -1089,7 +1213,14 @@ function showEnd(res, next){
   }).join('');
   const myRank = res.findIndex(r => r.id === myId);
   $('#mine').textContent = myRank >= 0 ? t('yourank', { r: myRank + 1, k: res[myRank].score }) : '';
-  if (myRank >= 0){ const n = res[myRank].stars || 1; stars += n; store.set('stars', stars); showStars(); $('#earn').textContent = t('earn', { n, t: stars }); if (myRank === 0) sfx.crown(); }
+  if (myRank >= 0){
+    const me_ = res[myRank], n = me_.stars || 1; stars += n; store.set('stars', stars); showStars();
+    const gx = 25 + (myRank === 0 ? 25 : myRank < 3 ? 12 : 0) + Math.min(40, me_.score / 10 | 0);
+    const up = addXp(gx);
+    questProgress({ rounds: 1, top3: myRank < 3 ? 1 : 0, win: myRank === 0 ? 1 : 0, score: me_.score, ko: me_.ko || 0 });
+    $('#earn').innerHTML = esc(t('earn', { n, t: stars })) + ' · ' + esc(t('xpEarn', { n: gx })) + (up ? `<div class="lvup">${esc(up)}</div>` : '');
+    if (myRank === 0 || up) sfx.crown();
+  }
   else $('#earn').textContent = '';
   $('#endc').classList.remove('hidden');
   const until = performance.now() + next * 1000;
