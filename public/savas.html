@@ -125,8 +125,34 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .fuse{display:flex;gap:4px;margin-bottom:4px}
 .fuse button{width:30px;height:30px;border-radius:10px;background:rgba(255,250,243,.85);font-weight:800;font-size:14px}
 .fuse button.on{background:var(--ink);color:#fff}
-.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + var(--safe-b));color:#fff;font-weight:800;font-size:13px;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none}
-.wpanel{position:absolute;right:max(12px,var(--safe-r));bottom:calc(110px + var(--safe-b));background:var(--card);border-radius:20px;padding:10px;box-shadow:0 14px 40px rgba(20,8,40,.45);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;pointer-events:auto;width:min(330px,92vw)}
+.bag{display:flex;align-items:center;gap:8px;background:var(--card-2);border-radius:16px;padding:7px 8px 7px 12px}
+.bag .bagl{font-weight:800;font-size:13px;color:var(--ink-2)}
+.bagi{flex:1;display:flex;gap:4px;font-size:22px;flex-wrap:wrap}
+.bagi span{background:#fff;border-radius:10px;width:34px;height:34px;display:grid;place-items:center}
+.bagi span.fix{opacity:.75}
+.btn.sm{font-size:14px;padding:7px 11px;border-radius:12px}
+.btn.learn{background:linear-gradient(180deg,#7fd36b,#3aa655);box-shadow:0 5px 0 #2a7a3f,0 10px 20px rgba(58,166,85,.3);font-size:17px;padding:9px 14px}
+.bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0;text-align:left}
+.bi{display:flex;gap:8px;align-items:center;background:var(--card-2);border-radius:14px;padding:8px;border:2px solid transparent;font-weight:800;font-size:13px;color:var(--ink);line-height:1.15}
+.bi i{font-style:normal;font-size:28px}
+.bi small{display:block;color:var(--muted);font-size:11px;font-weight:700}
+.bi.on{border-color:var(--good);background:#fff}
+.bi.fix{opacity:.7}
+.bcount{font-weight:800;color:var(--ink-2);font-size:14px}
+.coach{position:absolute;left:50%;transform:translateX(-50%);top:calc(64px + var(--safe-t));background:var(--card);border-radius:18px;padding:10px 14px;box-shadow:0 10px 30px rgba(20,8,40,.35);max-width:min(460px,92vw);width:max-content;pointer-events:auto;text-align:center}
+.coach .st{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.coach .tx{font-weight:800;font-size:16px;color:var(--ink);line-height:1.3;margin-top:2px}
+.coach .btn{margin-top:8px;font-size:15px;padding:7px 16px}
+.glow{animation:glow 1s infinite;position:relative;z-index:2}
+.coach.pop{animation:cpop .3s ease-out}
+@media (max-height:520px){.coach{max-width:min(440px,58vw);padding:7px 12px;top:calc(56px + var(--safe-t))}.coach .tx{font-size:14px}.coach .st{font-size:10px}.hint{font-size:12.5px;bottom:calc(92px + var(--safe-b))}}
+.coach.left{left:max(12px,var(--safe-l,0px));transform:none;max-width:min(300px,34vw);top:calc(150px + var(--safe-t))}
+@keyframes cpop{from{transform:translateX(-50%) scale(.85);opacity:0}}
+@keyframes glow{0%,100%{box-shadow:0 0 0 0 rgba(255,224,102,.95)}50%{box-shadow:0 0 0 12px rgba(255,224,102,0)}}
+.wname{position:absolute;top:-17px;left:50%;transform:translateX(-50%);color:#fff;font-weight:800;font-size:10.5px;text-shadow:0 1px 2px rgba(0,0,0,.7);white-space:nowrap}
+.hint{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(104px + var(--safe-b));color:#fff;font-weight:800;font-size:15px;background:rgba(43,33,64,.55);padding:5px 12px;border-radius:999px;text-shadow:0 1px 3px rgba(0,0,0,.6);white-space:nowrap;pointer-events:none}
+.wpanel{position:absolute;right:max(12px,var(--safe-r));bottom:calc(110px + var(--safe-b));background:var(--card);border-radius:20px;padding:10px;box-shadow:0 14px 40px rgba(20,8,40,.45);display:grid;grid-template-columns:repeat(3,1fr);gap:6px;pointer-events:auto;width:min(330px,92vw);max-height:calc(100vh - 130px - var(--safe-b));overflow:auto}
+@media (max-height:520px){.wpanel{grid-template-columns:repeat(4,1fr);width:min(400px,60vw);bottom:calc(96px + var(--safe-b));max-height:calc(100vh - 106px)}.wp i{font-size:22px}}
 .wp{border-radius:14px;background:var(--card-2);padding:7px 4px;display:flex;flex-direction:column;align-items:center;gap:2px;font-weight:800;font-size:11px;color:var(--ink);line-height:1.1;text-align:center}
 .wp i{font-style:normal;font-size:26px}
 .wp small{color:var(--muted);font-size:10px}
@@ -176,11 +202,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="animals" id="animals"></div>
     <ul class="rules" id="rules"></ul>
     <div class="cta">
+      <div class="bag"><span class="bagl" id="bagl">Çantan</span><div class="bagi" id="bagi"></div><button class="btn alt sm" id="bagbtn">Değiştir</button></div>
       <button class="btn" id="play">Hızlı Oyna</button>
       <div class="friends">
         <button class="btn alt" id="create">Oda kur</button>
         <button class="btn alt" id="showjoin">Kodla katıl</button>
       </div>
+      <button class="btn learn" id="learn">🎓 Oyunu Öğren</button>
       <div class="join hidden" id="joinrow">
         <input id="code" class="code" maxlength="4" placeholder="WABC" autocomplete="off" spellcheck="false" aria-label="Oda kodu">
         <button class="btn" id="joinbtn">Katıl</button>
@@ -203,17 +231,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="feed" id="feed"></div>
   <div class="rot" id="rot">📱↔️ Telefonu yan çevir, daha geniş görürsün</div>
   <div class="hint" id="hint"></div>
+  <div class="coach hidden" id="coach"><div class="st" id="cst"></div><div class="tx" id="ctx"></div><button class="btn hidden" id="cnext">Devam</button></div>
   <div class="ctl off" id="ctl">
     <div class="pad">
       <button class="cb" id="bl" aria-label="Sol">◀</button>
       <button class="cb" id="br" aria-label="Sağ">▶</button>
       <button class="cb sm" id="bj" aria-label="Zıpla">⤴</button>
-      <button class="cb sm" id="bb" aria-label="Takla">↺</button>
     </div>
     <div class="act">
       <div style="display:flex;flex-direction:column;align-items:flex-end">
         <div class="fuse hidden" id="fuse"></div>
-        <button class="wbtn" id="wbtn" aria-label="Silah"><span id="wicon">🥕</span><small id="wammo">∞</small></button>
+        <button class="wbtn" id="wbtn" aria-label="Silah"><span id="wicon">🥕</span><small id="wammo">∞</small><span class="wname" id="wname"></span></button>
       </div>
       <button class="fire" id="fire"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle id="pring" cx="50" cy="50" r="46" fill="none" stroke="#ffe066" stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg><span id="firet">ATEŞ</span></button>
     </div>
@@ -227,6 +255,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="wbtns"><button class="btn alt" id="wcopy">Linki kopyala</button><button class="btn" id="wgo">Savaşı başlat</button></div>
 <div class="wnote" id="wnote"></div></div></div>
 <div class="overlay hidden" id="endc"><div class="card"><h2 id="endh">Savaş bitti!</h2><ol class="res" id="res"></ol><div class="earn" id="earn"></div><div class="unlock" id="unlock"></div><div class="prog" id="prog"><i></i></div><div class="next" id="next"></div></div></div>
+<div class="overlay hidden" id="bagc"><div class="card"><h2 id="bagh">Savaş Çantası</h2><p id="bags"></p><div class="bgrid" id="bgrid"></div><div class="bcount" id="bcount"></div><button class="btn" id="bagok" style="margin-top:10px;width:100%">Tamam</button></div></div>
+<div class="overlay hidden" id="firstc"><div class="card"><h2 id="fh">İlk kez mi oynuyorsun?</h2><p id="fp"></p><div class="wbtns"><button class="btn learn" id="fyes">🎓 Öğren</button><button class="btn alt" id="fno">Direkt oyna</button></div></div></div>
+<div class="overlay hidden" id="tutc"><div class="card"><h2 id="th">Tebrikler, hazırsın! 🎉</h2><p id="tp"></p><div class="wbtns"><button class="btn" id="tplay">Gerçek maça başla</button><button class="btn alt" id="tmenu">Ana menü</button></div></div></div>
 <div class="overlay hidden" id="conn"><div class="card"><h2 id="lostt">Bağlantı koptu</h2><p id="lostp"></p><button class="btn" id="retry">Tekrar bağlan</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="loading hidden" id="loading"></div>
@@ -282,6 +313,38 @@ const T = {
     you: 'You', wtitle: 'Invite your friends', wsub: 'Share this code or link, everyone who joins shows up below.', wgo: 'Start the battle', wbots: 'Bots (🤖) fill any empty teams', whost: 'The room owner will start the battle…', share: 'Copy link', copied: 'Link copied', fire: 'FIRE', rot: '📱↔️ Turn your phone sideways for a wider view', bot: 'bot', timeout: 'Time is up', pub: 'Public room', room: 'Room' },
 };
 const pofGet = k => { try { return JSON.parse(localStorage.getItem('pof-' + k)); } catch { return null; } };
+Object.assign(T.tr, {
+  bag: 'Çantan', change: 'Değiştir', bagh: 'Savaş Çantası', bags: 'Roket ve Bomba hep yanında. Yanına 4 özel eşya daha seç.', bagn: '{n}/4 seçildi', always: 'hep yanında', ok: 'Tamam', learn: '🎓 Oyunu Öğren',
+  fh: 'İlk kez mi oynuyorsun?', fp: '1 dakikalık eğitimle oyunu adım adım öğren. Sonra gerçek maça geçersin.', fyes: '🎓 Öğren', fno: 'Direkt oyna',
+  th: 'Tebrikler, hazırsın! 🎉', tp: 'Artık yürümeyi, nişan almayı ve ateş etmeyi biliyorsun. +2 ⭐ hediye!', tplay: 'Gerçek maça başla', tmenu: 'Ana menü', next: 'Devam', step: 'Adım {a}/{b}',
+  hint2: '◀ ▶ yürü · 👆 sürükle: nişan · ATEŞ\'e basılı tut',
+  tut: [
+    ['Bu senin hayvanın! Karşıdaki at bir kukla. Onu yenmeyi öğreneceğiz.', 'next'],
+    ['◀ ▶ tuşlarına basılı tutarak biraz yürü.', 'walk'],
+    ['⤴ tuşuna bas ve zıpla!', 'jump'],
+    ['Parmağını ekranda sürükle. Nişangah (beyaz halka) parmağını takip eder. Kuklaya doğru çevir.', 'aim'],
+    ['ATEŞ\'e basılı tut, güç dolsun, sonra bırak! Noktalı çizgi atışın gideceği yolu gösterir.', 'fire'],
+    ['Süper! Sıran bitince sıra rakibe geçer, sonra tekrar sana gelir. Yukarıdaki rüzgar göstergesi roketi iter.', 'back'],
+    ['Silah düğmesine bas ve 💣 Bomba\'yı seç.', 'bomb'],
+    ['Bomba seker ve 3 saniye sonra patlar. Kuklanın yanına at!', 'firebomb'],
+    ['Harika! Şimdi kuklayı yen. İstediğin silahı kullan. Suya düşürmek de sayılır!', 'end'],
+  ] });
+Object.assign(T.en, {
+  bag: 'Your bag', change: 'Change', bagh: 'Battle Bag', bags: 'Rocket and Bomb are always with you. Pick 4 special items.', bagn: '{n}/4 picked', always: 'always', ok: 'Done', learn: '🎓 Learn to Play',
+  fh: 'First time playing?', fp: 'Learn the game step by step in 1 minute, then jump into a real battle.', fyes: '🎓 Learn', fno: 'Just play',
+  th: 'Well done, you are ready! 🎉', tp: 'You can walk, aim and fire now. +2 ⭐ as a gift!', tplay: 'Start a real battle', tmenu: 'Main menu', next: 'Next', step: 'Step {a}/{b}',
+  hint2: '◀ ▶ walk · 👆 drag: aim · hold FIRE',
+  tut: [
+    ['This is your animal! The pony over there is a dummy. Let\'s learn how to beat it.', 'next'],
+    ['Hold ◀ ▶ to walk a little.', 'walk'],
+    ['Press ⤴ to jump!', 'jump'],
+    ['Drag your finger on the screen. The aim ring follows it. Point it at the dummy.', 'aim'],
+    ['Hold FIRE to build power, then let go! The dotted line shows where the shot goes.', 'fire'],
+    ['Great! After your shot the turn passes to the other side, then comes back. The wind meter at the top pushes rockets.', 'back'],
+    ['Tap the weapon button and pick 💣 Bomb.', 'bomb'],
+    ['The bomb bounces and blows up after 3 seconds. Throw it next to the dummy!', 'firebomb'],
+    ['Awesome! Now beat the dummy. Use any weapon. Knocking it into the water counts too!', 'end'],
+  ] });
 const lang = (pofGet('lang') || (navigator.language || 'tr').slice(0, 2)) === 'en' ? 'en' : 'tr';
 const t = (k, v) => { let s = T[lang][k]; if (s == null) s = T.tr[k] ?? k; if (v) for (const n in v) s = s.split('{' + n + '}').join(v[n]); return s; };
 document.documentElement.lang = lang;
@@ -461,10 +524,32 @@ const modelsP = Promise.all(SPECIES.map(s => new Promise(res => loader.load('/mo
 function makeAnimal(sp){
   const M = MODELS[sp] || MODELS.tilki;
   const outer = new THREE.Group(), inner = new THREE.Group();
-  if (M){ const m = SkeletonUtils.clone(M.root); m.position.copy(M.off); const wrap = new THREE.Group(); wrap.add(m); wrap.scale.setScalar(M.k); inner.add(wrap); }
+  const mats = [];
+  if (M){
+    const m = SkeletonUtils.clone(M.root); m.position.copy(M.off);
+    // her hayvanın kendi malzemesi olsun ki vurulunca sadece o kızarsın
+    m.traverse(o => { if (o.isMesh && o.material){ o.material = o.material.clone(); if (o.material.emissive) mats.push(o.material); } });
+    const wrap = new THREE.Group(); wrap.add(m); wrap.scale.setScalar(M.k); inner.add(wrap);
+  }
   else inner.add(new THREE.Mesh(new THREE.SphereGeometry(12, 16, 12), new THREE.MeshStandardMaterial({ color: '#f80' })));
-  outer.add(inner); outer.userData.inner = inner;
+  // gölge
+  const sh = new THREE.Mesh(new THREE.CircleGeometry(1, 20), new THREE.MeshBasicMaterial({ color: '#000000', transparent: true, opacity: .18, depthWrite: false }));
+  sh.scale.set(13, 3, 1); sh.position.z = -14; outer.add(sh);
+  outer.add(inner); outer.userData.inner = inner; outer.userData.mats = mats; outer.userData.shadow = sh;
   return outer;
+}
+// emojiden doku: elde tutulan silah ve göstergeler için
+const emojiTex = {};
+function emojiSprite(e, size){
+  if (!emojiTex[e]){ const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d'); x.font = '104px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.fillText(e, 64, 72); emojiTex[e] = new THREE.CanvasTexture(c); emojiTex[e].colorSpace = THREE.SRGBColorSpace; }
+  const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex[e], depthWrite: false })); sp.scale.set(size, size, 1); sp.renderOrder = 25; return sp;
+}
+const heldObj = new THREE.Group(); heldObj.renderOrder = 25; scene.add(heldObj); let heldKind = null;
+function setHeld(kind){
+  if (heldKind === kind) return; heldKind = kind; heldObj.clear();
+  if (!kind) return;
+  const W_ = WEAP.find(w => w.id === kind); if (!W_) return;
+  const sp = emojiSprite(W_.e, 20); heldObj.add(sp);
 }
 
 /* ---------------- parçacıklar ---------------- */
@@ -582,7 +667,28 @@ let me = Object.assign({ name: 'Oyuncu', sp: 'tavsan' }, store.get('me', {}));
 let stars = store.get('stars', 0);
 const unlockedSp = () => SPECIES.filter(s => stars >= s.need).map(s => s.id);
 if (!unlockedSp().includes(me.sp)) me.sp = 'tavsan';
+const SPECIAL = ['parcali', 'cift', 'sopa', 'mayin', 'hava', 'isinla', 'kanca'];
+let loadout = store.get('lo', ['parcali', 'hava', 'isinla', 'kanca']).filter(k => SPECIAL.includes(k)).slice(0, 4);
+const wEmoji = id => (WEAP.find(w => w.id === id) || {}).e || '';
+function buildBag(){
+  $('#bagi').innerHTML = ['roket', 'bomba'].map(k => `<span class="fix" title="${t('w')[k]}">${wEmoji(k)}</span>`).join('') + loadout.map(k => `<span title="${t('w')[k]}">${wEmoji(k)}</span>`).join('');
+  $('#bgrid').innerHTML = ['roket', 'bomba'].map(k => `<div class="bi on fix"><i>${wEmoji(k)}</i><span>${t('w')[k]}<small>${t('wd')[k]} · ${t('always')}</small></span></div>`).join('') +
+    SPECIAL.map(k => `<button class="bi ${loadout.includes(k) ? 'on' : ''}" data-k="${k}"><i>${wEmoji(k)}</i><span>${t('w')[k]}<small>${t('wd')[k]}</small></span></button>`).join('');
+  $('#bcount').textContent = t('bagn', { n: loadout.length });
+  document.querySelectorAll('#bgrid button.bi').forEach(b => b.onclick = () => {
+    const k = b.dataset.k; audio();
+    if (loadout.includes(k)) loadout = loadout.filter(q => q !== k);
+    else if (loadout.length < 4) loadout.push(k); else { loadout.shift(); loadout.push(k); }
+    sfx.pick(); store.set('lo', loadout); buildBag();
+  });
+}
+$('#bagbtn').onclick = () => { audio(); buildBag(); $('#bagc').classList.remove('hidden'); };
+$('#bagok').onclick = () => { while (loadout.length < 4){ const f = SPECIAL.find(k => !loadout.includes(k)); loadout.push(f); } store.set('lo', loadout); buildBag(); $('#bagc').classList.add('hidden'); };
 function buildLobby(){
+  $('#bagl').textContent = t('bag'); $('#bagbtn').textContent = t('change'); $('#bagh').textContent = t('bagh'); $('#bags').textContent = t('bags'); $('#bagok').textContent = t('ok'); $('#learn').textContent = t('learn');
+  $('#fh').textContent = t('fh'); $('#fp').textContent = t('fp'); $('#fyes').textContent = t('fyes'); $('#fno').textContent = t('fno');
+  $('#th').textContent = t('th'); $('#tp').textContent = t('tp'); $('#tplay').textContent = t('tplay'); $('#tmenu').textContent = t('tmenu'); $('#cnext').textContent = t('next');
+  buildBag();
   $('#logot').innerHTML = lang === 'en' ? 'Paw<br>Brawl' : 'Pati<br>Savaşı'; document.title = lang === 'en' ? 'Paw Brawl' : 'Pati Savaşı';
   $('#tagline').textContent = t('tag'); $('#back').textContent = t('back'); $('#play').textContent = t('play'); $('#create').textContent = t('create'); $('#showjoin').textContent = t('withcode'); $('#joinbtn').textContent = t('join'); $('#pickt').textContent = t('pick');
   $('#starpill').textContent = '⭐ ' + stars;
@@ -618,7 +724,13 @@ let ws = null;
 const urlCode = new URLSearchParams(location.search).get('oda');
 if (urlCode){ $('#joinrow').classList.remove('hidden'); $('#code').value = urlCode.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
 function showErr(k){ const e = $('#err'); e.textContent = t(k); e.classList.remove('hidden'); setTimeout(() => e.classList.add('hidden'), 3500); }
-$('#play').onclick = () => start({});
+$('#play').onclick = () => { if (!store.get('tutDone', false)){ audio(); $('#firstc').classList.remove('hidden'); return; } start({}); };
+$('#fyes').onclick = () => { $('#firstc').classList.add('hidden'); startTut(); };
+$('#fno').onclick = () => { $('#firstc').classList.add('hidden'); store.set('tutDone', true); start({}); };
+$('#learn').onclick = () => startTut();
+$('#tplay').onclick = () => { location.href = location.pathname + '?go=1'; };
+$('#tmenu').onclick = () => { location.href = location.pathname; };
+if (new URLSearchParams(location.search).get('go')) { history.replaceState(null, '', location.pathname); modelsP.then(() => start({})); }
 $('#create').onclick = () => start({ create: true });
 $('#showjoin').onclick = () => { $('#joinrow').classList.toggle('hidden'); if (!$('#joinrow').classList.contains('hidden')) $('#code').focus(); };
 $('#code').oninput = () => { $('#code').value = $('#code').value.toUpperCase().replace(/[^A-Z]/g, ''); };
@@ -636,7 +748,7 @@ async function start(opts){
   $('#loading').textContent = t('connecting'); $('#loading').classList.remove('hidden');
   const slow = setTimeout(() => { $('#loading').textContent = t('waking'); }, 3500);
   ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', game: 'war', name: me.name, sp: me.sp, ...opts }));
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', game: 'war', name: me.name, sp: me.sp, lo: loadout, ...opts }));
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m, slow); };
   ws.onclose = () => { clearTimeout(slow); $('#loading').classList.add('hidden'); $('#play').disabled = $('#create').disabled = false; if (inGame) $('#conn').classList.remove('hidden'); else showErr('lost'); inGame = false; };
 }
@@ -657,7 +769,15 @@ function onMsg(m, slow){
   }
   if (m.t === 'roster'){ hostId = m.host ?? null; roster = m.list; updateWait(true); return; }
   if (m.t === 'wr'){ newRound(m); return; }
-  if (m.t === 'end'){ phase = 'break'; showEnd(m.res, m.next); return; }
+  if (m.t === 'end'){
+    phase = 'break';
+    // önce kazanan takım dans eder, sonra sonuç kartı
+    const win = m.res.find(r => r.win);
+    if (win) for (const w of worms.values()) if (w.team === win.team && w.st){ w.win = true; camFollow = { x: w.x, y: w.y - 30, t: 3 }; }
+    if (win){ flash(win.pid === myId ? t('youWin') : t('win', { a: win.name }), '', 2600); if (win.pid === myId) sfx.win(); }
+    if (tut.on){ setTimeout(() => tutDone(), 1800); return; }
+    setTimeout(() => showEnd(m.res, m.next - 3), win ? 2800 : 0); return;
+  }
   if (m.t === 's') onState(m);
 }
 let roster = [];
@@ -733,14 +853,14 @@ function onEvent(e){
     crater(e.x, e.y, e.r); paint(e.x - e.r - 10, e.y - e.r - 26, e.x + e.r + 10, e.y + e.r + 10);
     explosionFx(e.x, e.y, e.r); sfx.boom(e.r > 44); shake = Math.min(14, e.r * .25); camFollow = { x: e.x, y: e.y, t: 1.2 };
   } else if (e.k === 'puff'){ crater(e.x, e.y, e.r); paint(e.x - e.r - 10, e.y - e.r - 26, e.x + e.r + 10, e.y + e.r + 10); for (let i = 0; i < 8; i++) spawn(e.x, e.y, (Math.random() - .5) * 200, -Math.random() * 200, 2 + Math.random() * 2, soilColor(), .8, 600, 0); }
-  else if (e.k === 'dmg'){ const w = worms.get(e.id); if (w){ floatText(w.x, w.y - 44, '-' + e.n, 'dmg'); w.hurtT = .5; sfx.hurt(); } }
+  else if (e.k === 'dmg'){ const w = worms.get(e.id); if (w){ floatText(w.x, w.y - 44, '-' + e.n, 'dmg'); w.hurtT = .6; w.hitSpin = 1; sfx.hurt(); } }
   else if (e.k === 'die'){ const w = worms.get(e.id); if (w){ feed(t('died', { a: w.name })); makeGrave(w.x, w.y, (teams[w.team] || {}).color || '#fff'); for (let i = 0; i < 20; i++) spawn(w.x, w.y - 14, (Math.random() - .5) * 300, -Math.random() * 260, 3 + Math.random() * 3, (teams[w.team] || {}).color || '#fff', .9, 400); } }
-  else if (e.k === 'drown'){ const w = worms.get(e.id); if (w){ feed(t('drown', { a: w.name })); splashFx(w.x, waterLevel); sfx.splash(); } }
+  else if (e.k === 'drown'){ const w = worms.get(e.id); if (w){ feed(t('drown', { a: w.name })); splashFx(w.x, waterLevel); sfx.splash(); w.sinkT = 1.6; w.y = Math.min(w.y, waterLevel); } }
   else if (e.k === 'splash'){ splashFx(e.x, e.y); sfx.splash(); }
-  else if (e.k === 'fire'){ if (e.w === 'cift') sfx.shot(); else if (e.w !== 'sopa') sfx.fire(); const w = worms.get(e.id); if (w){ w.squash = .25; } }
+  else if (e.k === 'fire'){ if (e.w === 'cift') sfx.shot(); else if (e.w !== 'sopa') sfx.fire(); const w = worms.get(e.id); if (w){ w.throwT = .4; if (w.team === myTeam) tut.fired = e.w; } }
   else if (e.k === 'shot'){ addShotLine(e.x0, e.y0, e.x, e.y); }
   else if (e.k === 'bat'){ sfx.bat(); const w = worms.get(e.id); if (w) w.swing = .35; }
-  else if (e.k === 'jump'){ const w = worms.get(e.id); if (w){ sfx.jump(); if (e.b) w.spin = 1; } }
+  else if (e.k === 'jump'){ const w = worms.get(e.id); if (w){ sfx.jump(); w.crouch = .12; if (e.b) w.spin = 1; if (w.team === myTeam) tut.jumped = true; } }
   else if (e.k === 'bounce'){ sfx.bounce(); }
   else if (e.k === 'thud'){ const w = worms.get(e.id); if (w) w.squash = .4; }
   else if (e.k === 'beep'){ sfx.beep(); }
@@ -777,7 +897,7 @@ function showEnd(res, next){
   $('#endh').textContent = mineR && mineR.win ? t('youWin') : winner ? t('win', { a: winner.pid === myId ? t('you') : winner.name }) : t('over');
   $('#res').innerHTML = res.map((r, i) => `<li class="${r.pid === myId ? 'me' : ''}"><span class="rk">${r.win ? '🏆' : i + 1}</span><span>${(SPECIES.find(s => s.id === r.sp) || {}).e || ''}</span><span class="n">${esc(r.pid === myId ? t('you') : r.name)} <small style="color:var(--muted)">· ${r.kills} KO</small></span><span class="s">${r.score}</span></li>`).join('');
   const before = stars;
-  if (mineR){ stars += mineR.stars; store.set('stars', stars); $('#earn').textContent = t('earn', { n: mineR.stars, t: stars }); if (mineR.win) sfx.win(); } else $('#earn').textContent = '';
+  if (mineR){ stars += mineR.stars; store.set('stars', stars); $('#earn').textContent = t('earn', { n: mineR.stars, t: stars }); } else $('#earn').textContent = '';
   const nextSp = SPECIES.find(s => s.need > stars), newly = SPECIES.find(s => s.need > before && s.need <= stars);
   if (newly) $('#unlock').textContent = t('unlocked', { e: newly.e, a: t('sp')[newly.id] });
   else if (nextSp) $('#unlock').textContent = t('unlockNext', { e: nextSp.e, a: t('sp')[nextSp.id] }) + ` (${stars}/${nextSp.need} ⭐)`;
@@ -800,6 +920,9 @@ const crossMark = new THREE.Group();
 crossMark.renderOrder = 30; crossMark.visible = false; scene.add(crossMark);
 const dotsGeo = new THREE.CircleGeometry(1.6, 8);
 const aimDots = new THREE.InstancedMesh(dotsGeo, new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .8, depthWrite: false }), 10); aimDots.frustumCulled = false; aimDots.renderOrder = 29; scene.add(aimDots);
+const TRAJ_N = 26;
+const trajDots = new THREE.InstancedMesh(new THREE.CircleGeometry(2.2, 10), new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .75, depthWrite: false }), TRAJ_N); trajDots.frustumCulled = false; trajDots.renderOrder = 29; trajDots.visible = false; scene.add(trajDots);
+const SPEED = { roket: 880, bomba: 600, parcali: 600 };
 const powerArc = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ color: '#ffcf3f', transparent: true, depthWrite: false })); powerArc.renderOrder = 28; scene.add(powerArc);
 
 const mine = () => turnTeam >= 0 && teams[turnTeam] && teams[turnTeam].pid === myId && phase === 'play';
@@ -823,11 +946,10 @@ function holdBtn(el, on, off){
 holdBtn($('#bl'), () => { held.l = 1; sendIn(); }, () => { held.l = 0; sendIn(); });
 holdBtn($('#br'), () => { held.r = 1; sendIn(); }, () => { held.r = 0; sendIn(); });
 holdBtn($('#bj'), () => send({ t: 'jump', b: 0 }));
-holdBtn($('#bb'), () => send({ t: 'jump', b: 1 }));
 holdBtn($('#fire'), () => { if (!canFire()) return; if (WTGT[aim.w] || aim.w === 'sopa' || aim.w === 'cift' || aim.w === 'mayin' || aim.w === 'kanca'){ charge = 1; doFire(); return; } charging = true; charge = 0; }, () => { if (charging) doFire(); });
 $('#wbtn').onclick = () => { audio(); buildWPanel(); $('#wpanel').classList.toggle('hidden'); };
 function buildWPanel(){
-  $('#wpanel').innerHTML = WEAP.map(w => { const n = ammo[w.id]; return `<button class="wp ${aim.w === w.id ? 'on' : ''}" data-w="${w.id}" ${n === 0 ? 'disabled' : ''}><i>${w.e}</i>${t('w')[w.id]}<small>${n == null || n < 0 ? '∞' : '×' + n} · ${t('wd')[w.id]}</small></button>`; }).join('') + `<button class="wp skip" data-w="skip"><i>⏭️</i>${t('w').skip}</button>`;
+  $('#wpanel').innerHTML = WEAP.filter(w => ammo[w.id] !== 0).map(w => { const n = ammo[w.id]; return `<button class="wp ${aim.w === w.id ? 'on' : ''}" data-w="${w.id}" ${n === 0 ? 'disabled' : ''}><i>${w.e}</i>${t('w')[w.id]}<small>${n == null || n < 0 ? '∞' : '×' + n} · ${t('wd')[w.id]}</small></button>`; }).join('') + `<button class="wp skip" data-w="skip"><i>⏭️</i>${t('w').skip}</button>`;
   document.querySelectorAll('.wp').forEach(b => b.onclick = () => {
     const w = b.dataset.w; $('#wpanel').classList.add('hidden');
     if (w === 'skip'){ send({ t: 'skip' }); return; }
@@ -836,7 +958,7 @@ function buildWPanel(){
   });
 }
 function updateWeaponUi(){
-  const W_ = WEAP.find(w => w.id === aim.w); $('#wicon').textContent = W_.e; const n = ammo[aim.w]; $('#wammo').textContent = n == null || n < 0 ? '∞' : n;
+  const W_ = WEAP.find(w => w.id === aim.w); $('#wicon').textContent = W_.e; $('#wname').textContent = t('w')[aim.w]; const n = ammo[aim.w]; $('#wammo').textContent = n == null || n < 0 ? '∞' : n;
   const fz = aim.w === 'bomba' || aim.w === 'parcali';
   $('#fuse').classList.toggle('hidden', !fz);
   if (fz) $('#fuse').innerHTML = [1, 2, 3, 4, 5].map(n_ => `<button class="${n_ === aim.fuse ? 'on' : ''}" data-f="${n_}">${n_}s</button>`).join('');
@@ -933,11 +1055,17 @@ function frame(now){
     if (charging){ charge = Math.min(1, charge + dt / 1.4); sendAim(); if (charge >= 1) doFire(); }
   } else { charging = false; }
   // hayvanlar
+  heldObj.visible = false;
   for (const w of worms.values()){
     const o = w.obj, inner = o.userData.inner;
     if (w.sx == null){ o.visible = false; w.tag.style.display = 'none'; continue; }
     const dead = !w.st;
-    if (dead){ o.visible = false; w.tag.style.display = 'none'; continue; }
+    if (dead){
+      // suya düşen yavaşça batar
+      if (w.sinkT > 0){ w.sinkT -= dt; o.visible = true; w.y += dt * 30; o.position.set(w.x, -w.y, 0); o.userData.inner.rotation.z += dt * 2; if (Math.random() < .3) spawn(w.x + (Math.random() - .5) * 10, w.y - 10, 0, -60, 2 + Math.random() * 2, '#dff8ff', .6, -80); }
+      else o.visible = false;
+      w.tag.style.display = 'none'; continue;
+    }
     const k = 1 - Math.pow(.0004, dt);
     const ox = w.x; w.x = lerp(w.x, w.sx, k); w.y = lerp(w.y, w.sy, k);
     if (Math.hypot(w.sx - w.x, w.sy - w.y) > 80){ w.x = w.sx; w.y = w.sy; }
@@ -946,15 +1074,48 @@ function frame(now){
     o.visible = true; o.position.set(w.x, -w.y, 0);
     // yöne dönme (3/4 görünüm)
     let face = w.face;
-    if (w.id === turnWid && !moving){ const a_ = mine() ? aim.a : (cur ? cur.a : 0); face = Math.cos(a_) >= 0 ? 1 : -1; }
-    const tgtYaw = face * 1.05; w.yaw = lerp(w.yaw, tgtYaw, 1 - Math.pow(.001, dt)); o.rotation.y = w.yaw;
-    // takla, hava eğimi, yürüme sallanması, ezilme
-    if (w.spin > 0){ w.spin = Math.max(0, w.spin - dt * 1.5); inner.rotation.z = -face * (1 - w.spin) * Math.PI * 2; } else inner.rotation.z = w.st === 2 ? clamp((w.sx - w.x) * -.02, -.5, .5) : Math.sin(w.walkT) * .08;
-    inner.position.y = moving ? Math.abs(Math.sin(w.walkT)) * 3 : 0;
-    w.squash = Math.max(0, w.squash - dt * 1.6); w.hurtT = Math.max(0, w.hurtT - dt);
-    const br = 1 + Math.sin(now / 320 + w.id) * .015 - w.squash * .4;
-    inner.scale.set(1 / Math.sqrt(br) + (w.hurtT > 0 ? Math.sin(now / 30) * .06 : 0), br, 1 / Math.sqrt(br));
-    if (w.swing > 0){ w.swing -= dt; inner.rotation.z = -face * Math.sin((.35 - w.swing) / .35 * Math.PI) * .9; }
+    const isCur = w.id === turnWid && phase === 'play';
+    if (isCur && !moving){ const a_ = mine() ? aim.a : (cur ? cur.a : 0); face = Math.cos(a_) >= 0 ? 1 : -1; }
+    const tgtYaw = face * (isCur ? .9 : 1.05) + (!moving && !isCur ? Math.sin(now / 1700 + w.id * 2) * .35 : 0);
+    w.yaw = lerp(w.yaw, tgtYaw, 1 - Math.pow(.002, dt)); o.rotation.y = w.yaw;
+    // dikey hız (zıplama gerilmesi ve iniş ezilmesi için)
+    const vy = (w.y - (w.py ?? w.y)) / Math.max(dt, 1e-3); w.py = w.y;
+    if (w.prevSt === 2 && w.st === 1){ w.squash = .45; for (let i = 0; i < 6; i++) spawn(w.x + (Math.random() - .5) * 16, w.y - 2, (Math.random() - .5) * 60, -Math.random() * 40, 2.5, '#ffffff', .4, 60); }
+    w.prevSt = w.st;
+    w.squash = Math.max(0, w.squash - dt * 2.2); w.hurtT = Math.max(0, w.hurtT - dt); w.throwT = Math.max(0, (w.throwT || 0) - dt); w.crouch = Math.max(0, (w.crouch || 0) - dt);
+    let rotZ = 0, posY = 0, sx_ = 1, sy_ = 1;
+    if (w.win){                                   // zafer dansı
+      const tt = now / 1000 + w.id; posY = Math.abs(Math.sin(tt * 5)) * 12; rotZ = Math.sin(tt * 2.5) * .35; o.rotation.y = Math.sin(tt * 2) * 1.4;
+      sy_ = 1 + Math.sin(tt * 10) * .05;
+    } else if (w.spin > 0){ w.spin = Math.max(0, w.spin - dt * 1.6); rotZ = -face * (1 - w.spin) * Math.PI * 2; }
+    else if (w.st === 2){                         // havada: hıza göre eğil, yükselirken uzan
+      rotZ = clamp((w.sx - w.x) * -.025, -.6, .6) + (w.hitSpin ? (w.hitSpin -= dt * 0, Math.sin(now / 70) * .5) : 0);
+      const st_ = clamp(-vy / 900, -.2, .25); sy_ = 1 + st_; sx_ = 1 - st_ * .6;
+    } else if (moving){                           // yürüme: sallanarak zıplar
+      posY = Math.abs(Math.sin(w.walkT)) * 4; rotZ = Math.sin(w.walkT) * .14; sy_ = 1 + Math.sin(w.walkT * 2) * .04;
+    } else {                                      // bekleme: nefes, ara sıra küçük sekme
+      const br = Math.sin(now / 420 + w.id); sy_ = 1 + br * .025; sx_ = 1 - br * .012;
+      if (isCur && turnSub === 0) posY = Math.abs(Math.sin(now / 300)) * 1.5;
+    }
+    if (w.st !== 2) w.hitSpin = 0;
+    if (w.crouch > 0){ const c = w.crouch / .12; sy_ *= 1 - .25 * c; sx_ *= 1 + .15 * c; }
+    if (w.squash > 0){ sy_ *= 1 - w.squash * .5; sx_ *= 1 + w.squash * .35; }
+    if (w.throwT > 0){ const f = 1 - w.throwT / .4; rotZ += face * (f < .35 ? f / .35 * .35 : -(1 - (f - .35) / .65) * .5); }
+    if (w.swing > 0){ w.swing -= dt; rotZ = -face * Math.sin((.35 - w.swing) / .35 * Math.PI) * .9; }
+    if (w.hurtT > 0){ sx_ += Math.sin(now / 25) * .07; }
+    inner.rotation.z = rotZ; inner.position.y = posY; inner.scale.set(sx_, sy_, sx_);
+    // vurulunca kırmızı parlama
+    const hot = w.hurtT > 0 ? w.hurtT / .6 : 0;
+    if (hot !== w.hotShown){ w.hotShown = hot; for (const m of o.userData.mats){ m.emissive.setRGB(hot * .9, hot * .1, hot * .1); } }
+    o.userData.shadow.visible = w.st === 1; o.userData.shadow.position.y = -posY * 0;
+    // elde tutulan silah: sıradaki hayvan, nişan yönünde
+    if (isCur && turnSub === 0 && !w.win){
+      const wk = mine() ? aim.w : (cur ? cur.w : 'roket'), a_ = mine() ? aim.a : (cur ? cur.a : 0);
+      setHeld(w.throwT > 0 ? null : wk);
+      heldObj.position.set(w.x + Math.cos(a_) * 17, -(w.y - 15 + Math.sin(a_) * 17) + posY, 26);
+      if (heldObj.children[0]) heldObj.children[0].material.rotation = -a_ + 2.36;
+      heldObj.visible = true;
+    }
     // isim etiketi
     w.shownHp = Math.round(lerp(w.shownHp, w.hp, .2));
     const [sx, sy] = toScreen(w.x, w.y - 36);
@@ -989,6 +1150,19 @@ function frame(now){
     aimDots.count = 10; aimDots.instanceMatrix.needsUpdate = true; aimDots.visible = true;
     powerArc.visible = c_ > 0.01; if (c_ > 0.01){ const L = 18 + c_ * 58; powerArc.scale.set(L, 3 + c_ * 5, 1); powerArc.position.set(cx + Math.cos(a_) * (14 + L / 2), -(cy + Math.sin(a_) * (14 + L / 2)), 28); powerArc.rotation.z = -a_; powerArc.material.color.setHSL(.15 - c_ * .15, 1, .55); }
   } else { crossMark.visible = false; aimDots.visible = false; powerArc.visible = false; }
+  // atış yolu önizlemesi: sadece kendi sıranda, rüzgarsız; gerçek oyunda kısa iz, eğitimde tam yol
+  trajDots.visible = false;
+  if (showAim && mine() && SPEED[aim.w]){
+    const p_ = charge > .01 ? charge : .6, sp = SPEED[aim.w] * p_;
+    let x = cw.x + Math.cos(aim.a) * 16, y = cw.y - 13 + Math.sin(aim.a) * 16, vx = Math.cos(aim.a) * sp, vy = Math.sin(aim.a) * sp, n = 0;
+    const T_MAX = tut.on ? 4 : .55, step = 1 / 60;
+    for (let tt = 0, k = 0; tt < T_MAX && n < TRAJ_N; tt += step, k++){
+      vy += 500 * step; x += vx * step; y += vy * step;
+      if (x < 0 || x >= WW || y >= waterShown || (y > 0 && mask[(y | 0) * WW + (x | 0)])) break;
+      if (k % (tut.on ? 7 : 2) === 1){ _m.makeScale(1 - n / TRAJ_N * .5, 1 - n / TRAJ_N * .5, 1); _m.setPosition(x, -y, 29); trajDots.setMatrixAt(n++, _m); }
+    }
+    trajDots.count = n; trajDots.instanceMatrix.needsUpdate = true; trajDots.visible = n > 0; trajDots.material.opacity = charge > .01 ? .85 : .45;
+  }
   targetMark.visible = !!(target && mine()); if (target){ targetMark.position.set(target.x, -target.y, 35); targetMark.rotation.z = now / 400; }
   // su, bulutlar
   waveWater(now);
@@ -1018,14 +1192,14 @@ requestAnimationFrame(frame);
 function updateHud(now){
   const myT = mine();
   $('#ctl').classList.toggle('off', !(myT && turnSub < 2));
-  $('#bj').style.visibility = $('#bb').style.visibility = turnSub < 2 ? '' : 'hidden';
+  $('#bj').style.visibility = turnSub < 2 ? '' : 'hidden';
   $('#fire').style.opacity = turnSub === 0 ? 1 : .35;
   const T_ = teams[turnTeam];
   const who = $('#who');
   if (phase === 'play' && T_){ who.textContent = myT ? t('yourturn') : teamName(T_) + ' · ' + wname(turnWid); who.classList.toggle('mine', myT); who.style.color = myT ? '' : T_.color; }
   else { who.textContent = phase === 'intro' ? t('intro') : phase === 'wait' ? t('wait') : ''; who.style.color = ''; }
   const tm = $('#timer');
-  if (phase === 'play' && T_ && turnSub < 2){ tm.classList.remove('hidden'); tm.textContent = turnLeft; tm.classList.toggle('low', turnLeft <= 5); if (myT && turnLeft <= 5 && turnLeft !== lastSec && turnLeft > 0) sfx.tick(); lastSec = turnLeft; }
+  if (phase === 'play' && T_ && turnSub < 2 && !tut.on){ tm.classList.remove('hidden'); tm.textContent = turnLeft; tm.classList.toggle('low', turnLeft <= 5); if (myT && turnLeft <= 5 && turnLeft !== lastSec && turnLeft > 0) sfx.tick(); lastSec = turnLeft; }
   else tm.classList.add('hidden');
   const wf = $('#wfill'), wv = clamp(wind, -1, 1);
   wf.style.left = (wv < 0 ? 50 + wv * 50 : 50) + '%'; wf.style.width = Math.abs(wv) * 50 + '%';
@@ -1034,11 +1208,51 @@ function updateHud(now){
   if (myT){
     if (!ammoOk(aim.w)) { aim.w = 'roket'; updateWeaponUi(); }
     $('#wammo').textContent = ammo[aim.w] == null || ammo[aim.w] < 0 ? '∞' : ammo[aim.w];
-    $('#hint').textContent = turnSub === 1 ? t('retreat', { n: turnLeft }) : WTGT[aim.w] ? t('hintTarget') : (touch ? t('hintAim') : t('hintAimPc'));
+    $('#hint').textContent = turnSub === 1 ? t('retreat', { n: turnLeft }) : WTGT[aim.w] ? t('hintTarget') : (touch ? t('hint2') : t('hintAimPc'));
   } else $('#hint').textContent = '';
+  if (tut.on) $('#hint').textContent = '';
+  tutTick();
   if (!(updateHud._n = (updateHud._n || 0) + 1) % 10 || updateHud._n % 10 === 0) updateTeams();
 }
 
+/* ---------------- eğitim (Oyunu Öğren) ---------------- */
+const tut = { on: false, i: 0, entered: -1, x0: null, a0: null, jumped: false, fired: null, ok: false };
+function startTut(){ Object.assign(tut, { on: true, i: 0, entered: -1 }); start({ tut: true }); }
+function tutGlow(ids){ document.querySelectorAll('.glow').forEach(e => { if (!ids.includes('#' + e.id) && !(ids.includes('.wp-bomba') && e.dataset.w === 'bomba')) e.classList.remove('glow'); }); ids.forEach(q => { if (q === '.wp-bomba'){ const b = document.querySelector('.wp[data-w="bomba"]'); if (b) b.classList.add('glow'); } else { const e = $(q); if (e) e.classList.add('glow'); } }); }
+$('#cnext').onclick = () => { tut.ok = true; };
+function tutTick(){
+  const c = $('#coach');
+  if (!tut.on || !inGame || phase !== 'play'){ c.classList.add('hidden'); if (tut.on) tutGlow([]); return; }
+  const steps = t('tut'), [txt, ty] = steps[tut.i];
+  if (tut.entered !== tut.i){ tut.entered = tut.i; tut.x0 = tut.a0 = null; tut.jumped = false; tut.fired = null; tut.ok = false; c.classList.remove('pop'); void c.offsetWidth; c.classList.add('pop'); }
+  const my = mine() && turnSub === 0, me = worms.get(turnWid);
+  let done = false, btn = false, glow = [];
+  if (ty === 'next'){ btn = true; done = tut.ok; }
+  else if (ty === 'walk'){ glow = ['#bl', '#br']; if (my && me){ if (tut.x0 == null) tut.x0 = me.x; done = Math.abs(me.x - tut.x0) > 30; } }
+  else if (ty === 'jump'){ glow = ['#bj']; done = tut.jumped; }
+  else if (ty === 'aim'){ if (my){ if (tut.a0 == null){ tut.a0 = aim.a; tut.acc = 0; } tut.acc += Math.abs(aim.a - tut.a0); tut.a0 = aim.a; done = tut.acc > .45; } }
+  else if (ty === 'fire'){ glow = ['#fire']; if (aim.w !== 'roket' && my){ aim.w = 'roket'; updateWeaponUi(); } done = tut.fired === 'roket'; }
+  else if (ty === 'back'){ btn = my; done = my && tut.ok; }
+  else if (ty === 'bomb'){ glow = $('#wpanel').classList.contains('hidden') ? ['#wbtn'] : ['.wp-bomba']; done = aim.w === 'bomba'; }
+  else if (ty === 'firebomb'){ glow = ['#fire']; done = tut.fired === 'bomba'; }
+  if (!my && ty !== 'next' && ty !== 'back' && ty !== 'end') glow = [];
+  c.classList.remove('hidden'); c.classList.toggle('left', innerWidth > innerHeight && !$('#wpanel').classList.contains('hidden')); $('#rot').style.display = 'none';
+  $('#cst').textContent = t('step', { a: tut.i + 1, b: steps.length });
+  $('#ctx').textContent = txt;
+  $('#cnext').classList.toggle('hidden', !btn);
+  tutGlow(glow);
+  if (done && tut.i < steps.length - 1){ tut.i++; sfx.pick(); }
+}
+function tutDone(){
+  tut.on = false; tutGlow([]); $('#coach').classList.add('hidden');
+  store.set('tutDone', true);
+  if (!store.get('tutGift', false)){ stars += 2; store.set('stars', stars); store.set('tutGift', true); }
+  $('#tutc').classList.remove('hidden');
+}
+
+window.__worms = () => [...worms.values()].map(w => ({ x: w.x, y: w.y, team: w.team, st: w.st }));
+window.__tut = () => ({ ...tut });
+window.__setAim = a => { aim.a = a; sendAim(true); };
 window.__war = () => ({ phase, turnTeam, myTeam, mine: mine(), sub: turnSub, worms: worms.size, aim: aim.a, w: aim.w, alive: [...worms.values()].filter(w => w.st).length });
 window.__fire = (a, p, w) => { aim.a = a; aim.w = w || 'roket'; charge = p; doFire(); };
 </script>

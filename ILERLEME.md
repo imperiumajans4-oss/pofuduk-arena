@@ -16,4 +16,14 @@ Ada Savaşı'nın yerine geçti. Klasik sıra tabanlı 2D topçu oyunu mantığ�
 - [x] istemci, dokunmatik kontroller, lobi + hayvan seçimi, sonuç ekranı
 - [x] testler: masaüstü, iPhone yatay/dikey, Pixel, 2 kişilik özel oda tam maç (hata yok)
 - [x] canlıya alındı (main)
+
+## Pati v2 — anlaşılırlık (dal: pati-v2, 2026-11-27)
+ibrahim: "oyun çok karışık, oyunu öğren kısmı olsun, aracağımız nesneleri seçelim, animasyonlar olsun"
+- [x] Oyunu Öğren: 9 adımlı etkileşimli eğitim (ilk oyunda sorar, menüden tekrar açılır), kuklaya karşı düz harita (tohum 56), bitince +2 yıldız
+- [x] Savaş çantası: Roket+Bomba hep var, 4 özel eşya seçilir (pati-lo); silah paneli sadece eldekileri gösterir
+- [x] Animasyonlar: yürüme, nefes/etrafa bakma, zıplama (çömel/uzan/iniş), vurulma, fırlatma, sopa, zafer dansı, suya batma; elde silah
+- [x] Atış yolu önizlemesi (kendi sıranda kısa noktalı iz; eğitimde tam yol)
+- [x] Hata: oyuncunun zıplama/atış olayları sunucuda gönderilmeden siliniyordu (ses/animasyon kayboluyordu) — düzeltildi
+- [x] Telefonda silah paneli taşıyordu — düzeltildi
+- [ ] Sonra: ödüllü reklam (2x yıldız), kozmetik mağaza, reklam kaldırma (AdMob/IAP kancaları)
 - [ ] Sonra: 10 kişilik parkur yarışı (onaylı plan)

@@ -30,6 +30,38 @@ const WEAPONS = {
   kanca:   { ammo: 5, range: 340, free: 1 },
 };
 const START_AMMO = () => Object.fromEntries(Object.entries(WEAPONS).map(([k, w]) => [k, w.ammo]));
+// savaş çantası: roket ve bomba her zaman var, oyuncu 4 özel eşya seçer
+const BASIC = ['roket', 'bomba'], SPECIAL = ['parcali', 'cift', 'sopa', 'mayin', 'hava', 'isinla', 'kanca'], PICKS = 4;
+function cleanLoadout(lo) {
+  const out = [];
+  if (Array.isArray(lo)) for (const k of lo) if (SPECIAL.includes(k) && !out.includes(k) && out.length < PICKS) out.push(k);
+  while (out.length < PICKS) { const k = pick(SPECIAL.filter(q => !out.includes(q))); out.push(k); }
+  return out;
+}
+function ammoFor(lo) {
+  const a = START_AMMO();
+  for (const k of SPECIAL) if (!lo.includes(k)) a[k] = 0;
+  if (a.cift < 0 && lo.includes('cift')) a.cift = 3;
+  return a;
+}
+// eğitim haritası: düz ve boşluksuz bir bölgesi olan çayır haritası
+let TUT = null;
+function tutorialMap() {
+  if (TUT) return TUT;
+  for (let seed = 4; seed < 4000; seed += 4) {
+    const T = Terrain.generate(seed), m = T.mask;
+    const surf = x => { for (let y = 120; y < Terrain.WATER - 60; y++) if (m[y * W + x]) return y; return -1; };
+    for (let a = 300; a < W - 700; a += 40) {
+      let ok = true, ys = [];
+      for (let x = a; x <= a + 380; x += 4) { const y = surf(x); if (y < 0) { ok = false; break; } ys.push(y); }
+      if (!ok) continue;
+      if (Math.max(...ys) - Math.min(...ys) > 70) continue;
+      TUT = { seed, ax: a + 40, bx: a + 360 };
+      return TUT;
+    }
+  }
+  return TUT = { seed: 4, ax: 700, bx: 1000 };
+}
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = a => a[(Math.random() * a.length) | 0];
@@ -74,10 +106,10 @@ class WarRoom {
   }
   balanceBots() {
     const humans = this.humans(), bots = [...this.players.values()].filter(p => p.bot);
-    const want = humans === 0 || (!this.isPublic && !this.go) ? 0 : Math.max(0, MIN_TEAMS - humans);
+    const want = humans === 0 || (!this.isPublic && !this.go) ? 0 : this.tut ? 1 : Math.max(0, MIN_TEAMS - humans);
     for (let i = bots.length; i < want; i++) {
       const used = new Set([...this.players.values()].map(p => p.sp)), usedN = new Set([...this.players.values()].map(p => p.name));
-      const b = newPlayer({ name: BOT_TEAMS.find(n => !usedN.has(n)) || 'Bot', sp: pick(SPECIES.filter(s => !used.has(s))) }, null, true);
+      const b = newPlayer(this.tut ? { name: 'Kukla', sp: 'at' } : { name: BOT_TEAMS.find(n => !usedN.has(n)) || 'Bot', sp: pick(SPECIES.filter(s => !used.has(s))) }, null, true);
       this.addPlayer(b);
     }
     for (let i = want; i < bots.length; i++) this.players.delete(bots[i].id);
@@ -88,24 +120,27 @@ class WarRoom {
   startRound() {
     this.reset();
     this.seed = (Math.random() * 1e9) | 0;
+    if (this.tut) { const M = tutorialMap(); this.seed = M.seed; this.tutA = M.ax; this.tutB = M.bx; }
     const T = Terrain.generate(this.seed); this.mask = T.mask; this.theme = T.theme;
     const list = [...this.players.values()].slice(0, MAX_TEAMS);
     this.worms = new Map(); this.teams = [];
     const spots = this.spawnSpots(list.length * TEAM_SIZE + 10);
     const names = NAMES.slice().sort(() => Math.random() - 0.5);
     list.forEach((p, i) => {
-      const team = { idx: i, pid: p.id, bot: p.bot, name: p.name, sp: p.sp, color: TEAM_COLORS[i], worms: [], next: 0, ammo: START_AMMO(), dealt: 0, kills: 0 };
-      for (let k = 0; k < TEAM_SIZE; k++) {
-        const s = spots.shift() || { x: rnd(300, W - 300), y: 100 };
+      const lo = p.bot ? cleanLoadout([]) : cleanLoadout(p.lo);
+      const team = { idx: i, pid: p.id, bot: p.bot, name: p.name, sp: p.sp, color: TEAM_COLORS[i], worms: [], next: 0, ammo: ammoFor(lo), lo, dealt: 0, kills: 0 };
+      const size = this.tut ? 1 : TEAM_SIZE;
+      for (let k = 0; k < size; k++) {
+        const s = this.tut ? { x: p.bot ? this.tutB : this.tutA, y: this.surfaceY(p.bot ? this.tutB : this.tutA) } : (spots.shift() || { x: rnd(300, W - 300), y: 100 });
         const w = { id: uid++, team: i, name: names[(i * TEAM_SIZE + k) % names.length], x: s.x, y: s.y, vx: 0, vy: 0, hp: HP_MAX, face: s.x < W / 2 ? 1 : -1, st: 'a', dead: false };
         this.worms.set(w.id, w); team.worms.push(w.id);
       }
       this.teams.push(team);
     });
     // tehlikeler: patlayıcı variller ve mayınlar
-    for (let i = 0; i < 4; i++) { const s = spots.shift(); if (s) this.barrels.push({ id: uid++, x: s.x, y: s.y, hp: 1 }); }
-    for (let i = 0; i < 4; i++) { const s = spots.shift(); if (s) this.mines.push({ id: uid++, x: s.x, y: s.y, arm: 0, trig: -1, owner: -1 }); }
-    this.teamIdx = (Math.random() * this.teams.length) | 0;
+    if (!this.tut) for (let i = 0; i < 4; i++) { const s = spots.shift(); if (s) this.barrels.push({ id: uid++, x: s.x, y: s.y, hp: 1 }); }
+    if (!this.tut) for (let i = 0; i < 4; i++) { const s = spots.shift(); if (s) this.mines.push({ id: uid++, x: s.x, y: s.y, arm: 0, trig: -1, owner: -1 }); }
+    this.teamIdx = this.tut ? 1 : (Math.random() * this.teams.length) | 0;
     this.phase = 'intro'; this.t = INTRO;
     for (const p of this.players.values()) if (p.ws) this.sendRound(p.ws);
   }
@@ -129,6 +164,7 @@ class WarRoom {
     }
     return out.sort(() => Math.random() - 0.5);
   }
+  surfaceY(x) { for (let y = 60; y < this.water; y++) if (this.solid(x, y)) return y - 1; return 200; }
   solid(x, y) { x |= 0; y |= 0; if (x < 0 || x >= W || y < 0 || y >= H) return false; return this.mask[y * W + x] === 1; }
   carve(x, y, r) { Terrain.carve(this.mask, x, y, r); this.craters.push([r1(x), r1(y), r1(r)]); }
 
@@ -143,12 +179,13 @@ class WarRoom {
     const T = this.teams[idx];
     let wid = null;
     for (let k = 0; k < T.worms.length; k++) { const id = T.worms[(T.next + k) % T.worms.length]; if (!this.worms.get(id).dead) { wid = id; T.next = (T.next + k + 1) % T.worms.length; break; } }
-    this.wind = Math.random() < 0.15 ? 0 : r1(rnd(-1, 1));
-    if (this.elapsed > SD_TIME) { this.water -= 22; this.ev.push({ k: 'sd', wl: this.water }); }
-    this.turn = { team: idx, wid, t: TURN_TIME, sub: 'move', weapon: 'roket', aim: -0.7, shots: 0, resolveT: 0, bot: T.bot ? { think: rnd(1.4, 2.2) } : null, in: { l: 0, r: 0 } };
+    this.wind = this.tut ? 0 : Math.random() < 0.15 ? 0 : r1(rnd(-1, 1));
+    if (this.elapsed > SD_TIME && !this.tut) { this.water -= 22; this.ev.push({ k: 'sd', wl: this.water }); }
+    this.turn = { team: idx, wid, t: this.tut ? 999 : TURN_TIME, sub: 'move', weapon: 'roket', aim: -0.7, shots: 0, resolveT: 0, bot: T.bot ? { think: rnd(1.4, 2.2) } : null, in: { l: 0, r: 0 } };
     const w = this.worms.get(wid); this.turn.aim = w.face > 0 ? -0.6 : -Math.PI + 0.6;
     // ara sıra gökten paraşütlü kutu iner
-    if (Math.random() < 0.4) this.dropCrate();
+    if (this.tut) { if (T.bot) { this.turn.sub = 'resolve'; this.turn.bot = null; } }
+    else if (Math.random() < 0.4) this.dropCrate();
     this.ev.push({ k: 'turn', team: idx, wid, wind: this.wind });
   }
   dropCrate() {
@@ -263,7 +300,7 @@ class WarRoom {
 
   /* ---------- tek adım ---------- */
   step(dt) {
-    this.tick++; this.ev = [];
+    this.tick++; // olaylar (ev) burada silinmez: oyuncu mesajlarından gelen zıplama/atış olayları da gönderilsin
     if (this.phase === 'wait') {
       this.t -= dt;
       if (this.t <= 0 && this.humans() > 0 && (this.isPublic || this.go)) { this.balanceBots(); this.startRound(); }
@@ -278,6 +315,7 @@ class WarRoom {
       this.playStep(dt);
     }
     if (this.phase !== 'wait' && this.phase !== 'break' && (this.tick % 2 === 0 || this.ev.length)) this.sendState();
+    this.ev = [];
   }
   playStep(dt) {
     const U = this.turn; if (!U) return;
@@ -466,7 +504,7 @@ class WarRoom {
   }
 
   endRound() {
-    this.phase = 'break'; this.t = BREAK_TIME; this.turn = null;
+    this.phase = 'break'; this.t = this.tut ? 1e9 : BREAK_TIME; this.turn = null;
     const alive = this.aliveTeams();
     const res = this.teams.map(T => {
       const left = T.worms.filter(id => !this.worms.get(id).dead).length;
@@ -582,7 +620,7 @@ function botThink(room, w, U, dt) {
 
 /* ---------------- bağlantı ---------------- */
 function newPlayer(o, ws, bot) {
-  return { id: nextId++, ws, bot: !!bot, name: cleanName(o.name), sp: SPECIES.includes(o.sp) ? o.sp : pick(SPECIES) };
+  return { id: nextId++, ws, bot: !!bot, name: cleanName(o.name), sp: SPECIES.includes(o.sp) ? o.sp : pick(SPECIES), lo: cleanLoadout(o.lo) };
 }
 function findPublic() {
   for (const r of rooms.values()) if (r.isPublic && r.humans() < MAX_TEAMS && (r.phase === 'wait' || r.phase === 'break' || r.phase === 'intro' || r.humans() < 2)) return r;
@@ -591,7 +629,8 @@ function findPublic() {
 function attach(ws, m) {
   let room;
   const code = String(m.room || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-  if (m.create) { room = new WarRoom(makeCode(), false); rooms.set(room.code, room); }
+  if (m.tut) { room = new WarRoom(makeCode(), false); room.tut = true; room.go = true; rooms.set(room.code, room); }
+  else if (m.create) { room = new WarRoom(makeCode(), false); rooms.set(room.code, room); }
   else if (code) {
     room = rooms.get(code);
     if (!room) { ws.send(JSON.stringify({ t: 'err', e: 'noroom' })); return null; }
