@@ -473,6 +473,50 @@ function setStage(root, st){
   u.stage = st; u.baseEmissive = st >= 2 ? .1 + (st - 2) * .06 : 0;
   u.bodyMat.emissive.copy(u.col); u.bodyMat.emissiveIntensity = u.baseEmissive;
 }
+
+// ---- Tüy (kabuk tekniği): gövdenin etrafına üst üste ince kabuklar; her kabukta kılların sadece bir kısmı görünür ----
+const FUR_N = matchMedia('(pointer:coarse)').matches ? 12 : 16;
+const furVS = `
+  uniform float len; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
+  void main(){
+    float h = (float(gl_InstanceID) + 1.0) / ${FUR_N}.0; vH = h;
+    vec3 n = normalize(normal); vP = position;
+    float face = smoothstep(.45, .85, n.x) * smoothstep(-.75, -.2, n.y);   // yüzde kısa tüy
+    float L = len * (1.0 - face * .8);
+    vec3 p = position + n * h * L;
+    p.y -= h * h * L * .35;                                               // hafif sarkma
+    vec4 wp = modelMatrix * vec4(p, 1.0); vW = wp.xyz;
+    vN = normalize(mat3(modelMatrix) * n);
+    gl_Position = projectionMatrix * viewMatrix * wp;
+  }`;
+const furFS = `
+  uniform vec3 col; uniform vec3 emi; uniform float emiI; uniform float dens; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
+  float hash(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
+  void main(){
+    vec3 q = vP * dens; vec3 c = floor(q); vec3 f = fract(q) - .5;
+    float r = hash(c);                                   // bu kılın boyu
+    float d = length(f.xy + f.z * .3);
+    if (r < vH * .92 || d > (1.0 - vH) * .62 + .1) discard;
+    vec3 n = normalize(vN);
+    vec3 L = normalize(vec3(.4, .9, .5));
+    float dif = max(dot(n, L), 0.0) * .6 + .5;
+    vec3 V = normalize(cameraPosition - vW);
+    float rim = pow(1.0 - max(dot(n, V), 0.0), 2.5) * .45 * vH;
+    vec3 base = col * (.45 + .6 * vH);                   // dipte koyu, uçta açık (yumuşak gölge)
+    vec3 o = base * dif + rim * mix(col, vec3(1.0), .6) + emi * emiI;
+    gl_FragColor = vec4(o, 1.0);
+    #include <colorspace_fragment>
+  }`;
+function addFur(body, col, bodyMat, len = .16, dens = 34){
+  const u = { col: { value: col.clone() }, emi: { value: new THREE.Color() }, emiI: { value: 0 }, len: { value: len }, dens: { value: dens } };
+  const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: furVS, fragmentShader: furFS });
+  const fur = new THREE.InstancedMesh(body.geometry, mat, FUR_N);
+  fur.frustumCulled = false;
+  fur.onBeforeRender = () => { u.emi.value.copy(bodyMat.emissive); u.emiI.value = bodyMat.emissiveIntensity; };
+  body.add(fur);
+  bodyMat.color.copy(col).multiplyScalar(.5); bodyMat.sheen = 0; bodyMat.clearcoat = 0; bodyMat.roughness = .9;  // alttaki "deri" koyu kalsın
+  return fur;
+}
 function makePof(o){
   const root = new THREE.Group();
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#2b1a45', transparent: true, opacity: .28, depthWrite: false }));
@@ -482,6 +526,7 @@ function makePof(o){
   const col = new THREE.Color(o.color);
   const bodyMat = new THREE.MeshPhysicalMaterial({ color: col, roughness: .42, sheen: 1, sheenRoughness: .5, sheenColor: col.clone().lerp(new THREE.Color('#fff'), .6), clearcoat: .35, clearcoatRoughness: .4 });
   const body = new THREE.Mesh(G.body, bodyMat); body.position.y = 1; body.castShadow = true; sq.add(body);
+  const fur = addFur(body, col, bodyMat);
   const face = new THREE.Group(); face.position.y = 1; sq.add(face);
   const pupils = [];
   for (const s of [-1, 1]){
@@ -489,7 +534,7 @@ function makePof(o){
     const p = new THREE.Mesh(G.pupil, M.black); p.position.set(.98, .2, s * .3); p.scale.set(.5, 1.2, 1); face.add(p); pupils.push(p);
     const sh = new THREE.Mesh(G.shine, M.shine); sh.position.set(1.07, .3, s * .3 - .04); face.add(sh);
     const ch = new THREE.Mesh(G.cheek, M.cheek); ch.position.set(.86, -.12, s * .52); ch.lookAt(ch.position.clone().multiplyScalar(3)); face.add(ch);
-    if (o.eyes === 'sleepy'){ const l = new THREE.Mesh(G.lid, bodyMat); l.position.set(.83, .2, s * .3); l.scale.set(.66, 1.0, 1.1); l.rotation.z = -.35; face.add(l); }
+    if (o.eyes === 'sleepy'){ const l = new THREE.Mesh(G.lid, new THREE.MeshStandardMaterial({ color: col, roughness: .8 })); l.position.set(.83, .2, s * .3); l.scale.set(.66, 1.0, 1.1); l.rotation.z = -.35; face.add(l); }
     if (o.eyes === 'angry'){ const b = new THREE.Mesh(G.brow, M.black); b.position.set(.95, .52, s * .3); b.rotation.x = s * -.45; b.rotation.y = -.2; face.add(b); }
   }
   // ağız: küçük gülümseme
