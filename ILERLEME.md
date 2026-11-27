@@ -27,3 +27,12 @@ ibrahim: "oyun çok karışık, oyunu öğren kısmı olsun, aracağımız nesne
 - [x] Telefonda silah paneli taşıyordu — düzeltildi
 - [ ] Sonra: ödüllü reklam (2x yıldız), kozmetik mağaza, reklam kaldırma (AdMob/IAP kancaları)
 - [ ] Sonra: 10 kişilik parkur yarışı (onaylı plan)
+
+## Pofuduk v3 — büyük yenileme (dal: pofuduk-v3, 2026-11-27 akşam)
+ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, değişen ortamlar, rahatlatıcı meyve kesme, kaliteli grafik.
+- [x] Tüy: Pof gövdesine kabuk (shell) tekniğiyle tüy (index.html addFur; telefonda 12, bilgisayarda 16 kat)
+- [x] Yeni lobi: pastel gökyüzü, ortada büyük Pof, Oyna + kutucuklar (Pati Savaşı, Meyve Bahçesi, Arkadaşlar), alt sekmeler (Adalar, Görevler, Dolap, Mağaza)
+- [x] İlerleme: XP/seviye (pof-xp), 5 ada (cotton/candy/snow/autumn/night; pof-world) ortamı + uçuşan süsleri değiştirir; günlük 3 görev (pof-daily)
+- [x] Meyve Bahçesi (public/meyve.html): kaybetmesiz meyve kesme, çan sesleri, 25 meyvede 1 yıldız, görev
+- [x] Mağaza + reklam: Ads.rewarded / IAP.buy kancaları (window.PofNative ile mağaza sürümünde AdMob/IAP bağlanacak), şimdilik deneme reklamı
+- [ ] Sonra: Pati Savaşı sonuç ekranına 2x reklam, kozmetikleri mağazada göster, 10 kişilik parkur

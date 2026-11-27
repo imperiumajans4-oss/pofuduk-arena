@@ -87,7 +87,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   font-size:clamp(46px,9vw,72px);line-height:.9;color:#fff;letter-spacing:.01em;
   -webkit-text-stroke:9px var(--pink);paint-order:stroke fill;text-shadow:0 8px 0 var(--pinkd),0 16px 30px rgba(224,82,138,.35)}
 .logo small{white-space:nowrap;font:800 13px var(--body);letter-spacing:.32em;color:var(--ink-2);-webkit-text-stroke:0;text-shadow:none;margin-top:12px;background:rgba(255,255,255,.75);border-radius:999px;padding:4px 12px 4px 16px;display:inline-block}
-.nametag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(214px + var(--safe-b));display:flex;align-items:center;gap:6px;background:rgba(58,42,92,.78);color:#fff;font:800 17px var(--display);padding:5px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+.nametag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(254px + var(--safe-b));display:flex;align-items:center;gap:6px;background:rgba(58,42,92,.78);color:#fff;font:800 17px var(--display);padding:5px 14px;border-radius:999px;backdrop-filter:blur(6px)}
 .nametag svg{width:15px;height:15px;opacity:.8}
 .dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + var(--safe-b));width:min(420px,calc(100% - 28px));display:flex;flex-direction:column;gap:8px}
 .tiles{display:flex;gap:8px}
@@ -167,10 +167,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   .tile{font-size:14px;padding:8px}
   .logo{left:max(18px,var(--safe-l));transform:rotate(-3deg);top:calc(62px + var(--safe-t));font-size:44px;text-align:left}
   .logo small{font-size:11px}
-  .dock{left:auto;transform:none;right:max(16px,var(--safe-r));bottom:calc(14px + var(--safe-b));width:min(390px,44vw)}
+  .dock{left:auto;transform:none;right:max(16px,var(--safe-r));bottom:calc(14px + var(--safe-b));width:min(330px,36vw)}
   .btn.play{font-size:26px;padding:10px}
   .tabs{left:max(16px,var(--safe-l));transform:none}
-  .nametag{bottom:calc(14px + var(--safe-b))}
+  .nametag{bottom:auto;top:calc(14px + var(--safe-t))}
   .sheetwrap{place-items:center}
   .sheetwrap .sheet{max-width:520px}
   .wd{height:128px;flex-basis:118px}.wd .e{font-size:42px;top:10px}.wd .isl{top:58px;height:16px}
@@ -1173,12 +1173,33 @@ const WORLDS = [
 const wName = w => w.n[lang === 'en' ? 1 : 0];
 function levelOf(xp){ let lv = 1, need = 100; while (xp >= need){ xp -= need; lv++; need = 100 + (lv - 1) * 40; } return { lv, cur: xp, need }; }
 let xp = store.get('xp', 0), world = store.get('world', 'cotton');
+
+// Ortam süsleri: her adaya özel, havada yavaşça süzülen parçacıklar (emoji dokulu)
+const DECO = { cotton: ['🌸', '✿', '☁️'], candy: ['🍬', '🍭', '💗'], snow: ['❄️', '❄️', '✦'], autumn: ['🍂', '🍁', '🍂'], night: ['✨', '⭐', '✦'] };
+const decoTex = {};
+function emojiTex(e){ if (decoTex[e]) return decoTex[e]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '52px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+  if (e === '✦' || e === '✿'){ x.fillStyle = e === '✿' ? '#ffd6e8' : '#ffffff'; } x.fillText(e, 32, 36); const t_ = new THREE.CanvasTexture(c); t_.colorSpace = THREE.SRGBColorSpace; return decoTex[e] = t_; }
+const deco = new THREE.Group(); scene.add(deco);
+function buildDeco(id){
+  deco.clear();
+  const list = DECO[id] || DECO.cotton, n = matchMedia('(pointer:coarse)').matches ? 40 : 70;
+  for (let i = 0; i < n; i++){
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(list[i % list.length]), transparent: true, depthWrite: false, opacity: .9, fog: true }));
+    const a = Math.random() * TAU, d = 2.5 + Math.random() * 16, s_ = .3 + Math.random() * .4;
+    sp.position.set(Math.cos(a) * d, Math.random() * 10, Math.sin(a) * d); sp.scale.set(s_, s_, 1);
+    sp.userData = { v: .25 + Math.random() * .5, ph: Math.random() * TAU, sw: .3 + Math.random() * .6, rs: (Math.random() - .5) * 1.5 };
+    deco.add(sp);
+  }
+}
+function updateDeco(dt, now){
+  for (const sp of deco.children){ const u = sp.userData; sp.position.y -= u.v * dt; sp.position.x += Math.sin(now / 1000 * u.sw + u.ph) * dt * .4; sp.material.rotation += u.rs * dt; if (sp.position.y < -2) sp.position.y = 10; }
+}
 function applyWorld(id){
   const w = WORLDS.find(q => q.id === id) || WORLDS[0]; world = w.id;
   const U = sky.material.uniforms; U.top.value.set(w.sky[0]); U.mid.value.set(w.sky[1]); U.low.value.set(w.sky[2]); U.bot.value.set(w.sky[3]);
   scene.background.set(w.sky[1]); scene.fog.color.set(w.sky[1]).lerp(new THREE.Color(w.sky[2]), .5);
   tiles.forEach(tl => { tl.base = new THREE.Color(w.tiles[tl.ring % w.tiles.length]).offsetHSL(0, 0, (Math.random() - .5) * .03); tl.col = null; });
-  rock.material.color.set(w.rock); edge.material.color.set(w.edge);
+  rock.material.color.set(w.rock); edge.material.color.set(w.edge); buildDeco(w.id);
   document.querySelector('meta[name=theme-color]').content = w.sky[1]; document.documentElement.style.background = w.sky[1];
 }
 function showLevel(){
@@ -1377,6 +1398,7 @@ function updateArrows(){
 function frame(now){
   const dt = Math.min(.05, (now - prev) / 1000); prev = now;
   clouds.children.forEach(c => { c.rotation.y += c.userData.sp * dt; });
+  if (typeof updateDeco === 'function') updateDeco(dt, now);
   clouds.rotation.y += dt * .004;
 
   if (!inGame){
@@ -1390,7 +1412,7 @@ function frame(now){
       if (u.prop) u.prop.rotation.y += dt * 14;
     }
     const portrait = innerHeight > innerWidth;
-    const ca = .45 + Math.sin(now / 7000) * .25, cd = portrait ? 10.5 : 7.6;
+    const ca = .45 + Math.sin(now / 7000) * .25, cd = portrait ? 10.5 : innerHeight > 560 ? 11 : 7.6;
     camera.position.set(Math.cos(ca) * cd, portrait ? 2.6 : 1.9, Math.sin(ca) * cd);
     camera.lookAt(0, portrait ? .9 : 1.15, 0);
   } else {
