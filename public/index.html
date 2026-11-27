@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
-<meta name="theme-color" content="#2a1f4a">
+<meta name="theme-color" content="#ffd3e6">
 <title>Pofuduk Arena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,7 +20,7 @@
   --safe-l:env(safe-area-inset-left,0px); --safe-r:env(safe-area-inset-right,0px);
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{height:100%;background:var(--sky);color:var(--ink);font-family:var(--body);overflow:hidden;overscroll-behavior:none;
+html,body{height:100%;background:#ffd3e6;color:var(--ink);font-family:var(--body);overflow:hidden;overscroll-behavior:none;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
@@ -69,7 +69,62 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .howto{font-size:13.5px;color:var(--ink-2);line-height:1.45;background:var(--card-2);border-radius:14px;padding:10px 12px}
 .howto b{color:var(--ink)}
 
+
+/* ---------- v3 lobi: pofuduk, pastel ---------- */
+:root{ --ink:#3a2a5c; --ink-2:#6a5a88; --card:#fffaf5; --card-2:#f6eeff; --pink:#ff7aa8; --pinkd:#e0528a; --mint:#7fdcb0; }
+#lobby{display:block}
+#lobby .top{position:absolute;top:calc(12px + var(--safe-t));left:max(14px,var(--safe-l));right:max(14px,var(--safe-r))}
+.lvl{display:flex;align-items:center;gap:8px;background:rgba(255,255,255,.88);border-radius:999px;padding:4px 14px 4px 4px;box-shadow:0 6px 18px rgba(120,80,170,.18)}
+.lvn{width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:800 19px var(--display);color:#fff;background:radial-gradient(circle at 35% 30%,#ffb3d0,var(--pink) 60%,var(--pinkd));box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+.lvb b{display:block;font:800 14px var(--display);line-height:1;color:var(--ink)}
+.lvb i{display:block;width:92px;height:8px;border-radius:99px;background:#efe4fb;margin-top:5px;overflow:hidden}
+.lvb em{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#ffd36e,#ff9f6e);transition:width .6s}
+.stars{background:rgba(255,255,255,.88);box-shadow:0 6px 18px rgba(120,80,170,.18);font-size:15px;padding:8px 14px}
+.lang{background:rgba(255,255,255,.55)}
+.lang button{color:var(--ink);opacity:.6}
+.lang button[aria-pressed="true"]{background:#fff;opacity:1;box-shadow:0 2px 6px rgba(120,80,170,.2)}
+.logo{position:absolute;left:50%;transform:translateX(-50%) rotate(-3deg);top:calc(64px + var(--safe-t));margin:0;text-align:center;
+  font-size:clamp(46px,9vw,72px);line-height:.9;color:#fff;letter-spacing:.01em;
+  -webkit-text-stroke:9px var(--pink);paint-order:stroke fill;text-shadow:0 8px 0 var(--pinkd),0 16px 30px rgba(224,82,138,.35)}
+.logo small{white-space:nowrap;font:800 13px var(--body);letter-spacing:.32em;color:var(--ink-2);-webkit-text-stroke:0;text-shadow:none;margin-top:12px;background:rgba(255,255,255,.75);border-radius:999px;padding:4px 12px 4px 16px;display:inline-block}
+.nametag{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(214px + var(--safe-b));display:flex;align-items:center;gap:6px;background:rgba(58,42,92,.78);color:#fff;font:800 17px var(--display);padding:5px 14px;border-radius:999px;backdrop-filter:blur(6px)}
+.nametag svg{width:15px;height:15px;opacity:.8}
+.dock{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(74px + var(--safe-b));width:min(420px,calc(100% - 28px));display:flex;flex-direction:column;gap:8px}
+.tiles{display:flex;gap:8px}
+.tile{flex:1;white-space:nowrap;display:flex;align-items:center;justify-content:center;gap:7px;background:rgba(255,255,255,.9);border-radius:18px;padding:9px 10px;font:800 15px var(--display);color:var(--ink);box-shadow:0 4px 0 #dccdf0,0 10px 20px rgba(120,80,170,.15)}
+.tile:active{transform:translateY(2px);box-shadow:0 2px 0 #dccdf0}
+.tile i{font-style:normal;font-size:20px}
+.btn.play{display:flex;align-items:center;justify-content:center;gap:10px;font-size:30px;padding:12px;border-radius:24px;color:#fff;
+  background:linear-gradient(180deg,#a4ec6e,#5cc95a);box-shadow:0 7px 0 #3c9a45,0 14px 26px rgba(60,154,69,.35);text-shadow:0 2px 0 rgba(30,100,40,.35)}
+.btn.play svg{width:28px;height:28px;filter:drop-shadow(0 2px 0 rgba(30,100,40,.35))}
+.btn.play:active{box-shadow:0 3px 0 #3c9a45}
+.tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));display:flex;gap:6px;background:rgba(255,255,255,.88);border-radius:22px;padding:5px;box-shadow:0 8px 24px rgba(120,80,170,.2)}
+.tabs button{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:3px 8px;border-radius:16px;font:800 11px var(--body);color:var(--ink-2)}
+.tabs button i{font-style:normal;font-size:21px;line-height:1.15}
+.tabs button[aria-pressed="true"]{background:var(--card-2);color:var(--ink)}
+.sheetwrap{position:fixed;inset:0;display:grid;place-items:end center;background:rgba(58,42,92,.35);backdrop-filter:blur(4px);z-index:6;padding:12px 12px calc(12px + var(--safe-b))}
+.sheetwrap .sheet{max-height:calc(100vh - 24px);overflow:auto;animation:sheetUp .28s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes sheetUp{from{transform:translateY(40px);opacity:0}}
+.shead{display:flex;align-items:center;justify-content:space-between}
+.shead h2{font:800 26px var(--display);color:var(--ink);line-height:1}
+.x{width:36px;height:36px;border-radius:50%;background:var(--card-2);font-weight:800;color:var(--ink-2)}
+@media (orientation:portrait){ .logo{top:calc(118px + var(--safe-t))} }
+@media (orientation:landscape) and (max-height:560px){
+  .tile{font-size:14px;padding:8px}
+  .logo{left:max(18px,var(--safe-l));transform:rotate(-3deg);top:calc(62px + var(--safe-t));font-size:44px;text-align:left}
+  .logo small{font-size:11px}
+  .dock{left:auto;transform:none;right:max(16px,var(--safe-r));bottom:calc(14px + var(--safe-b));width:min(300px,34vw)}
+  .btn.play{font-size:26px;padding:10px}
+  .tabs{left:max(16px,var(--safe-l));transform:none}
+  .nametag{bottom:calc(14px + var(--safe-b))}
+  .sheetwrap{place-items:center}
+  .sheetwrap .sheet{max-width:520px}
+}
+
 /* ---------- Oyun içi ---------- */
+.timer,.score{text-shadow:0 3px 0 rgba(90,50,140,.55),0 0 18px rgba(90,50,140,.35)!important}
+.timer small,.score small{color:#fff!important;text-shadow:0 2px 0 rgba(90,50,140,.6)!important}
+.stickhint{text-shadow:0 2px 0 rgba(90,50,140,.55)}
 #hud{position:fixed;inset:0;pointer-events:none}
 .hudtop{position:absolute;top:0;left:0;right:0;display:grid;grid-template-columns:1fr auto 1fr;align-items:start;gap:8px;
   padding:calc(10px + var(--safe-t)) max(12px,var(--safe-r)) 0 max(12px,var(--safe-l))}
@@ -177,35 +232,45 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <!-- LOBİ -->
 <div id="lobby">
   <div class="top">
-    <h1 class="logo" id="logo">Pofuduk<br>Arena<small data-i="tag">Şiş · it · patlat</small></h1>
+    <div class="lvl" id="lvlbox" aria-label="Seviye"><span class="lvn" id="lvn">1</span><span class="lvb"><b id="lvt">Seviye 1</b><i><em id="lvbar"></em></i></span></div>
     <div class="topr">
-      <div class="lang" role="group" aria-label="Dil / Language">
-        <button data-lang="tr" aria-pressed="true">TR</button><button data-lang="en" aria-pressed="false">EN</button>
-      </div>
       <div class="stars" id="starsTop">⭐ 0</div>
+      <div class="lang" role="group" aria-label="Dil / Language"><button data-lang="tr" aria-pressed="true">TR</button><button data-lang="en" aria-pressed="false">EN</button></div>
     </div>
   </div>
-  <div class="sheet">
-    <div class="field"><label for="nm" data-i="name">Adın</label><input id="nm" class="name" maxlength="14" autocomplete="off" spellcheck="false"></div>
-    <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
-    <div><span class="rowlabel" data-i="hat">Şapka</span><div class="picks" id="hats"></div></div>
-    <div><span class="rowlabel" data-i="eyes">Gözler</span><div class="picks" id="eyes"></div></div>
-    <div class="howto" data-i-html="howto"></div>
-    <div class="cta">
-      <button class="btn" id="play" data-i="play">Hızlı Oyna</button>
-      <button class="btn war" id="war"><span aria-hidden="true">🐾💥</span> <span data-i="war">Pati Savaşı</span> <span class="new" data-i="new">YENİ</span></button>
-      <div class="friends">
-        <button class="btn alt" id="create" data-i="create">Oda kur</button>
-        <button class="btn alt" id="showjoin" data-i="withcode">Kodla katıl</button>
-      </div>
-      <div class="join hidden" id="joinrow">
-        <input id="code" class="code" maxlength="4" placeholder="ABCD" autocomplete="off" spellcheck="false" aria-label="Oda kodu">
-        <button class="btn" id="joinbtn" data-i="join">Katıl</button>
-      </div>
-      <div class="err hidden" id="err" role="alert"></div>
+  <h1 class="logo" id="logo">Pofuduk<small data-i="tag">Şiş · it · patlat</small></h1>
+  <button class="nametag" id="nametag"><span id="nmshow">Pof</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5V20h2.5L17 9.5 14.5 7 4 17.5zM19.7 6.8a1 1 0 0 0 0-1.4l-1.1-1.1a1 1 0 0 0-1.4 0l-1 1 2.5 2.5 1-1z" fill="currentColor"/></svg></button>
+  <div class="dock">
+    <div class="tiles">
+      <button class="tile war" id="war"><i>🐾</i><span data-i="war">Pati Savaşı</span></button>
+      <button class="tile fr" id="friends"><i>👫</i><span data-i="friends">Arkadaşlar</span></button>
     </div>
+    <button class="btn play" id="play"><span data-i="play">Oyna</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
+    <div class="err hidden" id="err" role="alert"></div>
   </div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="closet"><i>👕</i><span data-i="closet">Dolap</span></button>
+  </nav>
 </div>
+<div class="sheetwrap hidden" id="closet"><div class="sheet">
+  <div class="shead"><h2 data-i="closet">Dolap</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="field"><label for="nm" data-i="name">Adın</label><input id="nm" class="name" maxlength="14" autocomplete="off" spellcheck="false"></div>
+  <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
+  <div><span class="rowlabel" data-i="hat">Şapka</span><div class="picks" id="hats"></div></div>
+  <div><span class="rowlabel" data-i="eyes">Gözler</span><div class="picks" id="eyes"></div></div>
+</div></div>
+<div class="sheetwrap hidden" id="friendsheet"><div class="sheet">
+  <div class="shead"><h2 data-i="friends">Arkadaşlar</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="howto" data-i-html="howto"></div>
+  <div class="friends">
+    <button class="btn alt" id="create" data-i="create">Oda kur</button>
+    <button class="btn alt" id="showjoin" data-i="withcode">Kodla katıl</button>
+  </div>
+  <div class="join hidden" id="joinrow">
+    <input id="code" class="code" maxlength="4" placeholder="ABCD" autocomplete="off" spellcheck="false" aria-label="Oda kodu">
+    <button class="btn" id="joinbtn" data-i="join">Katıl</button>
+  </div>
+</div></div>
 
 <!-- OYUN İÇİ -->
 <div id="hud" class="hidden">
@@ -249,7 +314,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Hızlı Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Rakibi adadan düşür (+100), <b>taçlıyı</b> düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof!', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -263,7 +328,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! +50', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Quick Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. Knock rivals off (+100), knock out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof!', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -287,7 +352,7 @@ function applyLang(){
   document.querySelectorAll('[data-i]').forEach(el => { el.textContent = t(el.dataset.i); });
   document.querySelectorAll('[data-i-html]').forEach(el => { el.innerHTML = t(el.dataset.iHtml); });
   document.querySelectorAll('[data-lang]').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
-  $('#logo').innerHTML = (lang === 'tr' ? 'Pofuduk<br>Arena' : 'Puff<br>Arena') + '<small>' + t('tag') + '</small>';
+  $('#logo').innerHTML = (lang === 'tr' ? 'Pofuduk' : 'Puffy') + '<br><small>' + t('tag') + '</small>';
   document.title = lang === 'tr' ? 'Pofuduk Arena' : 'Puff Arena';
   if (!('ontouchstart' in window)) $('#stickhint').textContent = t('keyhint');
 }
@@ -303,15 +368,15 @@ renderer.outputColorSpace = THREE.SRGBColorSpace;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.05;
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 const scene = new THREE.Scene();
-scene.background = new THREE.Color('#ff9e7a');   // gökyüzü çizilemezse bile ekran siyah kalmasın
+scene.background = new THREE.Color('#ffd3e6');   // gökyüzü çizilemezse bile ekran siyah kalmasın
 const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 400);
-const HORIZON = new THREE.Color('#ffb38a');
+const HORIZON = new THREE.Color('#ffdcea');
 scene.fog = new THREE.Fog(HORIZON, 45, 150);
 
 // Gökyüzü: üstte mor, ufukta şeftali, altta koyu mor (aşağısı boşluk)
 const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.ShaderMaterial({
   side: THREE.BackSide, depthWrite: false, fog: false,
-  uniforms: { top:{value:new THREE.Color('#3b2a7a')}, mid:{value:new THREE.Color('#ff9e7a')}, low:{value:new THREE.Color('#ffcf8f')}, bot:{value:new THREE.Color('#5a3a86')}, sun:{value:new THREE.Vector3(-0.55,0.12,-0.83).normalize()} },
+  uniforms: { top:{value:new THREE.Color('#7ec4ff')}, mid:{value:new THREE.Color('#ffd3e6')}, low:{value:new THREE.Color('#fff0d2')}, bot:{value:new THREE.Color('#b8a2f0')}, sun:{value:new THREE.Vector3(-0.55,0.12,-0.83).normalize()} },
   vertexShader: 'varying vec3 vP; void main(){ vP = normalize(position); gl_Position = projectionMatrix*modelViewMatrix*vec4(position,1.); }',
   fragmentShader: `uniform vec3 top,mid,low,bot,sun; varying vec3 vP;
     void main(){ float h=vP.y; vec3 c = h>0.08 ? mix(mid,top,smoothstep(0.08,0.65,h)) : (h>-0.12 ? mix(low,mid,smoothstep(-0.12,0.08,h)) : mix(bot,low,smoothstep(-0.7,-0.12,h)));
@@ -319,7 +384,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.Shad
 }));
 scene.add(sky);
 
-scene.add(new THREE.HemisphereLight('#ffe2c8', '#6a4a9a', 1.25));
+scene.add(new THREE.HemisphereLight('#fff4fb', '#a58ad8', 1.35));
 const sunL = new THREE.DirectionalLight('#fff1dc', 2.0);
 sunL.position.set(-14, 26, 10); sunL.castShadow = true;
 sunL.shadow.mapSize.set(1024, 1024); sunL.shadow.bias = -0.0005; sunL.shadow.normalBias = 0.03;
@@ -477,10 +542,10 @@ function setStage(root, st){
 // ---- Tüy (kabuk tekniği): gövdenin etrafına üst üste ince kabuklar; her kabukta kılların sadece bir kısmı görünür ----
 const FUR_N = matchMedia('(pointer:coarse)').matches ? 12 : 16;
 const furVS = `
-  uniform float len; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
+  uniform float len; varying vec2 vUv; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
   void main(){
     float h = (float(gl_InstanceID) + 1.0) / ${FUR_N}.0; vH = h;
-    vec3 n = normalize(normal); vP = position;
+    vec3 n = normalize(normal); vP = position; vUv = uv;
     float face = smoothstep(.45, .85, n.x) * smoothstep(-.75, -.2, n.y);   // yüzde kısa tüy
     float L = len * (1.0 - face * .8);
     vec3 p = position + n * h * L;
@@ -490,31 +555,33 @@ const furVS = `
     gl_Position = projectionMatrix * viewMatrix * wp;
   }`;
 const furFS = `
-  uniform vec3 col; uniform vec3 emi; uniform float emiI; uniform float dens; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
+  uniform vec3 col; uniform vec3 emi; uniform float emiI; uniform float dens; varying vec2 vUv; varying float vH; varying vec3 vN; varying vec3 vP; varying vec3 vW;
   float hash(vec3 p){ p = fract(p * .3183099 + .1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
   void main(){
-    vec3 q = vP * dens; vec3 c = floor(q); vec3 f = fract(q) - .5;
-    float r = hash(c);                                   // bu kılın boyu
-    float d = length(f.xy + f.z * .3);
+    float sx = max(.25, sin(vUv.y * 3.14159));
+    vec2 q = vec2(vUv.x * dens * 2.0 * sx, vUv.y * dens); q.x += floor(q.y) * .5;
+    vec2 c = floor(q); vec2 f = fract(q) - .5;
+    float r = hash(vec3(c, 7.0));                       // bu kılın boyu
+    float d = length(f);
     if (r < vH * .92 || d > (1.0 - vH) * .62 + .1) discard;
     vec3 n = normalize(vN);
     vec3 L = normalize(vec3(.4, .9, .5));
     float dif = max(dot(n, L), 0.0) * .6 + .5;
     vec3 V = normalize(cameraPosition - vW);
     float rim = pow(1.0 - max(dot(n, V), 0.0), 2.5) * .45 * vH;
-    vec3 base = col * (.45 + .6 * vH);                   // dipte koyu, uçta açık (yumuşak gölge)
+    vec3 base = col * (.72 + .4 * vH);                   // dipte koyu, uçta açık (yumuşak gölge)
     vec3 o = base * dif + rim * mix(col, vec3(1.0), .6) + emi * emiI;
     gl_FragColor = vec4(o, 1.0);
     #include <colorspace_fragment>
   }`;
-function addFur(body, col, bodyMat, len = .16, dens = 34){
+function addFur(body, col, bodyMat, len = .15, dens = 95){
   const u = { col: { value: col.clone() }, emi: { value: new THREE.Color() }, emiI: { value: 0 }, len: { value: len }, dens: { value: dens } };
   const mat = new THREE.ShaderMaterial({ uniforms: u, vertexShader: furVS, fragmentShader: furFS });
   const fur = new THREE.InstancedMesh(body.geometry, mat, FUR_N);
   fur.frustumCulled = false;
   fur.onBeforeRender = () => { u.emi.value.copy(bodyMat.emissive); u.emiI.value = bodyMat.emissiveIntensity; };
   body.add(fur);
-  bodyMat.color.copy(col).multiplyScalar(.5); bodyMat.sheen = 0; bodyMat.clearcoat = 0; bodyMat.roughness = .9;  // alttaki "deri" koyu kalsın
+  bodyMat.color.copy(col).multiplyScalar(.78); bodyMat.sheen = 0; bodyMat.clearcoat = 0; bodyMat.roughness = .9;  // alttaki "deri" koyu kalsın
   return fur;
 }
 function makePof(o){
@@ -538,7 +605,7 @@ function makePof(o){
     if (o.eyes === 'angry'){ const b = new THREE.Mesh(G.brow, M.black); b.position.set(.95, .52, s * .3); b.rotation.x = s * -.45; b.rotation.y = -.2; face.add(b); }
   }
   // ağız: küçük gülümseme
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.09, .025, 6, 16, PI), M.black); mouth.position.set(.95, -.12, 0); mouth.rotation.set(0, PI / 2, PI); face.add(mouth);
+  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.09, .025, 6, 16, PI), M.black); mouth.position.set(1.02, -.12, 0); mouth.rotation.set(0, PI / 2, PI); face.add(mouth);
   const hat = makeHat(o.hat); sq.add(hat); hat.position.y += 1;
   const feet = [];
   for (const s of [-1, 1]){ const f = new THREE.Mesh(G.foot, new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.72), roughness: .6 })); f.scale.set(1.3, .6, 1); f.position.set(.15, .12, s * .42); f.castShadow = true; root.add(f); feet.push(f); }
@@ -759,7 +826,14 @@ function buildPickers(){
 buildPickers();
 $('#nm').value = me.name;
 $('#nm').placeholder = 'Pof' + (100 + (Math.random() * 900 | 0));
-$('#nm').oninput = () => { me.name = $('#nm').value; store.set('name', me.name); };
+$('#nm').oninput = () => { me.name = $('#nm').value; store.set('name', me.name); showName(); };
+function showName(){ $('#nmshow').textContent = (me.name || '').trim() || $('#nm').placeholder; }
+showName();
+const openSheet = id => { audio(); $(id).classList.remove('hidden'); };
+document.querySelectorAll('.sheetwrap').forEach(w => w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-close]')) w.classList.add('hidden'); }));
+document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => openSheet('#' + b.dataset.tab));
+$('#friends').onclick = () => openSheet('#friendsheet');
+$('#nametag').onclick = () => { openSheet('#closet'); setTimeout(() => $('#nm').focus(), 250); };
 $('.sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
   const kind = b.dataset.c ? 'c' : b.dataset.h ? 'h' : b.dataset.e ? 'e' : null;
@@ -786,7 +860,7 @@ rebuildPreview();
 $('#showjoin').onclick = () => { $('#joinrow').classList.toggle('hidden'); if (!$('#joinrow').classList.contains('hidden')) $('#code').focus(); };
 $('#code').oninput = () => { $('#code').value = $('#code').value.toUpperCase().replace(/[^A-Z]/g, ''); };
 const urlCode = new URLSearchParams(location.search).get('oda') || new URLSearchParams(location.search).get('room');
-if (urlCode){ $('#joinrow').classList.remove('hidden'); $('#code').value = urlCode.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
+if (urlCode){ $('#friendsheet').classList.remove('hidden'); $('#joinrow').classList.remove('hidden'); $('#code').value = urlCode.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4); }
 // Oda sahibi için oyun seçme penceresi
 const MODE_IC = { mix: '🔀', island: '🏝️', paint: '🎨', egg: '🥚', jelly: '🍮', balloon: '🎈' };
 let roomPick = 'mix', hostId = null;
@@ -1117,8 +1191,9 @@ function frame(now){
       if (u.prop) u.prop.rotation.y += dt * 14;
     }
     const portrait = innerHeight > innerWidth;
-    camera.position.set(Math.cos(now / 9000) * 3 + (portrait ? 8.5 : 7.5), portrait ? 3.4 : 2.6, Math.sin(now / 9000) * 3 + (portrait ? 7 : 4.5));
-    camera.lookAt(portrait ? 0 : -1.4, portrait ? -2.2 : 1.3, 0);
+    const ca = .45 + Math.sin(now / 7000) * .25, cd = portrait ? 10.5 : 7.6;
+    camera.position.set(Math.cos(ca) * cd, portrait ? 2.6 : 1.9, Math.sin(ca) * cd);
+    camera.lookAt(0, portrait ? .9 : 1.15, 0);
   } else {
     updateTiles(dt, now / 1000);
     updateBubbles(now);
