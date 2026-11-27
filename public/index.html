@@ -143,6 +143,25 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .q .qr{font:800 14px var(--display);border-radius:14px;padding:8px 10px;background:#fff;color:var(--ink-2);white-space:nowrap}
 .q .qr.go{background:linear-gradient(180deg,#a4ec6e,#5cc95a);color:#fff;box-shadow:0 3px 0 #3c9a45;animation:pulse .8s infinite alternate}
 .q.done{opacity:.55}
+.offer{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card-2);border-radius:18px;padding:10px 12px;box-shadow:0 3px 0 #e2d4f3}
+.offer:active{transform:translateY(2px);box-shadow:0 1px 0 #e2d4f3}
+.offer.free{background:linear-gradient(135deg,#fff3c2,#ffe0f0);box-shadow:0 3px 0 #f3cfa0}
+.offer .oi{font-size:32px;flex:0 0 auto}
+.offer .ob{flex:1;min-width:0}
+.offer .ob b{display:block;font:800 16px var(--display);color:var(--ink);line-height:1.1}
+.offer .ob small{font-weight:800;color:var(--ink-2);font-size:12px}
+.offer .ob em{font-style:normal;color:var(--pinkd)}
+.offer .op{font:800 15px var(--display);background:#fff;border-radius:14px;padding:7px 10px;color:var(--ink);white-space:nowrap}
+.offer.free .op{background:linear-gradient(180deg,#a4ec6e,#5cc95a);color:#fff}
+.offer.owned{opacity:.55}
+.ogrid{display:flex;flex-direction:column;gap:8px}
+.adx2{margin-top:10px;width:100%;font:800 15px var(--display);color:#fff;border-radius:16px;padding:10px;background:linear-gradient(180deg,#ffb84d,#ff8a3d);box-shadow:0 4px 0 #d66a1f;pointer-events:auto}
+.adov{position:fixed;inset:0;z-index:20;background:rgba(30,18,55,.88);display:grid;place-items:center;padding:16px}
+.adbox{background:linear-gradient(160deg,#ffd3e6,#d9ccff);border-radius:26px;padding:22px;width:100%;max-width:360px;text-align:center;position:relative;color:var(--ink)}
+.adtag{position:absolute;top:10px;left:12px;font:800 10px var(--body);letter-spacing:.1em;background:rgba(255,255,255,.7);border-radius:99px;padding:2px 8px}
+.adart{font-size:56px;margin:14px 0 6px}
+.adbox b{font:800 20px var(--display)}
+.adcd{margin:12px auto 0;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font:800 20px var(--display)}
 .lvup{font:800 18px var(--display);color:var(--pinkd);margin-top:6px}
 @media (orientation:landscape) and (max-height:560px){
   .tile{font-size:14px;padding:8px}
@@ -289,6 +308,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <button data-tab="map"><i>🗺️</i><span data-i="map">Adalar</span></button>
     <button data-tab="quests"><i>🎯</i><span data-i="quests">Görevler</span><b class="dot hidden" id="qdot"></b></button>
     <button data-tab="closet"><i>👕</i><span data-i="closet">Dolap</span></button>
+    <button data-tab="shop"><i>🛍️</i><span data-i="shop">Mağaza</span></button>
   </nav>
 </div>
 <div class="sheetwrap hidden" id="closet"><div class="sheet">
@@ -309,6 +329,17 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <p class="whint" data-i="qhint">Her gün yeni görevler. Tamamla, yıldızları topla!</p>
   <div class="qlist" id="qlist"></div>
 </div></div>
+<div class="sheetwrap hidden" id="shop"><div class="sheet">
+  <div class="shead"><h2 data-i="shop">Mağaza</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <button class="offer free" id="adfree"><span class="oi">📺</span><span class="ob"><b data-i="freeStars">Ücretsiz yıldız</b><small id="adleft"></small></span><span class="op">+3 ⭐</span></button>
+  <div class="ogrid">
+    <button class="offer" data-buy="stars50"><span class="oi">👛</span><span class="ob"><b data-i="pack1">Yıldız Kesesi</b><small>50 ⭐</small></span><span class="op">₺29,99</span></button>
+    <button class="offer" data-buy="stars150"><span class="oi">🧺</span><span class="ob"><b data-i="pack2">Yıldız Sepeti</b><small>150 ⭐ · <em data-i="best">en avantajlı</em></small></span><span class="op">₺69,99</span></button>
+    <button class="offer" data-buy="noads" id="noadsbtn"><span class="oi">🚫</span><span class="ob"><b data-i="noads">Reklamsız Pofuduk</b><small data-i="noadsS">Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır</small></span><span class="op">₺49,99</span></button>
+  </div>
+  <p class="whint" data-i="shopNote">Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.</p>
+</div></div>
+<div class="adov hidden" id="adov"><div class="adbox"><div class="adtag">AD · <span data-i="adDemo">deneme reklamı</span></div><div class="adart">🍭☁️🐾</div><b data-i="adTitle">Pofuduk Adaları seni bekliyor!</b><div class="adcd" id="adcd">5</div></div></div>
 <div class="sheetwrap hidden" id="friendsheet"><div class="sheet">
   <div class="shead"><h2 data-i="friends">Arkadaşlar</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
   <div class="howto" data-i-html="howto"></div>
@@ -342,7 +373,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   </button>
 </div>
 <div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div></div>
-<div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><div class="nextmode" id="nextmode"></div><div class="next" id="next"></div></div></div>
+<div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><button class="adx2 hidden" id="adx2">📺 <span data-i="x2">Reklam izle, yıldızları 2 katına çıkar</span></button><div class="nextmode" id="nextmode"></div><div class="next" id="next"></div></div></div>
 <div id="intro" class="hidden"><div class="introcard"><div class="ic" id="iic"></div><div class="kick" id="ikick"></div><h2 id="iname"></h2><p id="irule"></p><div class="cd" id="icd"></div></div></div>
 <div id="modes" class="hidden" role="dialog" aria-modal="true"><div class="modesheet"><h2 data-i="pickgame">Oyun seç</h2><div class="hint" data-i="pickhint">Seçince yeni tur hemen başlar</div><div id="modelist"></div><button class="btn alt" id="modesclose" data-i="close">Kapat</button></div></div>
 <div id="conn" class="hidden"><div class="endcard"><h2 data-i="lost">Bağlantı koptu</h2><p data-i="lostp">İnternet bağlantını kontrol et ve tekrar dene.</p><button class="btn" id="retry" data-i="back">Ana ekrana dön</button></div></div>
@@ -364,7 +395,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15;
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Rakibi adadan düşür (+100), <b>taçlıyı</b> düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof!', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -378,7 +409,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! +50', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. Knock rivals off (+100), knock out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof!', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -1206,6 +1237,38 @@ $('#qlist').onclick = e => {
 applyWorld(world); showLevel(); showQuests();
 addEventListener('pageshow', () => { stars = store.get('stars', 0); xp = store.get('xp', 0); showStars(); showLevel(); showQuests(); });
 
+/* ---------------- Reklam ve satın alma (mağaza sürümünde AdMob / uygulama içi satın alma bağlanır) ---------------- */
+const Ads = {
+  // Ödüllü reklam: izlenince cb(true). Uygulama içinde window.PofNative.rewarded varsa onu kullanır, yoksa deneme reklamı gösterir.
+  rewarded(cb){
+    if (window.PofNative && window.PofNative.rewarded) return window.PofNative.rewarded(cb);
+    const ov = $('#adov'); ov.classList.remove('hidden'); let n = 5; $('#adcd').textContent = n;
+    const iv = setInterval(() => { n--; $('#adcd').textContent = n > 0 ? n : '✓'; if (n <= 0){ clearInterval(iv); setTimeout(() => { ov.classList.add('hidden'); cb(true); }, 400); } }, 1000);
+  },
+};
+const IAP = {
+  buy(id, cb){ if (window.PofNative && window.PofNative.buy) return window.PofNative.buy(id, cb); toast(t('storeSoon')); },
+};
+function adsLeft(){ const d = store.get('adday', null); return d && d.day === today() ? Math.max(0, 5 - d.n) : 5; }
+function showShop(){
+  const n = adsLeft(); $('#adleft').textContent = n ? t('adLeft', { n }) : t('adNone'); $('#adfree').disabled = !n; $('#adfree').style.opacity = n ? 1 : .5;
+  const na = store.get('noads', false); $('#noadsbtn').classList.toggle('owned', na); $('#noadsbtn').querySelector('.op').textContent = na ? t('owned') : '₺49,99';
+}
+$('#adfree').onclick = () => {
+  if (!adsLeft()) return;
+  Ads.rewarded(ok => { if (!ok) return; const d = store.get('adday', null); store.set('adday', { day: today(), n: (d && d.day === today() ? d.n : 0) + 1 }); stars += 3; store.set('stars', stars); showStars(); showShop(); sfx.crown(); toast('+3 ⭐'); });
+};
+document.querySelectorAll('[data-buy]').forEach(b => b.onclick = () => {
+  const id = b.dataset.buy; if (id === 'noads' && store.get('noads', false)) return;
+  IAP.buy(id, ok => { if (!ok) return; if (id === 'noads') store.set('noads', true); else { stars += id === 'stars50' ? 50 : 150; store.set('stars', stars); showStars(); } showShop(); sfx.crown(); });
+});
+document.querySelector('[data-tab=shop]').addEventListener('click', showShop);
+let lastEarn = 0;
+$('#adx2').onclick = () => {
+  if (!lastEarn) return;
+  Ads.rewarded(ok => { if (!ok) return; stars += lastEarn; store.set('stars', stars); showStars(); toast('+' + lastEarn + ' ⭐'); sfx.crown(); lastEarn = 0; $('#adx2').classList.add('hidden'); });
+};
+
 function showEnd(res, next){
   const top = res.slice(0, 3), order = [1, 0, 2], H = [96, 70, 54], C = ['#ffc53d', '#b8c2d6', '#e09a63'];
   $('#podium').innerHTML = order.map(i => {
@@ -1219,13 +1282,14 @@ function showEnd(res, next){
   $('#mine').textContent = myRank >= 0 ? t('yourank', { r: myRank + 1, k: res[myRank].score }) : '';
   if (myRank >= 0){
     const me_ = res[myRank], n = me_.stars || 1; stars += n; store.set('stars', stars); showStars();
+    lastEarn = n; $('#adx2').classList.remove('hidden');
     const gx = 25 + (myRank === 0 ? 25 : myRank < 3 ? 12 : 0) + Math.min(40, me_.score / 10 | 0);
     const up = addXp(gx);
     questProgress({ rounds: 1, top3: myRank < 3 ? 1 : 0, win: myRank === 0 ? 1 : 0, score: me_.score, ko: me_.ko || 0 });
     $('#earn').innerHTML = esc(t('earn', { n, t: stars })) + ' · ' + esc(t('xpEarn', { n: gx })) + (up ? `<div class="lvup">${esc(up)}</div>` : '');
     if (myRank === 0 || up) sfx.crown();
   }
-  else $('#earn').textContent = '';
+  else { $('#earn').textContent = ''; $('#adx2').classList.add('hidden'); }
   $('#endc').classList.remove('hidden');
   const until = performance.now() + next * 1000;
   clearInterval(showEnd._i);
