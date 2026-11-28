@@ -238,6 +238,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .names{position:absolute;inset:0;overflow:hidden}
 .tag{position:absolute;left:0;top:0;transform:translate(-50%,-100%);color:#fff;font-weight:800;font-size:12.5px;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 6px rgba(0,0,0,.35);will-change:transform}
 .tag.me{color:#ffe066}
+.tag .emo{position:absolute;left:50%;bottom:100%;transform:translateX(-50%);font-size:34px;line-height:1;filter:drop-shadow(0 3px 4px rgba(0,0,0,.3));animation:emo 2.2s ease-out forwards;pointer-events:none}
+@keyframes emo{0%{transform:translate(-50%,10px) scale(.3);opacity:0}12%{transform:translate(-50%,-4px) scale(1.2);opacity:1}22%{transform:translate(-50%,0) scale(1)}80%{opacity:1}100%{transform:translate(-50%,-14px) scale(.9);opacity:0}}
+.emobtn{position:absolute;right:max(32px,calc(var(--safe-r) + 26px));bottom:calc(146px + var(--safe-b));width:52px;height:52px;border-radius:50%;pointer-events:auto;font-size:26px;background:rgba(255,250,243,.88);box-shadow:0 4px 12px rgba(30,10,60,.25);display:grid;place-items:center;touch-action:none}
+.emobtn:active{transform:scale(.92)}
+.emomenu{position:absolute;right:max(92px,calc(var(--safe-r) + 86px));bottom:calc(142px + var(--safe-b));display:flex;gap:6px;padding:6px;border-radius:30px;background:rgba(255,250,243,.94);box-shadow:0 6px 18px rgba(30,10,60,.28);pointer-events:auto}
+.emomenu button{width:46px;height:46px;border-radius:50%;font-size:26px;display:grid;place-items:center;background:transparent}
+.emomenu button:active{background:#f1e8ff}
+.cstat{margin-top:10px;display:inline-flex;gap:14px;padding:8px 16px;border-radius:18px;background:rgba(43,33,64,.55);font-weight:800;font-size:15px}
+.cstat b{display:block;font-size:20px;color:#ffe066}.cstat span{display:block;text-align:center}
+.cstat .rec{color:#a8ffc4}
 
 .pofbtn{position:absolute;right:max(20px,calc(var(--safe-r) + 14px));bottom:calc(26px + var(--safe-b));width:104px;height:104px;border-radius:50%;pointer-events:auto;
   touch-action:none;display:grid;place-items:center}
@@ -436,6 +446,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="feed" id="feed" aria-live="polite"></div>
   <div class="stick hidden" id="stick"><i></i></div>
   <div class="stickhint" id="stickhint" data-i="stickhint">Sol tarafta sürükle: hareket et</div>
+  <button class="emobtn" id="emobtn" aria-label="Emoji" aria-expanded="false">😊</button>
+  <div class="emomenu hidden" id="emomenu"></div>
   <button class="turbobtn hidden" id="turbo" aria-label="Turbo">
     <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="45" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="8"/><circle id="tring" cx="50" cy="50" r="45" fill="none" stroke="#bff3ff" stroke-width="8" stroke-linecap="round" stroke-dasharray="283" stroke-dashoffset="0"/></svg>
     <span class="core" aria-hidden="true">⚡</span><span class="lbl" data-i="turbo">Turbo</span>
@@ -445,7 +457,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <span class="core">Pof!</span><span class="lbl" id="poflbl"></span>
   </button>
 </div>
-<div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div></div>
+<div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div><div class="cstat hidden" id="cstat"></div></div>
 <div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><button class="adx2 hidden" id="adx2">📺 <span data-i="x2">Reklam izle, yıldızları 2 katına çıkar</span></button><div class="nextmode" id="nextmode"></div><div class="next" id="next"></div></div></div>
 <div id="intro" class="hidden"><div class="introcard"><div class="ic" id="iic"></div><div class="kick" id="ikick"></div><h2 id="iname"></h2><p id="irule"></p><div class="cd" id="icd"></div></div></div>
 <div id="modes" class="hidden" role="dialog" aria-modal="true"><div class="modesheet"><h2 data-i="pickgame">Oyun seç</h2><div class="hint" data-i="pickhint">Seçince yeni tur hemen başlar</div><div id="modelist"></div><button class="btn alt" id="modesclose" data-i="close">Kapat</button></div></div>
@@ -471,7 +483,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 40;   // R_ISL: Ada Kapı�
 const T = {
   tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
-    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
+    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'yutma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte yutma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} yutma 🔥', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
@@ -491,7 +503,7 @@ const T = {
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
   en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
-    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
+    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'gobbles', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double gobble! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} gobbles 🔥', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
@@ -692,7 +704,7 @@ function updatePellets(now){
 }
 function addBubble(row){
   const [id, x, z, big, own, v] = row;
-  if (big === 2){ if (!pellets.has(id)){ const o = players.get(own); pellets.set(id, { id, x, z, col: o ? o.info.color : '#ffffff', s: .8 + Math.min(1.4, (v || 4) / 10 * .5), born: performance.now(), ph: Math.random() * TAU }); } return; }
+  if (big === 2){ if (!pellets.has(id)){ const o = players.get(own); pellets.set(id, { id, x, z, col: own === -1 ? '#ffcf3d' : o ? o.info.color : '#ffffff', s: .8 + Math.min(1.4, (v || 4) / 10 * .5), born: performance.now(), ph: Math.random() * TAU }); } return; }
   if (!bubbles.has(id)) bubbles.set(id, { id, x, z, big: !!big, born: performance.now(), ph: Math.random() * TAU });
 }
 function removeBubble(id){
@@ -1490,7 +1502,7 @@ function onMsg(m, slow){
   }
   if (m.t === 'round'){
     phase = 'intro'; mode = m.mode || 'island'; roomPick = m.pick || roomPick; roomKind = m.kind || roomKind; setRoomTxt(); finalOn = false; music.fast = false; arenaR0 = arenaR = m.R0 || R_START; snaps.length = 0;
-    resetTiles(); eggS = blS = null; syncJellies([], 0); syncPus([]); pred.ok = false;
+    resetTiles(); eggS = blS = null; syncJellies([], 0); syncPus([]); pred.ok = false; feastMark = null; life.start = 0; for (const q of players.values()) q.lk = 0;
     $('#endc').classList.add('hidden'); $('#modes').classList.add('hidden'); showIntro(mode, m.intro || 3); return;
   }
   if (m.t === 'end'){ phase = 'break'; introUntil = 0; $('#intro').classList.add('hidden'); syncJellies([], 0); showEnd(m.res, m.next); $('#nextmode').textContent = m.nm ? t('nexts', { m: MODE_IC[m.nm] + ' ' + t('m_' + m.nm) }) : ''; return; }
@@ -1534,6 +1546,7 @@ function onEvent(e){
     const w = players.get(e.who);
     p.squash = .45; spawnRing(e.x, e.z, radiusOf(p.m) * 1.8, p.info.color, .45, .15); spawnPuffs(e.x, e.z, 16, w ? w.info.color : '#ffffff', 6, .8); spawnPuffs(e.x, e.z, 8, '#ffffff', 4, 1);
     if (w) feed(t('gulp', { a: p.info.name, b: w.info.name }));
+    streak(p, w);
     if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = true; shake = Math.max(shake, .5); if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch {} }
     else if (e.id === myId){ sfx.ko(); if (e.king) sfx.crown(); shake = Math.max(shake, .25); if (e.n) floatPts(p, e.n, true); }
     else if (e.n) floatPts(p, e.n, true);
@@ -1544,6 +1557,7 @@ function onEvent(e){
     const w = players.get(e.who), b = players.get(e.by);
     if (w){ spawnRing(e.x, e.z, 2.2, w.info.color, .45, .15); spawnPuffs(e.x, e.z, 18, w.info.color, 6, .8); spawnPuffs(e.x, e.z, 8, '#ffffff', 4, 1); }
     if (w && b) feed(t('crash', { a: b.info.name, b: w.info.name }));
+    streak(b, w);
     if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = 'crashed'; shake = Math.max(shake, .55); if (navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch {} }
     else if (e.by === myId){ sfx.ko(); if (e.king) sfx.crown(); shake = Math.max(shake, .25); if (b && e.n) floatPts(b, e.n, true); }
     else if (b && e.n) floatPts(b, e.n, true);
@@ -1573,6 +1587,9 @@ function onEvent(e){
     spawnRing(e.x, e.z, 3, PU_COL.shield, .55, .2); spawnPuffs(e.x, e.z, 16, '#bfefff', 6, 1);
     if (e.id === myId){ sfx.pop(); shake = Math.max(shake, .35); flash('🛡️ ' + t('shieldSaved'), t('shieldSub')); } else feed(t('shieldF', { a: p.info.name }));
   }
+  else if (e.k === 'emo' && p) showEmo(p, e.i);
+  else if (e.k === 'feast'){ feastMark = { x: e.x, z: e.z, t: performance.now(), go: false }; feed(t('feastF')); const mine = players.get(myId); if (mine && mine.st !== 0) flash(t('feast'), t('feastSub')); sfx.whistle(); feastFx.position.set(e.x, 0, e.z); feastFx.visible = true; }
+  else if (e.k === 'feastgo'){ if (feastMark) { feastMark.go = true; feastMark.t = performance.now(); } spawnRing(e.x, e.z, 6, '#ffcf3d', .7, .2); spawnPuffs(e.x, e.z, 26, '#ffe066', 7, 1.2); const mine = players.get(myId); if (mine && Math.hypot(mine.x - e.x, mine.z - e.z) < 14) sfx.level(); }
   else if (e.k === 'noresp'){ flash('⚠️ ' + t('noresp'), t('norespSub')); sfx.whistle(); }
   else if (e.k === 'shrink'){ flash(t('shrinkGo'), t('shrinkSub')); sfx.whistle(); }
   else if (e.k === 'go'){ introUntil = 0; $('#intro').classList.add('hidden'); flash(t('go'), MODE_IC[mode] + ' ' + t('m_' + mode)); sfx.level(); }
@@ -1674,6 +1691,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === ' '){ e.preventDefault(); if (!e.repeat){ if (mode === 'island') setTurbo(true); else pressPof(); } return; }
   if (k === 'z' || k === 'shift'){ e.preventDefault(); if (!e.repeat) setTurbo(true); return; }
+  if (k >= '1' && k <= '6'){ if (!e.repeat) sendEmo(+k - 1); return; }
   keys.add(k); keyVec(); if (!hintGone){ hintGone = true; $('#stickhint').style.opacity = 0; }
 });
 window.addEventListener('keyup', e => { const k = e.key.toLowerCase(); if ((k === 'z' || k === 'shift' || (k === ' ' && mode === 'island')) && turboId === null) setTurbo(false); keys.delete(k); keyVec(); });
@@ -1683,6 +1701,47 @@ window.addEventListener('blur', () => { keys.clear(); keyVec(); if (turboId === 
    11) ARAYÜZ yardımcıları
    ============================================================= */
 function toast(s){ const el = $('#toast'); el.textContent = s; el.classList.add('on'); clearTimeout(toast._t); toast._t = setTimeout(() => el.classList.remove('on'), 2200); }
+// ---- seri yutma, ölüm kartı, emoji, şeker yağmuru ----
+const EMOS = ['👋', '😂', '😡', '😎', '😱', '❤️'];
+function showEmo(p, i){ if (!EMOS[i] || !p.tag) return; const old = p.tag.querySelector('.emo'); if (old) old.remove(); const d = document.createElement('div'); d.className = 'emo'; d.textContent = EMOS[i]; p.tag.appendChild(d); setTimeout(() => d.remove(), 2200); }
+let emoT = 0;
+function sendEmo(i){ const now = performance.now(); if (now - emoT < 1200 || !ws || ws.readyState !== 1) return; emoT = now; ws.send(JSON.stringify({ t: 'emo', i })); $('#emomenu').classList.add('hidden'); $('#emobtn').setAttribute('aria-expanded', 'false'); }
+$('#emomenu').innerHTML = EMOS.map((e, i) => `<button data-emo="${i}" aria-label="${e}">${e}</button>`).join('');
+$('#emomenu').addEventListener('pointerdown', e => { const b = e.target.closest('[data-emo]'); if (!b) return; e.preventDefault(); e.stopPropagation(); sendEmo(+b.dataset.emo); });
+$('#emobtn').addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); const m = $('#emomenu'); m.classList.toggle('hidden'); $('#emobtn').setAttribute('aria-expanded', String(!m.classList.contains('hidden'))); });
+function streak(k, v){
+  if (v) v.lk = 0;
+  if (!k) return;
+  k.lk = (k.lk || 0) + 1;
+  if (k.info.id === myId){ life.ko++; const s = t('strk' + k.lk); if (k.lk === 2 || k.lk === 3 || k.lk === 5 || k.lk === 8) setTimeout(() => flash(s, ''), 350); }
+  else if (k.lk === 5 || k.lk === 8) feed(t('strkF', { a: k.info.name, n: k.lk }));
+}
+const life = { start: 0, max: 0, ko: 0, shown: false };
+let feastMark = null;
+const feastFx = new THREE.Group();
+{
+  const beam = new THREE.Mesh(new THREE.CylinderGeometry(4.6, 5.6, 14, 32, 1, true), new THREE.MeshBasicMaterial({ color: '#ffe38a', transparent: true, opacity: .14, depthWrite: false, side: THREE.DoubleSide, toneMapped: false }));
+  beam.position.y = 7; feastFx.add(beam);
+  const ring = new THREE.Mesh(new THREE.RingGeometry(5.2, 5.7, 48), new THREE.MeshBasicMaterial({ color: '#ffcf3d', transparent: true, opacity: .7, side: THREE.DoubleSide, depthWrite: false, toneMapped: false }));
+  ring.rotation.x = -PI / 2; ring.position.y = .08; feastFx.add(ring);
+  feastFx.userData = { beam, ring }; feastFx.visible = false; scene.add(feastFx);
+}
+function updateFeast(now){
+  if (!feastMark){ feastFx.visible = false; return; }
+  const age = (now - feastMark.t) / 1000;
+  if (feastMark.go && age > 22){ feastMark = null; feastFx.visible = false; return; }
+  const u = feastFx.userData, pulse = 1 + Math.sin(now / 160) * .05;
+  feastFx.visible = !feastMark.go || age < 1.5;
+  u.ring.scale.setScalar(feastMark.go ? 1 + age * .6 : pulse); u.ring.material.opacity = feastMark.go ? Math.max(0, .7 - age * .5) : .7;
+  u.beam.material.opacity = feastMark.go ? Math.max(0, .14 - age * .1) : .1 + Math.sin(now / 200) * .04;
+}
+function fmtT(s){ s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); }
+function showLifeCard(){
+  const best = store.get('bestLen', 0), len = Math.round(life.max), rec = len > best && len > 20;
+  if (rec) store.set('bestLen', len);
+  $('#cstat').innerHTML = `<span><b>${len}</b>${t('stLen')}</span><span><b>${life.ko}</b>${t('stKo')}</span><span><b>${fmtT((performance.now() - life.start) / 1000)}</b>${t('stTime')}</span>` + (rec ? `<span class="rec"><b>🏆</b>${t('newBest')}</span>` : `<span><b>${Math.max(best, len)}</b>${t('stBest')}</span>`);
+  $('#cstat').classList.remove('hidden');
+}
 function feed(s){ const d = document.createElement('div'); d.textContent = s; $('#feed').prepend(d); setTimeout(() => d.remove(), 3300); while ($('#feed').children.length > 3) $('#feed').lastChild.remove(); }
 let flashT = 0;
 function flash(big, sm){ $('#cbig').textContent = big; $('#csm').textContent = sm; $('#center').classList.remove('hidden'); flashT = performance.now() + 2200; }
@@ -1890,11 +1949,12 @@ function updateHud(){
     const isl = mode === 'island';
     turboBtn.classList.toggle('hidden', !isl); $('#hud').classList.toggle('isl', isl);
     if (isl){ $('#tring').style.strokeDashoffset = 283 * (1 - clamp(mine.en ?? 1, 0, 1)); turboBtn.classList.toggle('off', (mine.en ?? 1) < .05 || mine.st === 0); }
-    if (mine.st > 0) eatenMe = false;
+    if (mine.st > 0){ eatenMe = false; if (life.shown || !life.start){ life.start = performance.now(); life.max = 0; life.ko = 0; life.shown = false; $('#cstat').classList.add('hidden'); } life.max = Math.max(life.max, mine.len || 0); }
+    else if (isl && !life.shown && life.start && fellAt){ life.shown = true; showLifeCard(); }
     if (introUntil){ const n = Math.ceil((introUntil - performance.now()) / 1000); if (n > 0) $('#icd').textContent = n; else { introUntil = 0; $('#intro').classList.add('hidden'); } }
     if (mine.out && phase === 'play'){ $('#cbig').textContent = t('out'); $('#csm').textContent = t('outSub'); $('#center').classList.remove('hidden'); }
     else if (mine.st === 0 && fellAt){ const n = Math.max(1, Math.ceil((mode === 'island' ? 2 : 3) - (performance.now() - fellAt) / 1000)); $('#cbig').textContent = eatenMe === 'crashed' ? t('crashed') : eatenMe ? t('eaten') : t('fell'); $('#csm').textContent = t('back3', { n }); $('#center').classList.remove('hidden'); }
-    else if (performance.now() > flashT) $('#center').classList.add('hidden');
+    else if (performance.now() > flashT){ $('#center').classList.add('hidden'); if (mine.st > 0) $('#cstat').classList.add('hidden'); }
   }
 }
 setInterval(() => { if (inGame) updateHud(); }, 100);
@@ -1916,6 +1976,7 @@ function drawMinimap(){
   }
   mmx.globalAlpha = 1;
   for (const q of pus.values()){ mmx.fillStyle = PU_COL[q.k]; mmx.fillRect(c + q.x * k - 3, c + q.z * k - 3, 6, 6); }
+  if (feastMark){ const fx = c + feastMark.x * k, fz = c + feastMark.z * k, pr = 9 + Math.sin(performance.now() / 150) * 3; mmx.strokeStyle = '#ffcf3d'; mmx.lineWidth = 3; mmx.beginPath(); mmx.arc(fx, fz, pr, 0, TAU); mmx.stroke(); mmx.font = '16px sans-serif'; mmx.textAlign = 'center'; mmx.textBaseline = 'middle'; mmx.fillText('⭐', fx, fz); }
   const me_ = players.get(myId);
   if (me_ && me_.st !== 0){ mmx.fillStyle = '#ffffff'; mmx.beginPath(); mmx.arc(c + me_.x * k, c + me_.z * k, 7, 0, TAU); mmx.fill(); mmx.fillStyle = me_.info.color; mmx.beginPath(); mmx.arc(c + me_.x * k, c + me_.z * k, 4.5, 0, TAU); mmx.fill(); }
 }
@@ -2024,7 +2085,7 @@ function frame(now){
     camera.lookAt(0, portrait ? .9 : 1.15, 0);
   } else {
     updateTiles(dt, now / 1000);
-    updateBubbles(now); updatePellets(now); updateTails(now); updatePus(now);
+    updateBubbles(now); updatePellets(now); updateTails(now); updatePus(now); updateFeast(now);
     // tampon süresi: artarken hızlı, azalırken çok yavaş değişir (görüntü zıplamasın)
     net.D += (net.target - net.D) * (net.target > net.D ? 1 - Math.pow(.02, dt) : 1 - Math.pow(.7, dt));
     const rt = now - (net.off ?? 0) - net.D, cullR = viewR();      // diğer oyuncular: biraz geçmişi göster (dalgalanmaya göre ayarlanır)
