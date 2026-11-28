@@ -965,6 +965,40 @@ function serveFile(res, file) {
     fs.createReadStream(file).pipe(res);
   });
 }
+/* ---------------- Promosyon kodları ----------------
+   Kodlar Render'da PROMO_CODES ortam değişkeninde durur (GitHub'da görünmez):
+     PROMO_CODES = YILBASI:50:2026-12-31, ARKADAS:20
+   yani KOD:YILDIZ ya da KOD:YILDIZ:SON-GÜN (yıl-ay-gün), virgülle ayrılır. Büyük/küçük harf fark etmez.
+   Bir cihaz aynı kodu bir kez kullanabilir (cihazda tutulur). Tahmin denemelerine karşı kişi başı deneme sınırı var. */
+const crypto = require('crypto');
+const TRMAP = { 'Ğ': 'G', 'Ü': 'U', 'Ş': 'S', 'İ': 'I', 'Ö': 'O', 'Ç': 'C' };
+const normCode = c => String(c || '').toUpperCase().replace(/[ĞÜŞİÖÇ]/g, x => TRMAP[x]).replace(/[^A-Z0-9]/g, '').slice(0, 24);
+// başlangıç kodu (POFUDUK7Q, 100 ⭐): depoda sadece özeti durur
+const PROMO_HASHED = { '604cfefc5ebcf1983c4a0f4e83fb2d118a7079c61bc361b0ca4d75ac6410949c': { stars: 100, until: null } };
+function promoList() {
+  const m = new Map();
+  for (const part of String(process.env.PROMO_CODES || '').split(/[,\n;]+/)) {
+    const [c, n, d] = part.split(':').map(x => x.trim());
+    const code = normCode(c), stars = Math.round(+n);
+    if (!code || !(stars > 0 && stars <= 100000)) continue;
+    const until = d && /^\d{4}-\d{2}-\d{2}$/.test(d) ? new Date(d + 'T23:59:59+03:00').getTime() : null;
+    m.set(code, { stars, until });
+  }
+  return m;
+}
+const promoTries = new Map();
+function checkPromo(raw, ip) {
+  const now = Date.now(), t = promoTries.get(ip) || { n: 0, t: now };
+  if (now - t.t > 10 * 60 * 1000) { t.n = 0; t.t = now; }
+  if (++t.n > 10) { promoTries.set(ip, t); return { err: 'many' }; }
+  promoTries.set(ip, t);
+  if (promoTries.size > 5000) promoTries.clear();
+  const code = normCode(raw); if (code.length < 3) return { err: 'bad' };
+  const p = promoList().get(code) || PROMO_HASHED[crypto.createHash('sha256').update(code).digest('hex')];
+  if (!p) return { err: 'bad' };
+  if (p.until && now > p.until) return { err: 'old' };
+  return { ok: true, code, stars: p.stars };
+}
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
@@ -975,6 +1009,17 @@ const server = http.createServer((req, res) => {
     c.total = c.timed + c.endless + c.online + c.mini + c.war;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(c));
+  }
+  if (url === '/promo' && req.method === 'POST') {
+    let body = '';
+    req.on('data', d => { body += d; if (body.length > 300) req.destroy(); });
+    req.on('end', () => {
+      let code = ''; try { code = JSON.parse(body).code; } catch {}
+      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+      res.end(JSON.stringify(checkPromo(code, ip)));
+    });
+    return;
   }
   if (url.startsWith('/vendor/three/')) {
     const f = path.normalize(path.join(VENDOR, url.slice('/vendor/three/'.length)));
