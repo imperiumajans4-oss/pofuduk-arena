@@ -83,3 +83,10 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Güçlendirmeler (adada rastgele çıkar, sağ üstte süre çubuklu çip): 🥤 Enerji içeceği (8 sn, %35 hızlı), 🛡️ Kalkan (15 sn, tek seferlik: çarpma/yutulma/düşmede seni kurtarır, ters yöne döndürür), ✖2 İki kat yemek (15 sn, 2× boy ve puan), 🧲 Mıknatıs (12 sn, yemler sana uçar). Botlar da yakındakileri alır. Mini haritada görünür.
 - Hız: normal 3.8, turbo 6.4, dönüş 3.3.
 - Sınırsız büyüme: boy sınırı yok. 150 boya kadar tren doğrusal uzar, sonrasında kök ile yavaşlayarak uzamaya ve kalınlaşmaya devam eder (kafa da büyür, dönüş biraz ağırlaşır, kamera uzaklaşır). Test (TEST_LEN=1500 ile 20 dev tren): sunucu adımı ~1.8 ms, ağ ~29 KB/sn. TEST_LEN sadece test içindir.
+
+## 2026-11-28 · Yeni kostümler (Dolap)
+- Yüz: Öfkeli (kalın kaş, dişlerini sıkan ağız), Havalı (güneş gözlüğü + yan gülüş), Yıldız gözlü, Afacan (göz kırpar, dil çıkarır).
+- Şapka: İbik (mohikan), Kulaklık, Yarış kaskı, Silindir şapka.
+- Kaplama (yeni bölüm): Tüy (varsayılan), Jöle (parlak, yarı saydam, içinde kabarcıklar), Taş (yontulmuş, yosunlu), Altın (metal parlaklık, parıltılar; Ada'da treni de altın).
+- Araç (yeni bölüm): Kaykay, Araba (tekerlekler döner, farlar yanar), UFO (ışıklar döner).
+- Hepsi yıldızla açılır (4-40 ⭐), sadece görünüş. Botların bir kısmı da kaplama/araç kullanır. Sunucu: SKINS, RIDES listeleri, oyuncuda skin/ride.

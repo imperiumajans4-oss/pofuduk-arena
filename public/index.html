@@ -366,7 +366,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="field"><label for="nm" data-i="name">Adın</label><input id="nm" class="name" maxlength="14" autocomplete="off" spellcheck="false"></div>
   <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
   <div><span class="rowlabel" data-i="hat">Şapka</span><div class="picks" id="hats"></div></div>
-  <div><span class="rowlabel" data-i="eyes">Gözler</span><div class="picks" id="eyes"></div></div>
+  <div><span class="rowlabel" data-i="eyes">Yüz</span><div class="picks" id="eyes"></div></div>
+  <div><span class="rowlabel" data-i="skin">Kaplama</span><div class="picks" id="skins"></div></div>
+  <div><span class="rowlabel" data-i="ride">Araç</span><div class="picks" id="rides"></div></div>
 </div></div>
 <div class="sheetwrap hidden" id="map"><div class="sheet wide">
   <div class="shead"><h2 data-i="islands">Pofuduk Adaları</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
@@ -467,7 +469,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 40;   // R_ISL: Ada Kapı�
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Gözler', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -487,7 +489,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Eyes', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -821,7 +823,7 @@ function updateTails(now){
       const sc = r * (1 - Math.min(.35, Math.max(0, k - segs.length + 6) * .06)) * (ghost && (now / 120 | 0) % 2 ? .6 : 1);
       _p3.set(x, sc * .9 + hop, z); _q.setFromEuler(_e.set(0, a, Math.sin(now / 200 + k) * .12)); _s3.set(sc, sc, sc);
       babyMesh.setMatrixAt(bi, _m4.compose(_p3, _q, _s3));
-      const c = _c.set(p.info.color).offsetHSL(0, k % 2 ? -.04 : .02, k % 2 ? .07 : 0); if (p.boost) c.offsetHSL(0, 0, .08);
+      const c = _c.set(p.info.skin === 'gold' ? '#ffc53d' : p.info.color).offsetHSL(0, k % 2 ? -.04 : .02, k % 2 ? .07 : 0); if (p.boost) c.offsetHSL(0, 0, .08);
       babyMesh.setColorAt(bi, c); bi++;
       // gözler: öndeki yavruya bakar
       const fxn = Math.sin(a), fzn = Math.cos(a), sxn = fzn, szn = -fxn;
@@ -855,13 +857,27 @@ function updateBubbles(now){
    5) POF KARAKTERİ
    ============================================================= */
 const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea'];
-const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns'];
-const EYES = ['round', 'sleepy', 'angry'];
+const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat'];
+const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky'];
+const SKINS = ['fur', 'slime', 'rock', 'gold'];
+const RIDES = ['none', 'skate', 'kart', 'ufo'];
 const G = {
   body: new THREE.SphereGeometry(1, 40, 28), eye: new THREE.SphereGeometry(.26, 20, 14), pupil: new THREE.SphereGeometry(.13, 14, 10),
   shine: new THREE.SphereGeometry(.045, 8, 6), cheek: new THREE.CircleGeometry(.13, 16), foot: new THREE.SphereGeometry(.28, 16, 10),
   lid: new THREE.SphereGeometry(.28, 20, 10, 0, TAU, 0, PI / 2), brow: new THREE.BoxGeometry(.3, .07, .08),
+  rock: (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new THREE.Vector3();   // yontulmuş taş
+    for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); const k = 1 + Math.sin(v.x * 5.1 + v.y * 2.3) * .05 + Math.sin(v.z * 4.7 - v.y * 3.1) * .05; v.multiplyScalar(k); p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g; })(),
+  star: (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++){ const a = i / 10 * TAU - PI / 2, r = i % 2 ? .07 : .16; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, -Math.sin(a) * r); } return new THREE.ShapeGeometry(s); })(),
 };
+// parlak yüzeyler (altın, gözlük) için küçük bir gökyüzü yansıması
+const SHINY_ENV = (() => {
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#fff8ec'); g.addColorStop(.45, '#ffd9f0'); g.addColorStop(.55, '#8f7bbd'); g.addColorStop(1, '#3b2a5c');
+  x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+  x.fillStyle = '#ffffff'; for (const [a, b, r] of [[40, 30, 14], [150, 22, 20], [210, 40, 9]]){ x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); }
+  const t = new THREE.CanvasTexture(c); t.mapping = THREE.EquirectangularReflectionMapping; t.colorSpace = THREE.SRGBColorSpace; return t;
+})();
 const M = {
   white: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .25 }), black: new THREE.MeshStandardMaterial({ color: '#1d1530', roughness: .3 }),
   shine: new THREE.MeshBasicMaterial({ color: '#ffffff' }), cheek: new THREE.MeshBasicMaterial({ color: '#ff7aa2', transparent: true, opacity: .55, depthWrite: false }),
@@ -869,6 +885,12 @@ const M = {
   blue: new THREE.MeshStandardMaterial({ color: '#3f7bff', roughness: .5 }), petal: new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: .6 }),
   yellow: new THREE.MeshStandardMaterial({ color: '#ffd23f', roughness: .5 }), horn: new THREE.MeshStandardMaterial({ color: '#fff2d6', roughness: .5 }),
   green: new THREE.MeshStandardMaterial({ color: '#4cc97a', roughness: .5 }),
+  pink: new THREE.MeshStandardMaterial({ color: '#ff3fa4', roughness: .45 }), dark: new THREE.MeshStandardMaterial({ color: '#2a2238', roughness: .35 }),
+  cream: new THREE.MeshStandardMaterial({ color: '#fff4e2', roughness: .4 }), tongue: new THREE.MeshStandardMaterial({ color: '#ff6f91', roughness: .5 }),
+  lens: new THREE.MeshStandardMaterial({ color: '#16121f', metalness: .6, roughness: .08, envMap: SHINY_ENV }),
+  chrome: new THREE.MeshStandardMaterial({ color: '#d9dbe8', metalness: .85, roughness: .2, envMap: SHINY_ENV }),
+  tire: new THREE.MeshStandardMaterial({ color: '#2b2433', roughness: .8 }),
+  glow: new THREE.MeshBasicMaterial({ color: '#fff3a8', toneMapped: false }),
 };
 function makeHat(kind){
   const g = new THREE.Group(); g.position.y = .86;
@@ -893,6 +915,24 @@ function makeHat(kind){
     const c = new THREE.Mesh(new THREE.SphereGeometry(.1, 10, 8), M.yellow); c.position.y = .04; g.add(c);
   } else if (kind === 'horns'){
     for (const s of [-1, 1]){ const h = new THREE.Mesh(new THREE.ConeGeometry(.12, .42, 12), M.horn); h.position.set(.05, .02, s * .34); h.rotation.x = s * .45; g.add(h); }
+  } else if (kind === 'mohawk'){
+    // havalı ibik: önden arkaya uzayan sivri tutamlar
+    for (let i = 0; i < 6; i++){ const x = .45 - i * .2, hh = .5 - Math.abs(i - 1.6) * .07, c = new THREE.Mesh(new THREE.ConeGeometry(.12, hh, 8), i % 2 ? M.pink : new THREE.MeshStandardMaterial({ color: '#ff7ac4', roughness: .45 }));
+      c.position.set(x, -.08 + hh / 2 + .12 - (x * x) * .55, 0); c.rotation.z = -x * .9 + .25; g.add(c); }
+  } else if (kind === 'headphones'){
+    const b = new THREE.Mesh(new THREE.TorusGeometry(.86, .065, 10, 32, PI), M.dark); b.rotation.y = PI / 2; b.position.y = -.42; g.add(b);
+    for (const s of [-1, 1]){ const cup = new THREE.Mesh(new THREE.CylinderGeometry(.28, .28, .2, 20), M.dark); cup.rotation.x = PI / 2; cup.position.set(0, -.5, s * .92); g.add(cup);
+      const pad = new THREE.Mesh(new THREE.CylinderGeometry(.2, .2, .04, 20), M.pink); pad.rotation.x = PI / 2; pad.position.set(0, -.5, s * 1.03); g.add(pad); }
+  } else if (kind === 'helmet'){
+    // yarış kaskı: beyaz kabuk, renkli şerit, koyu vizör
+    const sh = new THREE.Mesh(new THREE.SphereGeometry(.72, 28, 14, 0, TAU, 0, PI * .42), M.cream); sh.position.y = -.28; g.add(sh);
+    const st = new THREE.Mesh(new THREE.SphereGeometry(.725, 28, 14, -.16, .32, 0, PI * .42), M.red); st.position.y = -.28; st.rotation.y = PI / 2; g.add(st);
+    const vz = new THREE.Mesh(new THREE.TorusGeometry(.7, .06, 6, 20, 1.6), M.lens); vz.rotation.set(PI / 2, 0, -.8); vz.position.y = -.12; g.add(vz);
+  } else if (kind === 'tophat'){
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(.6, .6, .05, 28), M.dark); br.position.y = -.02; g.add(br);
+    const tp = new THREE.Mesh(new THREE.CylinderGeometry(.38, .4, .62, 28), M.dark); tp.position.y = .3; g.add(tp);
+    const bd = new THREE.Mesh(new THREE.CylinderGeometry(.405, .405, .12, 28), M.red); bd.position.y = .08; g.add(bd);
+    g.rotation.z = -.12;
   }
   return g;
 }
@@ -959,25 +999,90 @@ function makePof(o){
   shadow.rotation.x = -PI / 2; shadow.position.y = .02; root.add(shadow);
   const hop = new THREE.Group(); root.add(hop);           // zıplama
   const sq = new THREE.Group(); hop.add(sq);              // basılma / uzama
-  const col = new THREE.Color(o.color);
-  const bodyMat = new THREE.MeshPhysicalMaterial({ color: col, roughness: .42, sheen: 1, sheenRoughness: .5, sheenColor: col.clone().lerp(new THREE.Color('#fff'), .6), clearcoat: .35, clearcoatRoughness: .4 });
-  const body = new THREE.Mesh(G.body, bodyMat); body.position.y = 1; body.castShadow = true; sq.add(body);
-  const fur = addFur(body, col, bodyMat);
+  const skin = SKINS.includes(o.skin) ? o.skin : 'fur', ride = RIDES.includes(o.ride) ? o.ride : 'none';
+  const col = new THREE.Color(skin === 'gold' ? '#ffc53d' : o.color);
+  let bodyMat;
+  if (skin === 'gold') bodyMat = new THREE.MeshStandardMaterial({ color: col, metalness: .9, roughness: .16, envMap: SHINY_ENV, envMapIntensity: 1.4 });
+  else if (skin === 'slime') bodyMat = new THREE.MeshPhysicalMaterial({ color: col.clone().offsetHSL(0, .15, -.05), roughness: .05, clearcoat: 1, clearcoatRoughness: .03, transparent: true, opacity: .72, envMap: SHINY_ENV, envMapIntensity: .6 });
+  else if (skin === 'rock') bodyMat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#8d8799'), .6), roughness: 1, flatShading: true });
+  else bodyMat = new THREE.MeshPhysicalMaterial({ color: col, roughness: .42, sheen: 1, sheenRoughness: .5, sheenColor: col.clone().lerp(new THREE.Color('#fff'), .6), clearcoat: .35, clearcoatRoughness: .4 });
+  const body = new THREE.Mesh(skin === 'rock' ? G.rock : G.body, bodyMat); body.position.y = 1; body.castShadow = true; sq.add(body);
+  if (skin === 'fur') addFur(body, col, bodyMat);
+  else if (skin === 'slime'){   // jölenin içinde süzülen kabarcıklar
+    const bm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55, depthWrite: false });
+    for (const [x, y, z, r] of [[-.3, .3, .35, .13], [.1, -.35, -.4, .09], [-.45, -.2, -.1, .07], [.2, .5, -.3, .06]]){ const b = new THREE.Mesh(G.shine, bm); b.scale.setScalar(r / .045); b.position.set(x, y, z); body.add(b); }
+  } else if (skin === 'rock'){  // taşın üstünde küçük yosun lekeleri
+    const mm = new THREE.MeshStandardMaterial({ color: '#7fbf6a', roughness: 1, flatShading: true });
+    for (const [x, y, z, r] of [[-.4, .8, .3, .22], [-.7, .5, -.4, .18], [.1, .95, -.2, .16]]){ const m = new THREE.Mesh(G.rock, mm); m.scale.set(r, r * .45, r); m.position.set(x, y, z); m.lookAt(x * 3, y * 3, z * 3); body.add(m); }
+  } else if (skin === 'gold'){  // altında küçük parıltılar
+    for (const [x, y, z] of [[-.35, .85, .45], [.3, .6, -.75], [-.8, .25, -.45]]){ const s = new THREE.Mesh(G.star, M.glow); s.position.set(x, y, z).multiplyScalar(1.03); s.lookAt(x * 3, y * 3, z * 3); s.scale.setScalar(.9); body.add(s); }
+  }
   const face = new THREE.Group(); face.position.y = 1; sq.add(face);
   const pupils = [];
+  const ey = o.eyes;
   for (const s of [-1, 1]){
+    const ch = new THREE.Mesh(G.cheek, ey === 'mad' ? M.red : M.cheek); ch.position.set(.86, -.12, s * .52); ch.lookAt(ch.position.clone().multiplyScalar(3)); face.add(ch);
+    if (ey === 'cool') continue;                                   // gözlük takıyor
+    if (ey === 'cheeky' && s === 1){                               // göz kırpıyor
+      const w = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 6, 14, PI), M.black); w.position.set(.97, .2, .3); w.rotation.set(0, PI / 2, 0); face.add(w); continue;
+    }
     const e = new THREE.Mesh(G.eye, M.white); e.position.set(.82, .2, s * .3); e.scale.set(.6, 1.15, 1); face.add(e);
-    const p = new THREE.Mesh(G.pupil, M.black); p.position.set(.98, .2, s * .3); p.scale.set(.5, 1.2, 1); face.add(p); pupils.push(p);
+    if (ey === 'star'){ const st = new THREE.Mesh(G.star, M.gold); st.position.set(1.0, .2, s * .3); st.rotation.y = PI / 2; st.scale.setScalar(1.15); face.add(st); pupils.push(st); continue; }
+    const p = new THREE.Mesh(G.pupil, M.black); p.position.set(.98, .2, s * .3); p.scale.set(.5, 1.2, 1); if (ey === 'mad') p.scale.multiplyScalar(.75); face.add(p); pupils.push(p);
     const sh = new THREE.Mesh(G.shine, M.shine); sh.position.set(1.07, .3, s * .3 - .04); face.add(sh);
-    const ch = new THREE.Mesh(G.cheek, M.cheek); ch.position.set(.86, -.12, s * .52); ch.lookAt(ch.position.clone().multiplyScalar(3)); face.add(ch);
+    if (ey === 'mad'){ const b = new THREE.Mesh(G.brow, M.black); b.position.set(.93, .5, s * .27); b.scale.set(1.25, 1.9, 1.3); b.rotation.x = s * -.6; b.rotation.y = -.25; face.add(b); }
     if (o.eyes === 'sleepy'){ const l = new THREE.Mesh(G.lid, new THREE.MeshStandardMaterial({ color: col, roughness: .8 })); l.position.set(.83, .2, s * .3); l.scale.set(.66, 1.0, 1.1); l.rotation.z = -.35; face.add(l); }
     if (o.eyes === 'angry'){ const b = new THREE.Mesh(G.brow, M.black); b.position.set(.95, .52, s * .3); b.rotation.x = s * -.45; b.rotation.y = -.2; face.add(b); }
   }
-  // ağız: küçük gülümseme
-  const mouth = new THREE.Mesh(new THREE.TorusGeometry(.09, .025, 6, 16, PI), M.black); mouth.position.set(1.02, -.12, 0); mouth.rotation.set(0, PI / 2, PI); face.add(mouth);
+  // ağız: yüz tipine göre
+  if (ey === 'cool'){
+    for (const s of [-1, 1]){ const l = new THREE.Mesh(G.eye, M.lens); l.position.set(.93, .22, s * .29); l.scale.set(.35, .78, 1.08); face.add(l); }
+    const br = new THREE.Mesh(new THREE.BoxGeometry(.05, .05, .2), M.lens); br.position.set(1.02, .27, 0); face.add(br);
+    for (const s of [-1, 1]){ const a = new THREE.Mesh(new THREE.BoxGeometry(.6, .04, .04), M.lens); a.position.set(.62, .3, s * .6); a.rotation.y = s * .55; face.add(a); }
+    const sm = new THREE.Mesh(new THREE.TorusGeometry(.1, .025, 6, 16, PI * .7), M.black); sm.position.set(1.01, -.13, .05); sm.rotation.set(0, PI / 2, PI * 1.15); face.add(sm);
+  } else if (ey === 'mad'){
+    const tb = new THREE.Mesh(new THREE.BoxGeometry(.05, .13, .3), M.black); tb.position.set(1.0, -.14, 0); face.add(tb);
+    const te = new THREE.Mesh(new THREE.BoxGeometry(.03, .09, .26), M.white); te.position.set(1.02, -.14, 0); face.add(te);
+    for (const z of [-.065, 0, .065]){ const ln = new THREE.Mesh(new THREE.BoxGeometry(.035, .09, .012), M.black); ln.position.set(1.025, -.14, z); face.add(ln); }
+  } else if (ey === 'cheeky'){
+    const gr = new THREE.Mesh(new THREE.SphereGeometry(.14, 14, 10, 0, TAU, PI / 2, PI / 2), M.black); gr.position.set(.98, -.08, 0); gr.rotation.z = PI / 2; gr.scale.set(1, .55, 1.2); face.add(gr);
+    const tg = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), M.tongue); tg.position.set(1.02, -.2, .04); tg.scale.set(.6, 1.1, 1); face.add(tg);
+  } else {
+    const mouth = new THREE.Mesh(new THREE.TorusGeometry(.09, .025, 6, 16, PI), M.black); mouth.position.set(1.02, -.12, 0); mouth.rotation.set(0, PI / 2, PI); face.add(mouth);
+  }
   const hat = makeHat(o.hat); sq.add(hat); hat.position.y += 1;
   const feet = [];
-  for (const s of [-1, 1]){ const f = new THREE.Mesh(G.foot, new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.72), roughness: .6 })); f.scale.set(1.3, .6, 1); f.position.set(.15, .12, s * .42); f.castShadow = true; root.add(f); feet.push(f); }
+  for (const s of [-1, 1]){ const f = new THREE.Mesh(G.foot, skin === 'fur' ? new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.72), roughness: .6 }) : bodyMat); f.scale.set(1.3, .6, 1); f.position.set(.15, .12, s * .42); f.castShadow = true; f.visible = ride === 'none'; root.add(f); feet.push(f); }
+  const wheels = []; let spin = null;
+  if (ride !== 'none'){
+    const R = new THREE.Group(); hop.add(R);
+    const wheel = (x, y, z, r, w, hub) => { const g = new THREE.Group(); g.position.set(x, y, z); g.rotation.x = PI / 2;
+      const t = new THREE.Mesh(new THREE.CylinderGeometry(r, r, w, 18), M.tire); g.add(t); const h = new THREE.Mesh(new THREE.CylinderGeometry(r * .5, r * .5, w + .02, 12), hub); g.add(h);
+      R.add(g); wheels.push(g); };
+    if (ride === 'skate'){
+      sq.position.y = .26;
+      const dk = new THREE.Mesh(new THREE.CapsuleGeometry(.42, 1.3, 6, 16), new THREE.MeshStandardMaterial({ color: '#3a2a5c', roughness: .5 })); dk.rotation.z = PI / 2; dk.scale.set(.18, 1, 1); dk.position.y = .22; dk.castShadow = true; R.add(dk);
+      const gp = new THREE.Mesh(new THREE.CapsuleGeometry(.4, 1.26, 6, 16), new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#fff'), .3), roughness: .8 })); gp.rotation.z = PI / 2; gp.scale.set(.05, 1, 1); gp.position.y = .29; R.add(gp);
+      for (const x of [-.6, .6]) for (const z of [-.28, .28]) wheel(x, .09, z, .09, .1, M.yellow);
+    } else if (ride === 'kart'){
+      sq.position.y = .2;
+      const km = new THREE.MeshStandardMaterial({ color: '#fff4e2', roughness: .35 }), stripe = new THREE.MeshStandardMaterial({ color: col, roughness: .4 });
+      const tub = new THREE.Mesh(new THREE.CapsuleGeometry(.4, 1.5, 8, 20), km); tub.rotation.z = PI / 2; tub.scale.set(1.3, 1, 2.4); tub.position.y = .5; tub.castShadow = true; R.add(tub);
+      const sp = new THREE.Mesh(new THREE.CapsuleGeometry(.405, 1.5, 8, 20), stripe); sp.rotation.z = PI / 2; sp.scale.set(1.31, 1, .45); sp.position.y = .51; R.add(sp);
+      const wing = new THREE.Mesh(new THREE.BoxGeometry(.22, .06, 1.5), stripe); wing.position.set(-1.25, 1.05, 0); R.add(wing);
+      for (const z of [-.45, .45]){ const st = new THREE.Mesh(new THREE.BoxGeometry(.08, .45, .06), M.dark); st.position.set(-1.2, .8, z); R.add(st); }
+      for (const z of [-.5, .5]){ const l = new THREE.Mesh(new THREE.SphereGeometry(.09, 10, 8), M.glow); l.position.set(1.32, .55, z); R.add(l); }
+      for (const x of [-.85, .85]) for (const z of [-1.0, 1.0]) wheel(x, .32, z, .32, .26, stripe);
+    } else if (ride === 'ufo'){
+      sq.position.y = .2;
+      const sc = new THREE.Mesh(new THREE.SphereGeometry(1.55, 36, 14), M.chrome); sc.scale.set(1, .2, 1); sc.position.y = .42; sc.castShadow = true; R.add(sc);
+      const rim = new THREE.Mesh(new THREE.TorusGeometry(1.5, .07, 8, 48), new THREE.MeshStandardMaterial({ color: col, roughness: .35 })); rim.rotation.x = PI / 2; rim.position.y = .42; R.add(rim);
+      spin = new THREE.Group(); spin.position.y = .42; R.add(spin);
+      const lc = ['#7cf7ff', '#ffe066', '#ff8ad8'];
+      for (let i = 0; i < 9; i++){ const a = i / 9 * TAU, l = new THREE.Mesh(new THREE.SphereGeometry(.08, 8, 6), new THREE.MeshBasicMaterial({ color: lc[i % 3], toneMapped: false })); l.position.set(Math.cos(a) * 1.28, -.18, Math.sin(a) * 1.28); spin.add(l); }
+      const beam = new THREE.Mesh(new THREE.CylinderGeometry(.55, 1.0, .4, 24, 1, true), new THREE.MeshBasicMaterial({ color: '#9ff3ff', transparent: true, opacity: .25, depthWrite: false, side: THREE.DoubleSide, toneMapped: false })); beam.position.y = .14; R.add(beam);
+    }
+  }
   // --- Evrim parçaları (aşamaya göre görünür) ---
   const neonCol = col.clone().lerp(new THREE.Color('#ffffff'), .35);
   const neonMat = new THREE.MeshBasicMaterial({ color: neonCol, toneMapped: false });
@@ -997,7 +1102,7 @@ function makePof(o){
   const orbit = new THREE.Group(); orbit.position.y = 1; root.add(orbit);
   for (let i = 0; i < 6; i++){ const o = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), neonMat); const a = i / 6 * TAU; o.position.set(Math.cos(a) * 1.65, Math.sin(a * 2) * .3, Math.sin(a) * 1.65); orbit.add(o); }
   const parts = { ring, spikes, bands, orbit };
-  root.userData = { hop, sq, face, pupils, feet, shadow, hat, prop: hat.getObjectByName('prop'), bodyMat, parts, col };
+  root.userData = { hop, sq, face, pupils, feet, shadow, hat, prop: hat.getObjectByName('prop'), bodyMat, parts, col, wheels, spin, skin };
   setStage(root, 1);
   return root;
 }
@@ -1163,16 +1268,21 @@ $('#mute').onclick = () => { muted = !muted; store.set('muted', muted); $('#mute
 const PRICE = {
   c: { '#ff6b8b': 0, '#ffb347': 0, '#7bdc8c': 0, '#5ec8f2': 0, '#ffe066': 4, '#8d7bff': 6, '#ff8ad8': 8, '#f4f1ea': 12 },
   h: { none: 0, cap: 0, flower: 5, propeller: 10, horns: 15, crown: 25 },
-  e: { round: 0, sleepy: 4, angry: 6 },
+  e: { round: 0, sleepy: 4, angry: 6, cheeky: 8, mad: 10, star: 12, cool: 15 },
+  s: { fur: 0, rock: 15, slime: 20, gold: 40 },
+  r: { none: 0, skate: 15, kart: 30, ufo: 35 },
 };
+Object.assign(PRICE.h, { headphones: 10, mohawk: 12, helmet: 14, tophat: 18 });
 let stars = store.get('stars', 0);
 const owned = new Set(store.get('owned', []));
 const has = (k, v) => PRICE[k][v] === 0 || owned.has(k + ':' + v);
 function showStars(){ $('#starsTop').textContent = '⭐ ' + stars; }
-const me = { name: store.get('name', ''), color: store.get('color', '#ff6b8b'), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'round') };
+const me = { name: store.get('name', ''), color: store.get('color', '#ff6b8b'), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'round'), skin: store.get('skin', 'fur'), ride: store.get('ride', 'none') };
 if (!has('c', me.color)) me.color = '#ff6b8b';
 if (!has('h', me.hat)) me.hat = 'none';
 if (!has('e', me.eyes)) me.eyes = 'round';
+if (!has('s', me.skin)) me.skin = 'fur';
+if (!has('r', me.ride)) me.ride = 'none';
 const HAT_SVG = {
   none: '<circle cx="16" cy="18" r="10" fill="none" stroke="#b9acd0" stroke-width="2.5" stroke-dasharray="4 3"/>',
   cap: '<path d="M6 20a10 9 0 0 1 20 0z" fill="#ff4d5e"/><path d="M18 20h11a2 2 0 0 1-2 3H18z" fill="#d63a4b"/><circle cx="16" cy="10.5" r="1.6" fill="#fff"/>',
@@ -1180,11 +1290,31 @@ const HAT_SVG = {
   propeller: '<path d="M7 22a9 8 0 0 1 18 0z" fill="#3f7bff"/><path d="M16 14v-4" stroke="#1d1530" stroke-width="2"/><path d="M8 9h16" stroke="#ff4d5e" stroke-width="3" stroke-linecap="round"/>',
   flower: '<g fill="#fff" stroke="#e6d9f2"><circle cx="16" cy="9" r="4.2"/><circle cx="23" cy="14" r="4.2"/><circle cx="20.5" cy="22" r="4.2"/><circle cx="11.5" cy="22" r="4.2"/><circle cx="9" cy="14" r="4.2"/></g><circle cx="16" cy="16" r="3.6" fill="#ffd23f"/>',
   horns: '<path d="M8 24c0-8 2-13 5-16-1 6 0 11 2 16z" fill="#f4e4bf"/><path d="M24 24c0-8-2-13-5-16 1 6 0 11-2 16z" fill="#f4e4bf"/>',
+  mohawk: '<path d="M6 26l2-12 3 8 2-15 3 13 3-14 2 13 3-9 2 16z" fill="#ff3fa4"/><path d="M6 26h20" stroke="#c21f7a" stroke-width="2"/>',
+  headphones: '<path d="M7 20a9 10 0 0 1 18 0" fill="none" stroke="#2a2238" stroke-width="3"/><rect x="4" y="17" width="6" height="10" rx="3" fill="#2a2238"/><rect x="22" y="17" width="6" height="10" rx="3" fill="#2a2238"/><rect x="8" y="19" width="2" height="6" fill="#ff3fa4"/><rect x="22" y="19" width="2" height="6" fill="#ff3fa4"/>',
+  helmet: '<path d="M5 22a11 11 0 0 1 22 0z" fill="#fff4e2" stroke="#d9cdea"/><path d="M14 11.2h4V22h-4z" fill="#ff4d5e"/><path d="M15 19h11v3H15z" fill="#16121f"/>',
+  tophat: '<rect x="10" y="6" width="12" height="15" rx="1.5" fill="#2a2238"/><rect x="10" y="16" width="12" height="3" fill="#ff4d5e"/><rect x="5" y="21" width="22" height="3" rx="1.5" fill="#2a2238"/>',
 };
 const EYE_SVG = {
   round: '<ellipse cx="11" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="17" r="2.6" fill="#1d1530"/><circle cx="22" cy="17" r="2.6" fill="#1d1530"/>',
   sleepy: '<ellipse cx="11" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="18" r="2.6" fill="#1d1530"/><circle cx="22" cy="18" r="2.6" fill="#1d1530"/><path d="M6 15h10M16 15h10" stroke="#ff8ab0" stroke-width="5"/><path d="M6.5 13a4.5 6 0 0 1 9 0M16.5 13a4.5 6 0 0 1 9 0" fill="#ff8ab0"/>',
   angry: '<ellipse cx="11" cy="17" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="17" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="18" r="2.6" fill="#1d1530"/><circle cx="21" cy="18" r="2.6" fill="#1d1530"/><path d="M6 8l9 3M26 8l-9 3" stroke="#1d1530" stroke-width="2.6" stroke-linecap="round"/>',
+  mad: '<ellipse cx="11" cy="15" rx="4.5" ry="5" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="15" rx="4.5" ry="5" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="16" r="1.9" fill="#1d1530"/><circle cx="20" cy="16" r="1.9" fill="#1d1530"/><path d="M5 7l10 5M27 7l-10 5" stroke="#1d1530" stroke-width="3.6" stroke-linecap="round"/><rect x="10" y="23" width="12" height="5" rx="1" fill="#fff" stroke="#1d1530" stroke-width="1.6"/><path d="M14 23v5M18 23v5" stroke="#1d1530" stroke-width="1.2"/>',
+  cool: '<path d="M4 12h24" stroke="#16121f" stroke-width="2"/><path d="M5 12h9.5c0 5-2 8-5 8s-4.5-3-4.5-8zM17.5 12H27c0 5-1.5 8-4.5 8s-5-3-5-8z" fill="#16121f"/><path d="M7 14l3-1M19.5 14l3-1" stroke="#7d6fa0" stroke-width="1.4" stroke-linecap="round"/><path d="M13 25c3 1.6 6 1 8-1.5" fill="none" stroke="#1d1530" stroke-width="2" stroke-linecap="round"/>',
+  star: '<ellipse cx="11" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><path d="M11 12.5l1 2.3 2.4.2-1.8 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.8-1.6 2.4-.2zM21 12.5l1 2.3 2.4.2-1.8 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.8-1.6 2.4-.2z" fill="#ffc53d"/>',
+  cheeky: '<ellipse cx="11" cy="15" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="16" r="2.6" fill="#1d1530"/><path d="M17 15q4-4 8 0" fill="none" stroke="#1d1530" stroke-width="2.2" stroke-linecap="round"/><path d="M10 22q6 6 12 0z" fill="#1d1530"/><ellipse cx="17.5" cy="26" rx="2.6" ry="3" fill="#ff6f91"/>',
+};
+const SKIN_SVG = {
+  fur: '<circle cx="16" cy="17" r="10" fill="#ff8ab0"/><path d="M8 11l1-3 2 2 1-3 2 2 2-3 2 3 2-2 1 3 2-2 1 3" fill="none" stroke="#ff8ab0" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="12" cy="13" rx="3" ry="2" fill="#ffc2d6"/>',
+  slime: '<path d="M6 22a10 11 0 0 1 20 0c0 4-3 5-10 5S6 26 6 22z" fill="#7bdc8c" opacity=".85"/><circle cx="12" cy="15" r="2.2" fill="#fff" opacity=".8"/><circle cx="20" cy="20" r="1.4" fill="#fff" opacity=".6"/><path d="M9 27q0 3 2 3M22 27q0 2 1.5 2.5" stroke="#7bdc8c" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  rock: '<path d="M7 20l3-9 7-4 7 4 2 9-6 6H12z" fill="#9b95a8" stroke="#6f6a7d" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 11l5 5 2-9M15 16l-3 10M15 16l9-1" stroke="#7f7990" stroke-width="1" fill="none"/><ellipse cx="11" cy="11" rx="3" ry="1.4" fill="#7fbf6a"/>',
+  gold: '<circle cx="16" cy="17" r="10" fill="#ffc53d"/><circle cx="16" cy="17" r="10" fill="none" stroke="#e09a12" stroke-width="1.5"/><ellipse cx="12" cy="13" rx="3.2" ry="2" fill="#fff6c8"/><path d="M24 6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffe066"/>',
+};
+const RIDE_SVG = {
+  none: '<circle cx="16" cy="18" r="10" fill="none" stroke="#b9acd0" stroke-width="2.5" stroke-dasharray="4 3"/>',
+  skate: '<rect x="3" y="17" width="26" height="4" rx="2" fill="#3a2a5c"/><circle cx="8" cy="24" r="2.4" fill="#ffd23f"/><circle cx="24" cy="24" r="2.4" fill="#ffd23f"/>',
+  kart: '<path d="M3 21c0-4 3-6 7-6h10l3-4h3v6c2 0 3 2 3 4z" fill="#fff4e2" stroke="#d9cdea"/><path d="M3 19h26" stroke="#ff6b8b" stroke-width="2.4"/><circle cx="9" cy="23" r="3.6" fill="#2b2433"/><circle cx="23" cy="23" r="3.6" fill="#2b2433"/><circle cx="9" cy="23" r="1.4" fill="#ff6b8b"/><circle cx="23" cy="23" r="1.4" fill="#ff6b8b"/>',
+  ufo: '<path d="M10 15a6 6 0 0 1 12 0z" fill="#9ff3ff" opacity=".8"/><ellipse cx="16" cy="17" rx="13" ry="4" fill="#d9dbe8" stroke="#a9abc0"/><circle cx="8" cy="18" r="1.2" fill="#7cf7ff"/><circle cx="16" cy="19" r="1.2" fill="#ffe066"/><circle cx="24" cy="18" r="1.2" fill="#ff8ad8"/><path d="M12 22l-3 7h14l-3-7z" fill="#9ff3ff" opacity=".35"/>',
 };
 function buildPickers(){
   const lk = (k, v) => has(k, v) ? '' : `<span class="lock">🔒 ${PRICE[k][v]}</span>`;
@@ -1192,6 +1322,8 @@ function buildPickers(){
   $('#colors').innerHTML = COLORS.map(c => `<button class="sw${lc('c', c)}" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${c === me.color}">${lk('c', c)}</button>`).join('');
   $('#hats').innerHTML = HATS.map(h => `<button class="pk${lc('h', h)}" data-h="${h}" aria-label="${h}" aria-pressed="${h === me.hat}"><svg viewBox="0 0 32 32">${HAT_SVG[h]}</svg>${lk('h', h)}</button>`).join('');
   $('#eyes').innerHTML = EYES.map(e => `<button class="pk${lc('e', e)}" data-e="${e}" aria-label="${e}" aria-pressed="${e === me.eyes}"><svg viewBox="0 0 32 32">${EYE_SVG[e]}</svg>${lk('e', e)}</button>`).join('');
+  $('#skins').innerHTML = SKINS.map(e => `<button class="pk${lc('s', e)}" data-s="${e}" aria-label="${e}" aria-pressed="${e === me.skin}"><svg viewBox="0 0 32 32">${SKIN_SVG[e]}</svg>${lk('s', e)}</button>`).join('');
+  $('#rides').innerHTML = RIDES.map(e => `<button class="pk${lc('r', e)}" data-r="${e}" aria-label="${e}" aria-pressed="${e === me.ride}"><svg viewBox="0 0 32 32">${RIDE_SVG[e]}</svg>${lk('r', e)}</button>`).join('');
   showStars();
 }
 buildPickers();
@@ -1208,9 +1340,9 @@ $('#zen').onclick = () => { location.href = '/meyve.html'; };
 $('#nametag').onclick = () => { openSheet('#closet'); setTimeout(() => $('#nm').focus(), 250); };
 $('.sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const kind = b.dataset.c ? 'c' : b.dataset.h ? 'h' : b.dataset.e ? 'e' : null;
+  const kind = b.dataset.c ? 'c' : b.dataset.h ? 'h' : b.dataset.e ? 'e' : b.dataset.s ? 's' : b.dataset.r ? 'r' : null;
   if (kind){
-    const v = b.dataset.c || b.dataset.h || b.dataset.e;
+    const v = b.dataset.c || b.dataset.h || b.dataset.e || b.dataset.s || b.dataset.r;
     if (!has(kind, v)){
       const cost = PRICE[kind][v];
       if (stars < cost){ toast(t('need', { n: cost })); return; }
@@ -1220,6 +1352,8 @@ $('.sheet').addEventListener('click', e => {
   if (b.dataset.c){ me.color = b.dataset.c; store.set('color', me.color); }
   else if (b.dataset.h){ me.hat = b.dataset.h; store.set('hat', me.hat); }
   else if (b.dataset.e){ me.eyes = b.dataset.e; store.set('eyes', me.eyes); }
+  else if (b.dataset.s){ me.skin = b.dataset.s; store.set('skin', me.skin); }
+  else if (b.dataset.r){ me.ride = b.dataset.r; store.set('ride', me.ride); }
   else return;
   buildPickers(); rebuildPreview(); audio(); sfx.eat(false);
 });
@@ -1313,7 +1447,7 @@ function start(opts){
   const slow = setTimeout(() => { $('#loading').textContent = t('waking'); }, 3500);
   const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
   ws = new WebSocket(proto + location.host + '/ws');
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, color: me.color, hat: me.hat, eyes: me.eyes, ...opts }));
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, color: me.color, hat: me.hat, eyes: me.eyes, skin: me.skin, ride: me.ride, ...opts }));
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m, slow); };
   ws.onclose = () => { clearTimeout(slow); $('#loading').classList.add('hidden'); if (inGame) { $('#conn').classList.remove('hidden'); } else if (!$('#err').textContent) showErr('lost'); inGame = false; };
 }
@@ -1960,6 +2094,8 @@ function frame(now){
       u.shadow.material.opacity = p.y < -.3 ? 0 : .28 * (1 - hop * .8);
       u.shadow.position.y = .02 - p.y / Math.max(.3, p.rs);
       if (u.prop) u.prop.rotation.y += dt * (8 + sp * 4);
+      for (const w of u.wheels) w.rotation.y -= dt * sp * 3.2;
+      if (u.spin) u.spin.rotation.y += dt * 2.5;
       const st = stageOf(p.m); if (u.stage !== st) setStage(o, st);
       u.bodyMat.emissiveIntensity = p.st === 2 ? (Math.sin(now / 60) > 0 ? .5 : 0) : u.baseEmissive * (1 + Math.sin(now / 300) * .3);
       if (st >= 2) u.parts.ring.scale.setScalar(1 + Math.sin(now / 250 + id) * .06);
