@@ -992,7 +992,15 @@ function checkPromo(raw, ip) {
   return { ok: true, code, stars: p.stars };
 }
 // Firebase web uygulaması ayarı (konsoldaki firebaseConfig); boşsa Google girişi gizli kalır
-const FIREBASE_WEB = null;
+const FIREBASE_WEB = {
+  apiKey: "AIzaSyDXoh6pNpihx7TubwYmjsqdPMX1fr4aXcA",
+  authDomain: "pofuduk-arena.firebaseapp.com",
+  projectId: "pofuduk-arena",
+  storageBucket: "pofuduk-arena.firebasestorage.app",
+  messagingSenderId: "469745721385",
+  appId: "1:469745721385:web:084b408e7682e4d553bc38",
+  measurementId: "G-QQVZBEKNK8"
+};
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
