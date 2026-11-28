@@ -90,3 +90,9 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Kaplama (yeni bölüm): Tüy (varsayılan), Jöle (parlak, yarı saydam, içinde kabarcıklar), Taş (yontulmuş, yosunlu), Altın (metal parlaklık, parıltılar; Ada'da treni de altın).
 - Araç (yeni bölüm): Kaykay, Araba (tekerlekler döner, farlar yanar), UFO (ışıklar döner).
 - Hepsi yıldızla açılır (4-40 ⭐), sadece görünüş. Botların bir kısmı da kaplama/araç kullanır. Sunucu: SKINS, RIDES listeleri, oyuncuda skin/ride.
+
+## 2026-11-28 · Benzer oyunlardan ilham: emoji, şeker yağmuru, seri yutma, can kartı
+- Emoji tepkileri: oyunda 😊 tuşu (bilgisayarda 1-6). 👋 😂 😡 😎 😱 ❤️ isminin üstünde 2 sn görünür, herkes görür (1.2 sn'de bir). Botlar da bazen yuttuktan sonra emoji atar.
+- Şeker yağmuru (dev adalar): 80-120 sn'de bir adanın bir yerine haber verilir (ekranda yazı, mini haritada ⭐, yerde altın ışık sütunu), 5 sn sonra oraya 46 altın yem yağar. Botlar da koşar. Sunucu: ISL_FEAST=ilk olayın saniyesi (test için).
+- Seri yutma: aynı canda 2/3/5/8 rakip yutunca "Çifte yutma!", "Üçleme!", "Durdurulamaz!", "Efsane!". Başkası 5 ve 8'e ulaşınca akışta duyurulur.
+- Can kartı: ölünce o canın boyu, yutma sayısı, süresi ve rekorun gösterilir. Rekor (en uzun boy) cihazda saklanır, kırılınca "🏆 Yeni rekor!".
