@@ -117,3 +117,8 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 ## 2026-11-28 · Boyla yutma kaldırıldı
 - Büyük Pof artık küçüğü yutamaz. Ölmenin tek yolu kafanla başkasının trenine girmek (boy fark etmez). Kafa kafaya gelince iki taraf seker.
 - Kırmızı/yeşil isim uyarıları kaldırıldı. Botlar artık av kovalamıyor, önünü kesmeye çalışıyor. Seri yazıları "patlatma" oldu, kurallar metni güncellendi.
+
+## 2026-11-28 · Google ile hesap (hazır, Firebase ayarı bekleniyor)
+- Dolap'ın en üstünde "Google ile bağlan". Girişte bu cihazdaki kayıtlar (yıldız, sahip olunanlar, kostüm seçimi, XP, rekor, kullanılan kodlar, görevler...) Firestore'daki `oyuncular/{uid}` belgesiyle birleştirilir: yıldız/XP/rekor büyük olan, sahip olunanlar ve kodlar birleşim, diğerleri buluttaki. Sonra 15 sn'de bir ve sayfa kapanırken değişiklik varsa kaydedilir.
+- Firebase SDK yerel paket: public/fb.js (tools/fb-entry.js'den esbuild ile, ~465 KB, sadece ayar varsa yüklenir).
+- Ayar: server.js'deki FIREBASE_WEB sabiti ya da Render'da FIREBASE_CONFIG (JSON). İkisi de boşsa giriş düğmesi görünmez. Firestore kuralı: herkes sadece kendi `oyuncular/{uid}` belgesini okuyup yazabilir.
