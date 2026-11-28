@@ -146,3 +146,7 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - **Süreli mod:** ada artık küçülmez. Kalan 7:00'de zehirli sis gelir, 4:00'te 13 yarıçapında durur (yeşil duvar + yerde sis, minimapte gösterilir). Sisin dışında kalanın treni erir (sn'de 1.6 + boyun %5'i), biterse patlar. 4:00'ten sonra yeniden doğma yok; 18-28 sn'de bir yere ❤️ ekstra can düşer (en fazla 2), alan elenince bir kez geri doğar. Botlar sisten kaçar. Süresiz/Online değişmedi.
 - Dev adada kamera %16 daha yakın.
 - Test: `ISL_GAS0` (sis başlangıcı, sn), `ISL_NORESPAWN` (sis bitişi + yeniden doğma kapanışı).
+
+## 2026-11-28 · Parti lobisi: karakterler yan yana + sağ panel (sohbet, arkadaşlar)
+- Partideyken ana menüde diğer üyelerin karakterleri (karakter, renk, şapka, yüz, kaplama, araç) senin iki yanında 3D duruyor; üstlerinde isim, liderde 👑 (lider sensen 👑 senin üstünde). En fazla 4 kişi gösterilir, kamera kişi sayısına göre geri çekilir. Kostüm/isim değişince herkeste güncellenir (`at` mesajı + tam `look`).
+- Sağda 💬 düğmesi → açılır panel: **Sohbet** (parti içi; 120 karakter, 10 sn'de 5 mesaj, TR+EN küfür filtresi sunucuda ✿ ile maskeler, isme dokunarak sessize alma — `pof-chatMute`, son 30 mesaj katılana gönderilir, okunmamış rozeti) ve **Arkadaşların** (çevrimiçi üstte, Davet et, ID ile ekle).
