@@ -131,3 +131,8 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Ses: efekt ve müzik için ayrı ses seviyesi (0-100), titreşim aç/kapa. Pati Savaşı ve Meyve Bahçesi de efekt seviyesi ve titreşim ayarına uyar.
 - Görüntü: grafik kalitesi Otomatik/Düşük/Orta/Yüksek (Otomatik eskisi gibi takılınca düşürür, elle seçilince sabit kalır), ekran sarsıntısı aç/kapa, FPS göstergesi.
 - Ayarlar `pof-opt` anahtarında, cihaza özel (buluta senkron edilmez).
+
+## 2026-11-28 · Arkadaşla oyna + her odada kod
+- Ana ekrandaki kutu artık "👫 Arkadaşla oyna"; "Ne oynayalım?" ekranının altına da aynı satır eklendi. Ekran: 3 adımlı anlatım, büyük "Oda kur, arkadaşını çağır" düğmesi, altta her zaman açık kod kutusu.
+- Oyun içinde üstteki çipte odanın kodu her zaman görünür (Online, Ada, mini oyun, açık oda dahil). Koda dokununca davet kartı: büyük kod, WhatsApp ile gönder (wa.me), linki kopyala, telefonda Paylaş, oda sahibine "Oynanacak oyunu seç".
+- Oda kurunca davet kartı kendiliğinden açılır. `?oda=KOD` linkiyle gelen kişi "Seni oyuna çağırdılar! · Odaya gir" kutusunu görür. Açık odalara (Online dahil) da kodla girilebilir, oda doluysa "Oda dolu" yazar.
