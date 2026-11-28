@@ -671,4 +671,5 @@ function attach(ws, m) {
 function stepAll() { for (const r of rooms.values()) r.step(TICK); }
 
 function humanCount() { let n = 0; for (const r of rooms.values()) n += r.humans(); return n; }
-module.exports = { attach, stepAll, TICK, humanCount, _test: { WarRoom, newPlayer, rooms, botPlan, simShot } };
+function createPrivate() { const r = new WarRoom(makeCode(), false); rooms.set(r.code, r); r.made = Date.now(); return r.code; }
+module.exports = { createPrivate, attach, stepAll, TICK, humanCount, _test: { WarRoom, newPlayer, rooms, botPlan, simShot } };
