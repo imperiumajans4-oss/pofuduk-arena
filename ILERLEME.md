@@ -113,3 +113,7 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Mağaza'nın altında 🎁 kod kutusu. Kod sunucuda kontrol edilir (POST /promo), aynı cihaz aynı kodu bir kez kullanır, kişi başı 10 dakikada en fazla 10 deneme.
 - Kodlar Render → Environment → `PROMO_CODES` değişkeninde: `KOD:YILDIZ` ya da `KOD:YILDIZ:YYYY-AA-GG` (son gün, Türkiye saatiyle gün sonu), virgülle ayrılır. Büyük/küçük harf ve Türkçe harf farkı önemsiz (YILBAŞI = yilbasi). Depo açık olduğu için kodlar depoya yazılmaz.
 - Başlangıç kodu: POFUDUK7Q (100 ⭐), depoda sadece özeti var.
+
+## 2026-11-28 · Boyla yutma kaldırıldı
+- Büyük Pof artık küçüğü yutamaz. Ölmenin tek yolu kafanla başkasının trenine girmek (boy fark etmez). Kafa kafaya gelince iki taraf seker.
+- Kırmızı/yeşil isim uyarıları kaldırıldı. Botlar artık av kovalamıyor, önünü kesmeye çalışıyor. Seri yazıları "patlatma" oldu, kurallar metni güncellendi.
