@@ -74,6 +74,7 @@ const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 
 const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky'];
 const SKINS = ['fur', 'slime', 'rock', 'gold'];
 const RIDES = ['none', 'skate', 'kart', 'ufo'];
+const CHARS = ['pof', 'robo', 'dino', 'ghost', 'shroom'];
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[(Math.random() * arr.length) | 0];
@@ -359,7 +360,7 @@ class Room {
         const used = new Set([...this.players.values()].map(p => p.name));
         const name = BOT_NAMES.find(n => !used.has(n)) || 'Pof';
         const usedC = new Set([...this.players.values()].map(p => p.color)), free = COLORS.filter(c => !usedC.has(c));
-        this.addPlayer(newPlayer({ name, color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES), skin: Math.random() < .25 ? pick(SKINS) : 'fur', ride: Math.random() < .2 ? pick(RIDES) : 'none' }, null, true));
+        this.addPlayer(newPlayer({ name, color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES), skin: Math.random() < .25 ? pick(SKINS) : 'fur', ride: Math.random() < .2 ? pick(RIDES) : 'none', char: Math.random() < .5 ? 'pof' : pick(CHARS) }, null, true));
       }
     } else if (bots.length > want) {
       bots.slice(want).forEach(b => this.removePlayer(b.id));
@@ -367,7 +368,7 @@ class Room {
   }
 
   sendRoster() {
-    const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, skin: p.skin, ride: p.ride, bot: p.bot }));
+    const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, skin: p.skin, ride: p.ride, char: p.char, bot: p.bot }));
     this.broadcast({ t: 'roster', list, host: this.host, kind: this.kind });
   }
   broadcast(msg) {
@@ -938,6 +939,7 @@ function newPlayer(o, ws, bot = false) {
     eyes: EYES.includes(o.eyes) ? o.eyes : 'round',
     skin: SKINS.includes(o.skin) ? o.skin : 'fur',
     ride: RIDES.includes(o.ride) ? o.ride : 'none',
+    char: CHARS.includes(o.char) ? o.char : 'pof',
     in: { x: 0, z: 0, pof: false, b: false }, en: 1, ko: 0, falls: 0, score: 0,
   };
 }

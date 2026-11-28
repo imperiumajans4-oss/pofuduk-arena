@@ -101,3 +101,7 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Ada başlangıç kartında güçlendirme rehberi (4 güçlendirme + süreleri, şeker yağmuru, emoji). Üst yazı "Mini oyun" yerine "Dev ada".
 - Ekran dışındaki taçlıyı gösteren 👑 ok (ekran kenarında, taçlı ekrana girince kaybolur).
 - "Ne oynayalım?" ekranında Ada bölümünde rekorun.
+
+## 2026-11-28 · Karakter seçimi
+- Dolap'ın en üstünde "Karakter": Pof (tüylü top), Robo (yumuşak köşeli kutu robot, ekran yüz, yanıp sönen anten), Dino (sırt dikenleri, kuyruk, krem göbek), Hayalet (dalgalı etekli, havada süzülür, ayağı yok), Mantar (benekli şapka, sap gövde). Pof ve Robo ücretsiz; Dino 10, Mantar 12, Hayalet 15 ⭐.
+- Renk, şapka, yüz, kaplama ve araç her karakterle birlikte çalışır ("Tüy" kaplaması diğer karakterlerde o karakterin kendi yüzeyi demek). Botların yarısı farklı karakterle gelir. Sunucu: CHARS listesi, oyuncuda char. Oyun kuralları değişmez, sadece görünüş.

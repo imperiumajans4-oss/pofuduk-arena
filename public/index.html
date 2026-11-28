@@ -48,6 +48,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .sw{width:32px;height:32px;border-radius:50%;box-shadow:inset 0 -4px 0 rgba(0,0,0,.14);position:relative}
 .sw[aria-pressed="true"]::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:3px solid var(--ink)}
 .picks{display:flex;gap:6px;flex-wrap:wrap}
+.chars{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none}
+.chars .pk{width:74px;height:90px;flex-direction:column;gap:2px;display:flex;align-items:center;justify-content:center;border-radius:18px}
+.chars .pk svg{width:52px;height:52px}.chars .pk em{font-style:normal;font-size:12px;font-weight:800}
 .pk{flex:0 0 auto;width:46px;height:46px;border-radius:14px;background:var(--card-2);display:grid;place-items:center;border:2px solid transparent}
 .pk[aria-pressed="true"]{border-color:var(--ink);background:#fff}
 .pk svg{width:30px;height:30px}
@@ -382,6 +385,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="sheetwrap hidden" id="closet"><div class="sheet">
   <div class="shead"><h2 data-i="closet">Dolap</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
   <div class="field"><label for="nm" data-i="name">Adın</label><input id="nm" class="name" maxlength="14" autocomplete="off" spellcheck="false"></div>
+  <div><span class="rowlabel" data-i="char">Karakter</span><div class="chars" id="chars"></div></div>
   <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
   <div><span class="rowlabel" data-i="hat">Şapka</span><div class="picks" id="hats"></div></div>
   <div><span class="rowlabel" data-i="eyes">Yüz</span><div class="picks" id="eyes"></div></div>
@@ -490,7 +494,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 40;   // R_ISL: Ada Kapı�
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'yutma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte yutma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} yutma 🔥', sec:'sn', feastL:'Şeker yağmuru: haritada ⭐ çıkınca oraya koş!', emoL:'Emoji tuşuyla (ya da 1-6) tepki at', islKick:'Dev ada', bestRec:' · 🏆 Rekorun: {n}', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -510,7 +514,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'gobbles', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double gobble! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} gobbles 🔥', sec:'s', feastL:'Candy rain: when a ⭐ shows on the map, run there!', emoL:'React with the emoji button (or keys 1-6)', islKick:'Giant island', bestRec:' · 🏆 Your best: {n}', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -882,6 +886,7 @@ const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 
 const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky'];
 const SKINS = ['fur', 'slime', 'rock', 'gold'];
 const RIDES = ['none', 'skate', 'kart', 'ufo'];
+const CHARS = ['pof', 'robo', 'dino', 'ghost', 'shroom'];
 const G = {
   body: new THREE.SphereGeometry(1, 40, 28), eye: new THREE.SphereGeometry(.26, 20, 14), pupil: new THREE.SphereGeometry(.13, 14, 10),
   shine: new THREE.SphereGeometry(.045, 8, 6), cheek: new THREE.CircleGeometry(.13, 16), foot: new THREE.SphereGeometry(.28, 16, 10),
@@ -889,6 +894,14 @@ const G = {
   rock: (() => { const g = new THREE.IcosahedronGeometry(1, 2), p = g.attributes.position, v = new THREE.Vector3();   // yontulmuş taş
     for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); const k = 1 + Math.sin(v.x * 5.1 + v.y * 2.3) * .05 + Math.sin(v.z * 4.7 - v.y * 3.1) * .05; v.multiplyScalar(k); p.setXYZ(i, v.x, v.y, v.z); }
     g.computeVertexNormals(); return g; })(),
+  cube: (() => { const g = new THREE.BoxGeometry(1.7, 1.7, 1.7, 6, 6, 6), p = g.attributes.position, v = new THREE.Vector3(), s = new THREE.Vector3();   // yumuşak köşeli kutu
+    for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); s.copy(v).normalize().multiplyScalar(1.12); v.lerp(s, .32); p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g; })(),
+  skirt: (() => { const pts = []; for (let i = 0; i <= 10; i++){ const t = i / 10; pts.push(new THREE.Vector2(1 - t * t * .08, -t * .95)); }   // hayalet eteği
+    const g = new THREE.LatheGeometry(pts, 40), p = g.attributes.position, v = new THREE.Vector3();
+    for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); if (v.y < -.6){ const a = Math.atan2(v.z, v.x); v.y += (Math.sin(a * 7) * .5 + .5) * .22 * ((-.6 - v.y) / .35); } p.setXYZ(i, v.x, v.y, v.z); }
+    g.computeVertexNormals(); return g; })(),
+  cap: new THREE.SphereGeometry(1.3, 36, 16, 0, TAU, 0, PI / 2),
   star: (() => { const s = new THREE.Shape(); for (let i = 0; i < 10; i++){ const a = i / 10 * TAU - PI / 2, r = i % 2 ? .07 : .16; s[i ? 'lineTo' : 'moveTo'](Math.cos(a) * r, -Math.sin(a) * r); } return new THREE.ShapeGeometry(s); })(),
 };
 // parlak yüzeyler (altın, gözlük) için küçük bir gökyüzü yansıması
@@ -1027,8 +1040,18 @@ function makePof(o){
   else if (skin === 'slime') bodyMat = new THREE.MeshPhysicalMaterial({ color: col.clone().offsetHSL(0, .15, -.05), roughness: .05, clearcoat: 1, clearcoatRoughness: .03, transparent: true, opacity: .72, envMap: SHINY_ENV, envMapIntensity: .6 });
   else if (skin === 'rock') bodyMat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#8d8799'), .6), roughness: 1, flatShading: true });
   else bodyMat = new THREE.MeshPhysicalMaterial({ color: col, roughness: .42, sheen: 1, sheenRoughness: .5, sheenColor: col.clone().lerp(new THREE.Color('#fff'), .6), clearcoat: .35, clearcoatRoughness: .4 });
-  const body = new THREE.Mesh(skin === 'rock' ? G.rock : G.body, bodyMat); body.position.y = 1; body.castShadow = true; sq.add(body);
-  if (skin === 'fur') addFur(body, col, bodyMat);
+  const ch = CHARS.includes(o.char) ? o.char : 'pof';
+  if (ch !== 'pof' && skin === 'fur'){   // diğer karakterlerin kendi yüzeyi
+    if (ch === 'robo') bodyMat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#dfe3f0'), .35), metalness: .45, roughness: .3, envMap: SHINY_ENV, envMapIntensity: .8 });
+    else if (ch === 'ghost') bodyMat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#ffffff'), .72), roughness: .55, transparent: true, opacity: .9, emissive: col.clone().lerp(new THREE.Color('#ffffff'), .5), emissiveIntensity: .12 });
+    else if (ch === 'shroom') bodyMat = new THREE.MeshStandardMaterial({ color: '#fff1dc', roughness: .7 });
+    else bodyMat = new THREE.MeshStandardMaterial({ color: col, roughness: .5 });
+  }
+  const geo = skin === 'rock' ? G.rock : ch === 'robo' ? G.cube : G.body;
+  const body = new THREE.Mesh(geo, bodyMat); body.position.y = 1; body.castShadow = true; sq.add(body);
+  if (ch === 'shroom') body.scale.set(.86, .88, .86);
+  if (ch === 'dino') body.scale.set(1.04, 1, .94);
+  if (skin === 'fur' && ch === 'pof') addFur(body, col, bodyMat);
   else if (skin === 'slime'){   // jölenin içinde süzülen kabarcıklar
     const bm = new THREE.MeshBasicMaterial({ color: '#ffffff', transparent: true, opacity: .55, depthWrite: false });
     for (const [x, y, z, r] of [[-.3, .3, .35, .13], [.1, -.35, -.4, .09], [-.45, -.2, -.1, .07], [.2, .5, -.3, .06]]){ const b = new THREE.Mesh(G.shine, bm); b.scale.setScalar(r / .045); b.position.set(x, y, z); body.add(b); }
@@ -1038,11 +1061,37 @@ function makePof(o){
   } else if (skin === 'gold'){  // altında küçük parıltılar
     for (const [x, y, z] of [[-.35, .85, .45], [.3, .6, -.75], [-.8, .25, -.45]]){ const s = new THREE.Mesh(G.star, M.glow); s.position.set(x, y, z).multiplyScalar(1.03); s.lookAt(x * 3, y * 3, z * 3); s.scale.setScalar(.9); body.add(s); }
   }
+  let hatLift = 0, floatY = 0;
+  if (ch === 'robo'){
+    const scr = new THREE.Mesh(new THREE.BoxGeometry(.06, .95, 1.25), M.lens); scr.position.set(.985, 1.06, 0); sq.add(scr);
+    const an = new THREE.Mesh(new THREE.CylinderGeometry(.035, .035, .45), M.dark); an.position.set(-.1, 2.2, .25); an.rotation.x = .2; sq.add(an);
+    const bulb = new THREE.Mesh(new THREE.SphereGeometry(.11, 12, 8), new THREE.MeshBasicMaterial({ color: '#ff5d7a', toneMapped: false })); bulb.position.set(-.1, 2.43, .3); bulb.name = 'bulb'; sq.add(bulb);
+    for (const s of [-1, 1]){ const b = new THREE.Mesh(new THREE.CylinderGeometry(.16, .16, .1, 16), M.chrome); b.rotation.x = PI / 2; b.position.set(0, 1, s * 1.02); sq.add(b); }
+    hatLift = .12;
+  } else if (ch === 'dino'){
+    const pm = new THREE.MeshStandardMaterial({ color: skin === 'fur' ? col.clone().offsetHSL(.1, .1, .18) : bodyMat.color, roughness: .5, metalness: bodyMat.metalness || 0, envMap: bodyMat.envMap || null });
+    for (let i = 0; i < 5; i++){ const a = -.15 + i * .36, pl = new THREE.Mesh(new THREE.ConeGeometry(.22 - i * .02, .55 - i * .05, 4), pm); pl.position.set(-Math.sin(a) * .96, 1 + Math.cos(a) * .96, 0); pl.rotation.z = a; pl.scale.z = .4; pl.castShadow = true; sq.add(pl); }
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(.38, 1.2, 14), bodyMat); tail.position.set(-1.25, .55, 0); tail.rotation.z = PI / 2 + .45; tail.castShadow = true; sq.add(tail);
+    const belly = new THREE.Mesh(G.body, new THREE.MeshStandardMaterial({ color: '#fff0c9', roughness: .6 })); belly.scale.set(.4, .42, .6); belly.position.set(.66, .48, 0); sq.add(belly);
+  } else if (ch === 'ghost'){
+    const sk = new THREE.Mesh(G.skirt, bodyMat); sk.position.y = 1; sq.add(sk); floatY = .35;
+    body.scale.set(1, 1, 1);
+  } else if (ch === 'shroom'){
+    const cm = skin === 'fur' ? new THREE.MeshStandardMaterial({ color: col, roughness: .45 }) : bodyMat;
+    const cap = new THREE.Mesh(G.cap, cm); cap.scale.y = .72; cap.position.y = 1.5; cap.castShadow = true; sq.add(cap);
+    const rim = new THREE.Mesh(new THREE.CircleGeometry(1.3, 36), new THREE.MeshStandardMaterial({ color: '#f6dfc4', roughness: .8, side: THREE.DoubleSide })); rim.rotation.x = PI / 2; rim.position.y = 1.5; sq.add(rim);
+    for (const [a, e, r] of [[0, .55, .2], [1.3, .75, .16], [2.5, .5, .22], [3.6, .8, .15], [4.7, .55, .18], [5.6, .9, .13], [0, 1.4, .17]]){
+      const d = new THREE.Mesh(G.body, M.white); d.scale.set(r, r * .35, r); const n = new THREE.Vector3(Math.cos(a) * Math.sin(e), Math.cos(e) * .72, Math.sin(a) * Math.sin(e)).normalize();
+      d.position.set(Math.cos(a) * Math.sin(e) * 1.26, 1.5 + Math.cos(e) * 1.26 * .72, Math.sin(a) * Math.sin(e) * 1.26); d.quaternion.setFromUnitVectors(new THREE.Vector3(0, 1, 0), n); sq.add(d); }
+    hatLift = .55;
+  }
   const face = new THREE.Group(); face.position.y = 1; sq.add(face);
+  if (ch === 'shroom'){ face.scale.x = .86; face.position.y = .92; }
+  if (ch === 'robo') face.position.x = .11;
   const pupils = [];
   const ey = o.eyes;
   for (const s of [-1, 1]){
-    const ch = new THREE.Mesh(G.cheek, ey === 'mad' ? M.red : M.cheek); ch.position.set(.86, -.12, s * .52); ch.lookAt(ch.position.clone().multiplyScalar(3)); face.add(ch);
+    const chk = new THREE.Mesh(G.cheek, ey === 'mad' ? M.red : M.cheek); chk.position.set(.86, -.12, s * .52); chk.lookAt(chk.position.clone().multiplyScalar(3)); chk.visible = o.char !== 'robo'; face.add(chk);
     if (ey === 'cool') continue;                                   // gözlük takıyor
     if (ey === 'cheeky' && s === 1){                               // göz kırpıyor
       const w = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 6, 14, PI), M.black); w.position.set(.97, .2, .3); w.rotation.set(0, PI / 2, 0); face.add(w); continue;
@@ -1071,9 +1120,9 @@ function makePof(o){
   } else {
     const mouth = new THREE.Mesh(new THREE.TorusGeometry(.09, .025, 6, 16, PI), M.black); mouth.position.set(1.02, -.12, 0); mouth.rotation.set(0, PI / 2, PI); face.add(mouth);
   }
-  const hat = makeHat(o.hat); sq.add(hat); hat.position.y += 1;
+  const hat = makeHat(o.hat); sq.add(hat); hat.position.y += 1 + hatLift;
   const feet = [];
-  for (const s of [-1, 1]){ const f = new THREE.Mesh(G.foot, skin === 'fur' ? new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.72), roughness: .6 }) : bodyMat); f.scale.set(1.3, .6, 1); f.position.set(.15, .12, s * .42); f.castShadow = true; f.visible = ride === 'none'; root.add(f); feet.push(f); }
+  for (const s of [-1, 1]){ const f = new THREE.Mesh(G.foot, skin === 'fur' ? new THREE.MeshStandardMaterial({ color: col.clone().multiplyScalar(.72), roughness: .6 }) : bodyMat); f.scale.set(1.3, .6, 1); f.position.set(.15, .12, s * .42); f.castShadow = true; f.visible = ride === 'none' && ch !== 'ghost'; if (ch === 'robo' && skin === 'fur') f.material = M.dark; if (ch === 'shroom' && skin === 'fur') f.material = new THREE.MeshStandardMaterial({ color: '#e9d2b4', roughness: .7 }); root.add(f); feet.push(f); }
   const wheels = []; let spin = null;
   if (ride !== 'none'){
     const R = new THREE.Group(); hop.add(R);
@@ -1123,7 +1172,8 @@ function makePof(o){
   const orbit = new THREE.Group(); orbit.position.y = 1; root.add(orbit);
   for (let i = 0; i < 6; i++){ const o = new THREE.Mesh(new THREE.SphereGeometry(.09, 8, 6), neonMat); const a = i / 6 * TAU; o.position.set(Math.cos(a) * 1.65, Math.sin(a * 2) * .3, Math.sin(a) * 1.65); orbit.add(o); }
   const parts = { ring, spikes, bands, orbit };
-  root.userData = { hop, sq, face, pupils, feet, shadow, hat, prop: hat.getObjectByName('prop'), bodyMat, parts, col, wheels, spin, skin };
+  root.userData = { hop, sq, face, pupils, feet, shadow, hat, prop: hat.getObjectByName('prop'), bodyMat, parts, col, wheels, spin, skin, floatY, sqY: sq.position.y + floatY, bulb: sq.getObjectByName('bulb') };
+  sq.position.y += floatY;
   setStage(root, 1);
   return root;
 }
@@ -1292,18 +1342,20 @@ const PRICE = {
   e: { round: 0, sleepy: 4, angry: 6, cheeky: 8, mad: 10, star: 12, cool: 15 },
   s: { fur: 0, rock: 15, slime: 20, gold: 40 },
   r: { none: 0, skate: 15, kart: 30, ufo: 35 },
+  k: { pof: 0, robo: 0, dino: 10, shroom: 12, ghost: 15 },
 };
 Object.assign(PRICE.h, { headphones: 10, mohawk: 12, helmet: 14, tophat: 18 });
 let stars = store.get('stars', 0);
 const owned = new Set(store.get('owned', []));
 const has = (k, v) => PRICE[k][v] === 0 || owned.has(k + ':' + v);
 function showStars(){ $('#starsTop').textContent = '⭐ ' + stars; }
-const me = { name: store.get('name', ''), color: store.get('color', '#ff6b8b'), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'round'), skin: store.get('skin', 'fur'), ride: store.get('ride', 'none') };
+const me = { name: store.get('name', ''), color: store.get('color', '#ff6b8b'), hat: store.get('hat', 'none'), eyes: store.get('eyes', 'round'), skin: store.get('skin', 'fur'), ride: store.get('ride', 'none'), char: store.get('char', 'pof') };
 if (!has('c', me.color)) me.color = '#ff6b8b';
 if (!has('h', me.hat)) me.hat = 'none';
 if (!has('e', me.eyes)) me.eyes = 'round';
 if (!has('s', me.skin)) me.skin = 'fur';
 if (!has('r', me.ride)) me.ride = 'none';
+if (!has('k', me.char)) me.char = 'pof';
 const HAT_SVG = {
   none: '<circle cx="16" cy="18" r="10" fill="none" stroke="#b9acd0" stroke-width="2.5" stroke-dasharray="4 3"/>',
   cap: '<path d="M6 20a10 9 0 0 1 20 0z" fill="#ff4d5e"/><path d="M18 20h11a2 2 0 0 1-2 3H18z" fill="#d63a4b"/><circle cx="16" cy="10.5" r="1.6" fill="#fff"/>',
@@ -1331,6 +1383,13 @@ const SKIN_SVG = {
   rock: '<path d="M7 20l3-9 7-4 7 4 2 9-6 6H12z" fill="#9b95a8" stroke="#6f6a7d" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 11l5 5 2-9M15 16l-3 10M15 16l9-1" stroke="#7f7990" stroke-width="1" fill="none"/><ellipse cx="11" cy="11" rx="3" ry="1.4" fill="#7fbf6a"/>',
   gold: '<circle cx="16" cy="17" r="10" fill="#ffc53d"/><circle cx="16" cy="17" r="10" fill="none" stroke="#e09a12" stroke-width="1.5"/><ellipse cx="12" cy="13" rx="3.2" ry="2" fill="#fff6c8"/><path d="M24 6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffe066"/>',
 };
+const CHAR_SVG = {
+  pof: '<circle cx="16" cy="18" r="11" fill="#ff8ab0"/><path d="M6 15l1.5-3 1.5 2 1-3.5 2 2.5 1.5-3.5 1.5 3 1.5-3.5 1.5 3.5 2-2.5 1 3.5 1.5-2 1.5 3" fill="#ff8ab0"/><circle cx="20" cy="16" r="2.6" fill="#fff"/><circle cx="25" cy="16" r="2.6" fill="#fff"/><circle cx="20.8" cy="16.5" r="1.3" fill="#1d1530"/><circle cx="25.6" cy="16.5" r="1.3" fill="#1d1530"/><circle cx="10" cy="28" r="2.4" fill="#e0628c"/><circle cx="20" cy="28.5" r="2.4" fill="#e0628c"/>',
+  robo: '<path d="M16 3v4" stroke="#2a2238" stroke-width="1.6"/><circle cx="16" cy="3" r="1.8" fill="#ff5d7a"/><rect x="5" y="7" width="22" height="20" rx="6" fill="#9fb4e8"/><rect x="9" y="11" width="16" height="11" rx="3" fill="#16121f"/><circle cx="14" cy="16" r="2.2" fill="#7cf7ff"/><circle cx="21" cy="16" r="2.2" fill="#7cf7ff"/><rect x="3" y="15" width="3" height="5" rx="1.2" fill="#d9dbe8"/><rect x="26" y="15" width="3" height="5" rx="1.2" fill="#d9dbe8"/>',
+  dino: '<path d="M8 22c-5 0-7 2-7 2 3 1 6 1 9 0z" fill="#5bc47a"/><path d="M10 8l2-3 2 3 2-3.5 2 3.5 2-3 1.5 3" fill="#a5e6a0"/><circle cx="17" cy="18" r="10" fill="#5bc47a"/><ellipse cx="22" cy="21" rx="4.5" ry="5" fill="#fff0c9"/><circle cx="21" cy="14" r="2.6" fill="#fff"/><circle cx="21.8" cy="14.4" r="1.3" fill="#1d1530"/>',
+  ghost: '<path d="M6 16a10 10 0 0 1 20 0v12l-3.3-2.5L19.3 28 16 25.5 12.7 28 9.3 25.5 6 28z" fill="#efe9ff" stroke="#cbbfea"/><ellipse cx="13" cy="16" rx="2" ry="2.8" fill="#1d1530"/><ellipse cx="20" cy="16" rx="2" ry="2.8" fill="#1d1530"/><ellipse cx="16.5" cy="21" rx="1.6" ry="1.2" fill="#1d1530"/>',
+  shroom: '<path d="M3 15a13 10 0 0 1 26 0z" fill="#ff5d6c"/><circle cx="10" cy="10" r="2" fill="#fff"/><circle cx="18" cy="7.5" r="2.4" fill="#fff"/><circle cx="24" cy="12" r="1.6" fill="#fff"/><path d="M8 15h16v8a6 6 0 0 1-6 6h-4a6 6 0 0 1-6-6z" fill="#fff1dc"/><circle cx="13" cy="20" r="1.4" fill="#1d1530"/><circle cx="19" cy="20" r="1.4" fill="#1d1530"/>',
+};
 const RIDE_SVG = {
   none: '<circle cx="16" cy="18" r="10" fill="none" stroke="#b9acd0" stroke-width="2.5" stroke-dasharray="4 3"/>',
   skate: '<rect x="3" y="17" width="26" height="4" rx="2" fill="#3a2a5c"/><circle cx="8" cy="24" r="2.4" fill="#ffd23f"/><circle cx="24" cy="24" r="2.4" fill="#ffd23f"/>',
@@ -1343,6 +1402,7 @@ function buildPickers(){
   $('#colors').innerHTML = COLORS.map(c => `<button class="sw${lc('c', c)}" style="background:${c}" data-c="${c}" aria-label="${c}" aria-pressed="${c === me.color}">${lk('c', c)}</button>`).join('');
   $('#hats').innerHTML = HATS.map(h => `<button class="pk${lc('h', h)}" data-h="${h}" aria-label="${h}" aria-pressed="${h === me.hat}"><svg viewBox="0 0 32 32">${HAT_SVG[h]}</svg>${lk('h', h)}</button>`).join('');
   $('#eyes').innerHTML = EYES.map(e => `<button class="pk${lc('e', e)}" data-e="${e}" aria-label="${e}" aria-pressed="${e === me.eyes}"><svg viewBox="0 0 32 32">${EYE_SVG[e]}</svg>${lk('e', e)}</button>`).join('');
+  $('#chars').innerHTML = CHARS.map(e => `<button class="pk${lc('k', e)}" data-k="${e}" aria-label="${t('ch_' + e)}" aria-pressed="${e === me.char}"><svg viewBox="0 0 32 32">${CHAR_SVG[e]}</svg><em>${t('ch_' + e)}</em>${lk('k', e)}</button>`).join('');
   $('#skins').innerHTML = SKINS.map(e => `<button class="pk${lc('s', e)}" data-s="${e}" aria-label="${e}" aria-pressed="${e === me.skin}"><svg viewBox="0 0 32 32">${SKIN_SVG[e]}</svg>${lk('s', e)}</button>`).join('');
   $('#rides').innerHTML = RIDES.map(e => `<button class="pk${lc('r', e)}" data-r="${e}" aria-label="${e}" aria-pressed="${e === me.ride}"><svg viewBox="0 0 32 32">${RIDE_SVG[e]}</svg>${lk('r', e)}</button>`).join('');
   showStars();
@@ -1361,9 +1421,9 @@ $('#zen').onclick = () => { location.href = '/meyve.html'; };
 $('#nametag').onclick = () => { openSheet('#closet'); setTimeout(() => $('#nm').focus(), 250); };
 $('.sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
-  const kind = b.dataset.c ? 'c' : b.dataset.h ? 'h' : b.dataset.e ? 'e' : b.dataset.s ? 's' : b.dataset.r ? 'r' : null;
+  const kind = b.dataset.c ? 'c' : b.dataset.h ? 'h' : b.dataset.e ? 'e' : b.dataset.s ? 's' : b.dataset.r ? 'r' : b.dataset.k ? 'k' : null;
   if (kind){
-    const v = b.dataset.c || b.dataset.h || b.dataset.e || b.dataset.s || b.dataset.r;
+    const v = b.dataset.c || b.dataset.h || b.dataset.e || b.dataset.s || b.dataset.r || b.dataset.k;
     if (!has(kind, v)){
       const cost = PRICE[kind][v];
       if (stars < cost){ toast(t('need', { n: cost })); return; }
@@ -1375,6 +1435,7 @@ $('.sheet').addEventListener('click', e => {
   else if (b.dataset.e){ me.eyes = b.dataset.e; store.set('eyes', me.eyes); }
   else if (b.dataset.s){ me.skin = b.dataset.s; store.set('skin', me.skin); }
   else if (b.dataset.r){ me.ride = b.dataset.r; store.set('ride', me.ride); }
+  else if (b.dataset.k){ me.char = b.dataset.k; store.set('char', me.char); }
   else return;
   buildPickers(); rebuildPreview(); audio(); sfx.eat(false);
 });
@@ -1470,7 +1531,7 @@ function start(opts){
   const slow = setTimeout(() => { $('#loading').textContent = t('waking'); }, 3500);
   const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
   ws = new WebSocket(proto + location.host + '/ws');
-  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, color: me.color, hat: me.hat, eyes: me.eyes, skin: me.skin, ride: me.ride, ...opts }));
+  ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, color: me.color, hat: me.hat, eyes: me.eyes, skin: me.skin, ride: me.ride, char: me.char, ...opts }));
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m, slow); };
   ws.onclose = () => { clearTimeout(slow); $('#loading').classList.add('hidden'); if (inGame) { $('#conn').classList.remove('hidden'); } else if (!$('#err').textContent) showErr('lost'); inGame = false; };
 }
@@ -2174,6 +2235,8 @@ function frame(now){
       p.squash = lerp(p.squash, 0, 1 - Math.pow(.004, dt));
       const sq = 1 + p.squash + (hop < .05 && sp > 1 ? -.08 : 0) + Math.sin(now / 260 + id) * .02;
       u.sq.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq));
+      if (u.floatY) u.sq.position.y = u.sqY + Math.sin(now / 380 + id) * .1;
+      if (u.bulb) u.bulb.visible = (now / 500 | 0) % 2 === 0;
       u.feet[0].position.x = .15 + Math.sin(p.hopT) * .22 * Math.min(1, sp / 3); u.feet[1].position.x = .15 - Math.sin(p.hopT) * .22 * Math.min(1, sp / 3);
       u.shadow.material.opacity = p.y < -.3 ? 0 : .28 * (1 - hop * .8);
       u.shadow.position.y = .02 - p.y / Math.max(.3, p.rs);
