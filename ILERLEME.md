@@ -108,3 +108,8 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 
 ## 2026-11-28 · Test hediyesi
 - Gizli link `/?hediye=pk7q2m` açılınca o cihaza bir kez 1000 ⭐ eklenir, link adres çubuğundan silinir. Yıldızlar cihazda tutulduğu için sadece o tarayıcıyı etkiler. Mağaza sürümünden önce kaldırılacak.
+
+## 2026-11-28 · Promosyon kodu
+- Mağaza'nın altında 🎁 kod kutusu. Kod sunucuda kontrol edilir (POST /promo), aynı cihaz aynı kodu bir kez kullanır, kişi başı 10 dakikada en fazla 10 deneme.
+- Kodlar Render → Environment → `PROMO_CODES` değişkeninde: `KOD:YILDIZ` ya da `KOD:YILDIZ:YYYY-AA-GG` (son gün, Türkiye saatiyle gün sonu), virgülle ayrılır. Büyük/küçük harf ve Türkçe harf farkı önemsiz (YILBAŞI = yilbasi). Depo açık olduğu için kodlar depoya yazılmaz.
+- Başlangıç kodu: POFUDUK7Q (100 ⭐), depoda sadece özeti var.
