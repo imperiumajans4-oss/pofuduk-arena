@@ -991,6 +991,8 @@ function checkPromo(raw, ip) {
   if (p.until && now > p.until) return { err: 'old' };
   return { ok: true, code, stars: p.stars };
 }
+// Firebase web uygulaması ayarı (konsoldaki firebaseConfig); boşsa Google girişi gizli kalır
+const FIREBASE_WEB = null;
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
@@ -1001,6 +1003,12 @@ const server = http.createServer((req, res) => {
     c.total = c.timed + c.endless + c.online + c.mini + c.war;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(c));
+  }
+  if (url === '/config') {
+    // Google girişi (Firebase) ayarları: FIREBASE_CONFIG ortam değişkeni ya da aşağıdaki sabit. Bu bilgiler gizli değildir.
+    let fb = FIREBASE_WEB; try { if (process.env.FIREBASE_CONFIG) fb = JSON.parse(process.env.FIREBASE_CONFIG); } catch {}
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify({ firebase: fb && fb.apiKey ? fb : null }));
   }
   if (url === '/promo' && req.method === 'POST') {
     let body = '';
