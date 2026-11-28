@@ -37,7 +37,7 @@ const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;
 // Ada Kapışması (yılan tarzı): Pof hep ileri gider, parmağını takip eder. Yedikçe arkasına tüy yavrular
 // dizilir ve tren uzar. Başkasının trenine kafayla çarpan patlar, yeme dönüşür. Turbo hızlandırır ama
 // treni kısaltır, arkada yem bırakır. Kafa kafaya çarpışmada en az %50 daha uzun olan (ve saldıran) diğerini yutar.
-const SL = { SPEED: 3.8, BOOST: 6.4, TURN: 3.3, START_LEN: 10, BOOST_MIN: 8, DROP_EVERY: 0.11, DROP_COST: 0.6, DROP_VAL: 0.45, BUBBLES: 58, EAT_RATIO: 1.5, PELLET_MAX: 320 };
+const SL = { SPEED: 3.8, BOOST: 6.4, TURN: 3.3, START_LEN: 10, BOOST_MIN: 8, DROP_EVERY: 0.11, DROP_COST: 0.6, DROP_VAL: 0.45, BUBBLES: 58, PELLET_MAX: 320 };
 // Büyük ada (Ada Kapışması'nın kendi modu): 20 oyuncu, geniş alan.
 //  timed   = Süreli: 10 dakika. İlk 5 dakika ada aynı kalır, sonra yavaş yavaş küçülür, 10. dakikada biter.
 //  endless = Süresiz: süre yok, ada hiç küçülmez.
@@ -55,7 +55,6 @@ const lenMass = len => len <= 151 ? 1 + Math.max(0, len - 6) * 0.02 : 3.9 + Math
 const segR = m => 0.3 + (m - 1) * 0.07;           // tüy yavru yarıçapı
 const segGap = m => segR(m) * 1.7;                // yavrular arası mesafe
 const wrapA = a => Math.atan2(Math.sin(a), Math.cos(a));
-const canEat = (a, b) => a.len >= b.len * SL.EAT_RATIO && a.len - b.len >= 8;
 
 // Mini oyunlar: her tur sıradaki oyuna geçilir
 //  island  = Ada Kapışması (ada küçülür, düşür)
@@ -243,18 +242,13 @@ class Room {
       }
       if (hit) { if (!this.useShield(a, events)) this.crash(a, hit, events); }
     }
-    // kafa kafaya: en az %50 daha uzun olan, kafası rakibe dönükse (saldıran o ise) yutar; yoksa iki taraf seker
+    // kafa kafaya: kimse kimseyi yutmaz (boy avantajı yok), iki taraf seker. Ölmenin tek yolu kafayla başkasının trenine girmek.
     for (let i = 0; i < list.length; i++) for (let j = i + 1; j < list.length; j++) {
       const a = list[i], b = list[j];
       if (!a.alive || !b.alive) continue;
       const dx = b.x - a.x, dz = b.z - a.z, d = Math.hypot(dx, dz) || 0.001, rr = (radiusOf(a.m) + radiusOf(b.m)) * 0.9;
       if (d >= rr) continue;
       const nx = dx / d, nz = dz / d;
-      if (a.spawnT <= 0 && b.spawnT <= 0) {
-        const aFace = Math.cos(a.h) * nx + Math.sin(a.h) * nz > 0.35, bFace = -(Math.cos(b.h) * nx + Math.sin(b.h) * nz) > 0.35;
-        if (canEat(a, b) && aFace) { if (!this.useShield(b, events)) { this.gulp(a, b, events); continue; } }
-        else if (canEat(b, a) && bFace) { if (!this.useShield(a, events)) { this.gulp(b, a, events); continue; } }
-      }
       const over = rr - d;
       a.x -= nx * over / 2; a.z -= nz * over / 2; b.x += nx * over / 2; b.z += nz * over / 2;
       a.kx -= nx * 4; a.kz -= nz * 4; b.kx += nx * 4; b.kz += nz * 4;
@@ -810,9 +804,7 @@ function slBot(room, p) {
     const dh = Math.hypot(o.x - p.x, o.z - p.z);
     if (dh > 9) continue;
     for (const sg of o.segs) obs.push([sg[0], sg[1], o.sr + rh * 0.7 + 0.25]);
-    if (canEat(o, p) && dh < 4.5 && o.spawnT <= 0) { obs.push([o.x, o.z, radiusOf(o.m) + rh + 0.8]); if (!threat || dh < threat.d) threat = { o, d: dh }; }
-    else if (canEat(p, o) && o.spawnT <= 0) { if (!prey || dh < prey.d) prey = { o, d: dh }; }
-    else obs.push([o.x, o.z, radiusOf(o.m) + rh + 0.3]);
+    obs.push([o.x, o.z, radiusOf(o.m) + rh + 0.3]);
   }
   for (const b of room.bubbles) {
     const d = Math.hypot(b.x - p.x, b.z - p.z);
