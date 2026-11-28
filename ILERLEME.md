@@ -76,3 +76,10 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Çevrimiçi sayısı: ana ekranda "Şu an N kişi çevrimiçi", oyun seçme ekranında her modun yanında kaç kişi oynadığı, oyunda üst köşede 👥 N. Sunucu: GET /stats.
 - Online mod (Ada Kapışması → 🌐 Online): Süresiz dev ada, gerçek oyuncular aynı odada toplanır (en kalabalık oda seçilir). Dev adalar 22 kişilik, botlar en fazla 20'ye kadar doldurur, son 2 yer hep yeni gerçek oyunculara açık.
 - KASMA: Asıl sebep ağ dalgalanmasıydı. Diğer Pof'lar ~100 ms geriden gösteriliyordu; bir mesaj bundan geç gelince Pof'lar bir an durup zıplıyordu, ayrıca saat farkı tahmini değişince ara değer aralıkları bozuluyordu. Artık: son 4 sn'deki gecikmelerin %95'ine göre otomatik tampon, sunucu saatine göre ara değer, geç kalan mesajda kısa tahmin. Test (150 ms dalgalanmalı ağ taklidi): 14 bin karede 21 duraklama (%0.15). PROF=1 ile sunucu adım süresi ölçülebilir (~0.7 ms).
+
+## 2026-11-28 · Son kalan kazanır, güçlendirmeler, sınırsız büyüme
+- Süreli mod: 3. dakikadan sonra yeniden doğma kapalı ("Artık geri dönüş yok!"). Ölen izleyici olur (kamera hayattaki Pof'u izler), sona kalan +300 puanla kazanır. Bitiş sıralaması önce hayatta kalma süresine, sonra puana göre. Tüm gerçek oyuncular elenince tur biter. Sunucu: ISL_NORESPAWN (sn), ISL_TIME (sn).
+- Doğma: dev ada yarıçapı 34 → 40. Yeni Pof'lar 48 aday noktadan diğer kafa ve trenlere en uzak olanda (tercihen 24+ birim, ekran dışı) doğar.
+- Güçlendirmeler (adada rastgele çıkar, sağ üstte süre çubuklu çip): 🥤 Enerji içeceği (8 sn, %35 hızlı), 🛡️ Kalkan (15 sn, tek seferlik: çarpma/yutulma/düşmede seni kurtarır, ters yöne döndürür), ✖2 İki kat yemek (15 sn, 2× boy ve puan), 🧲 Mıknatıs (12 sn, yemler sana uçar). Botlar da yakındakileri alır. Mini haritada görünür.
+- Hız: normal 3.8, turbo 6.4, dönüş 3.3.
+- Sınırsız büyüme: boy sınırı yok. 150 boya kadar tren doğrusal uzar, sonrasında kök ile yavaşlayarak uzamaya ve kalınlaşmaya devam eder (kafa da büyür, dönüş biraz ağırlaşır, kamera uzaklaşır). Test (TEST_LEN=1500 ile 20 dev tren): sunucu adımı ~1.8 ms, ağ ~29 KB/sn. TEST_LEN sadece test içindir.
