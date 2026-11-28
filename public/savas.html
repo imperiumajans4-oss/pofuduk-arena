@@ -794,7 +794,7 @@ $('#fno').onclick = () => { $('#firstc').classList.add('hidden'); store.set('tut
 $('#learn').onclick = () => startTut();
 $('#tplay').onclick = () => { location.href = location.pathname + '?go=1'; };
 $('#tmenu').onclick = () => { location.href = location.pathname; };
-if (new URLSearchParams(location.search).get('go')) { history.replaceState(null, '', location.pathname); modelsP.then(() => start({})); }
+if (new URLSearchParams(location.search).get('go')) { const c = urlCode ? urlCode.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4) : ''; history.replaceState(null, '', location.pathname + (c ? '?oda=' + c : '')); modelsP.then(() => start(c.length === 4 ? { room: c } : {})); }
 $('#create').onclick = () => start({ create: true });
 $('#showjoin').onclick = () => { $('#joinrow').classList.toggle('hidden'); if (!$('#joinrow').classList.contains('hidden')) $('#code').focus(); };
 $('#code').oninput = () => { $('#code').value = $('#code').value.toUpperCase().replace(/[^A-Z]/g, ''); };

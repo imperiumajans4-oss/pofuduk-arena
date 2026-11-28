@@ -7,7 +7,7 @@ const http = require('http');
 const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
-const war = require('./war');   // Ada Savaşı (ayrı oyun)
+const war = require('./war'), war_ = war;   // Ada Savaşı (ayrı oyun)
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC = path.join(__dirname, 'public');
@@ -41,12 +41,12 @@ const SL = { SPEED: 3.8, BOOST: 6.4, TURN: 3.3, START_LEN: 10, BOOST_MIN: 8, DRO
 // Büyük ada (Ada Kapışması'nın kendi modu): 20 oyuncu, geniş alan.
 //  timed   = Süreli: 10 dakika. İlk 5 dakika ada aynı kalır, sonra yavaş yavaş küçülür, 10. dakikada biter.
 //  endless = Süresiz: süre yok, ada hiç küçülmez.
-const ISL = { R: 40, R_MIN: 10, NORESPAWN: +process.env.ISL_NORESPAWN || 180, SAFE_SPAWN: 24, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 22, BOT_FILL: 20, DENS: 0.058, PELLET_MAX: 760, VIEW: 27 };
+const ISL = { R: 40, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 180, Z_MIN: 13, NORESPAWN: +process.env.ISL_NORESPAWN || 360, SAFE_SPAWN: 24, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 22, BOT_FILL: 20, DENS: 0.058, PELLET_MAX: 760, VIEW: 27 };
 const MINI = ['paint', 'egg', 'jelly', 'balloon'];
 // GÜÇLENDİRMELER (dev ada): yerden alınır, süreleri vardır
 //  speed  = Enerji içeceği: %35 daha hızlı     shield = Kalkan: bir çarpmada ölmezsin
 //  double = 2 kat yem: yem ve puan iki kat      magnet = Mıknatıs: yakındaki yemleri çeker
-const PU_TYPES = ['speed', 'shield', 'double', 'magnet'];
+const PU_TYPES = ['speed', 'shield', 'double', 'magnet'], PU_ALL = [...PU_TYPES, 'life'];
 const PU_DUR = { speed: 8, shield: 15, double: 15, magnet: 12 };
 const PU_BIT = { speed: 1, shield: 2, double: 4, magnet: 8 };
 // sınırsız büyüme: 150 boya kadar doğrusal, sonra kök ile yavaşlayarak artar (sınır yok, ama kasma da yok)
@@ -145,7 +145,8 @@ class Room {
     this.bubbles = []; this.feast = null; this.feastT = null; this.feastAt = null;
     for (let i = 0, n = this.bubbleWant(); i < n; i++) this.spawnBubble();
     for (const p of this.players.values()) { p.ko = 0; p.falls = 0; p.score = 0; p.out = false; p.eggCd = 0; p.vb = null; this.respawn(p); }
-    this.crown = null; this.shrinkSaid = false; this.noRespSaid = false;
+    this.crown = null; this.shrinkSaid = false; this.noRespSaid = false; this.Z = this.R0; this.lifeT = 8;
+    for (const p of this.players.values()) p.lives = 0;
     this.pus = []; this.puId = 1; this.puT = 2; this.puDirty = true;
     this.broadcast({ t: 'round', mode: this.mode, time: this.endless ? -1 : this.time, intro: INTRO, pick: this.pick, kind: this.kind, R0: this.R0 });
   }
@@ -155,12 +156,18 @@ class Room {
   }
   // Süreli dev adada 3. dakikadan sonra yeniden doğma yok: ölen elenir, sona kalan kazanır
   noRespawn() { return this.kind === 'timed' && this.phase === 'play' && this.time - this.t >= ISL.NORESPAWN; }
-  markOut(p) { if (this.noRespawn() && !p.out) { p.out = true; p.outAt = this.time - this.t; } }
-  spawnPu() {
+  markOut(p) {
+    if (!this.noRespawn() || p.out) return;
+    // ❤️ ekstra can: bir kez daha doğar
+    if (p.lives > 0) { p.lives--; (this.pendEv = this.pendEv || []).push({ k: 'lifeuse', id: p.id }); return; }
+    p.out = true; p.outAt = this.time - this.t;
+  }
+  spawnPu(ty) {
+    const lim = Math.min(this.R, this.Z || this.R) * 0.85;
     for (let k = 0; k < 10; k++) {
-      const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (this.R * 0.85), x = Math.cos(a) * d, z = Math.sin(a) * d;
+      const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * lim, x = Math.cos(a) * d, z = Math.sin(a) * d;
       let ok = true; for (const q of this.pus) if (Math.hypot(q.x - x, q.z - z) < 8) { ok = false; break; }
-      if (ok || k === 9) { this.pus.push({ id: this.puId++, x, z, ty: pick(PU_TYPES) }); this.puDirty = true; return; }
+      if (ok || k === 9) { this.pus.push({ id: this.puId++, x, z, ty: ty || pick(PU_TYPES) }); this.puDirty = true; return; }
     }
   }
   spawnBubble() {
@@ -310,7 +317,7 @@ class Room {
     let best = { x: 0, z: 0 }, bestD = -1;
     for (let k = 0; k < (this.big ? 48 : 16); k++) {
       if (this.big && bestD >= ISL.SAFE_SPAWN && k > 12) break;
-      const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (this.R * (this.big ? 0.86 : 0.7));
+      const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (Math.min(this.R, (this.Z || this.R) - 2) * (this.big ? 0.86 : 0.7));
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
       if (!this.tileOk(x, z)) continue;
       let near = 99;
@@ -407,7 +414,12 @@ class Room {
         this.t -= dt;
         if (this.t <= 0) { this.endRound(); return; }
         // Süreli büyük ada: ilk yarı aynı kalır, sonra süre bitene kadar yavaşça küçülür
-        if (this.big) {
+        // Süreli dev ada: ada küçülmez; kalan 7:00'de zehirli sis gelmeye başlar, 4:00'te durur (sonra yeniden doğma yok)
+        if (this.big && this.kind === 'timed') {
+          const el = this.time - this.t, k = clamp((el - ISL.GAS0) / (ISL.NORESPAWN - ISL.GAS0), 0, 1);
+          this.Z = this.R0 - (this.R0 - ISL.Z_MIN) * k;
+          if (k > 0 && !this.shrinkSaid) { this.shrinkSaid = true; events.push({ k: 'gas' }); }
+        } else if (this.big) {
           const el = this.time - this.t, hold = this.time * ISL.HOLD_FRAC;
           const k = clamp((el - hold) / (this.time - hold), 0, 1);
           this.R = this.R0 - (this.R0 - ISL.R_MIN) * k;
@@ -522,7 +534,7 @@ class Room {
         const q = this.pus[i];
         if (Math.hypot(q.x - p.x, q.z - p.z) < pr + 0.8) {
           this.pus.splice(i, 1); this.puDirty = true; this.puT = Math.max(this.puT, 4);
-          p.buf = PB; PB[q.ty] = PU_DUR[q.ty];
+          if (q.ty === 'life') p.lives = 1; else { p.buf = PB; PB[q.ty] = PU_DUR[q.ty]; }
           events.push({ k: 'pu', id: p.id, ty: q.ty, x: r2(q.x), z: r2(q.z) });
         }
       }
@@ -567,7 +579,7 @@ class Room {
       this.puT -= dt;
       const want = Math.round(this.R * this.R * 0.0035);
       if (this.pus.length < want && this.puT <= 0) { this.spawnPu(); this.puT = rnd(3, 6); }
-      if (this.pus.length) { const n0 = this.pus.length; this.pus = this.pus.filter(q => Math.hypot(q.x, q.z) < this.R - 0.8); if (this.pus.length !== n0) this.puDirty = true; }
+      if (this.pus.length) { const n0 = this.pus.length; this.pus = this.pus.filter(q => Math.hypot(q.x, q.z) < Math.min(this.R, this.Z + 2) - 0.8); if (this.pus.length !== n0) this.puDirty = true; }
       // Şeker yağmuru: arada bir adanın bir köşesine bol altın yem yağar, herkes oraya koşar
       if (this.feastT == null) this.feastT = +process.env.ISL_FEAST || rnd(45, 70);
       this.feastT -= dt;
@@ -587,7 +599,23 @@ class Room {
           events.push({ k: 'feastgo', x: r2(F.x), z: r2(F.z) });
         }
       }
+      // zehirli sis: dışında kalanın treni (canı) yavaş yavaş erir, biterse patlar
+      if (this.kind === 'timed' && this.Z < this.R0 - 0.01) {
+        for (const p of list) {
+          if (!p.alive || p.spawnT > 0) continue;
+          const d = Math.hypot(p.x, p.z);
+          if (d > this.Z) {
+            p.len -= dt * (1.6 + p.len * 0.05); p.m = lenMass(Math.max(1, p.len)); p.gasT = (p.gasT || 0) + dt;
+            if (p.len < 3) { this.burst(p, 0.4); events.push({ k: 'gasko', who: p.id, x: r2(p.x), z: r2(p.z) }); this.kill(p); }
+          } else p.gasT = 0;
+        }
+        // bot sisten kaçar (botThink zaten merkeze yönelmeyi bilmez)
+        for (const p of list) if (p.bot && p.alive && Math.hypot(p.x, p.z) > this.Z - 3) { p.gasFlee = 1; } else p.gasFlee = 0;
+      }
       if (this.noRespawn()) {
+        // arada yere ❤️ ekstra can düşer: alan bir kez daha doğabilir
+        this.lifeT -= dt;
+        if (this.lifeT <= 0) { this.lifeT = rnd(18, 28); if (this.pus.filter(q => q.ty === 'life').length < 2) this.spawnPu('life'); }
         if (!this.noRespSaid) { this.noRespSaid = true; events.push({ k: 'noresp' }); for (const p of list) if (!p.alive) this.markOut(p); }
         const left = list.filter(p => !p.out);
         if (list.length > 1 && left.length <= 1) {
@@ -721,8 +749,8 @@ class Room {
     // baloncuklar: her mesajda tam liste yerine sadece eklenen/silinenler (ağ yükü ~%70 azalır);
     // tam liste 2 saniyede bir ve yeni biri katıldığında gider
     const row = x => x.pel ? [x.id, r2(x.x), r2(x.z), 2, x.own, Math.round(x.v * 10)] : [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0];
-    const msg = { t: 's', tk: this.tick, ph: this.phase, mo: this.mode, tm: this.endless ? -1 : r2(this.t), R: r2(this.R), R0: this.R0, cr: this.crown, p, ev: events.length ? events : undefined };
-    if (this.big && (this.puDirty || this.tick % 30 === 0)) { msg.pu = this.pus.map(q => [q.id, r2(q.x), r2(q.z), PU_TYPES.indexOf(q.ty)]); this.puDirty = false; }
+    const msg = { t: 's', tk: this.tick, ph: this.phase, mo: this.mode, tm: this.endless ? -1 : r2(this.t), R: r2(this.R), R0: this.R0, Z: this.big && this.kind === 'timed' && this.Z < this.R0 ? r2(this.Z) : undefined, cr: this.crown, p, ev: events.length ? events : undefined };
+    if (this.big && (this.puDirty || this.tick % 30 === 0)) { msg.pu = this.pus.map(q => [q.id, r2(q.x), r2(q.z), PU_ALL.indexOf(q.ty)]); this.puDirty = false; }
     if (this.big) return this.sendNear(msg, row);
     const ids = new Set();
     for (const x of this.bubbles) ids.add(x.id);
@@ -815,6 +843,7 @@ function slBot(room, p) {
   if (room.feastAt && Date.now() - room.feastAt.t < 25000) { const F = room.feastAt, d = Math.hypot(F.x - p.x, F.z - p.z); if (d < 30 && d > 4) { const v = 2.2 / (d + 1.5) * 4; if (v > tv) { tv = v; target = [F.x, F.z]; } } }
   if (room.pus) for (const q of room.pus) { const d = Math.hypot(q.x - p.x, q.z - p.z); if (d < 10) { const v = 7 / (d + 1.5); if (v > tv) { tv = v; target = [q.x, q.z]; } } }
   if (prey && prey.d < 6 && Math.random() < 0.45) target = [prey.o.x + Math.cos(prey.o.h) * 1.2, prey.o.z + Math.sin(prey.o.h) * 1.2];
+  if (p.gasFlee) target = [p.x * 0.3, p.z * 0.3];   // zehirli sisten içeri kaç
   else if (!threat && p.len > 24) {
     // kendinden kısa birinin önünü kesmeye çalış
     for (const o of room.players.values()) {
@@ -1040,17 +1069,125 @@ const server = http.createServer((req, res) => {
 });
 
 const wss = new WebSocketServer({ server, path: '/ws', maxPayload: 2048 });
+
+/* Arkadaşlar: her cihazın gizli anahtarından (key) kısa bir oyuncu ID'si türetilir.
+   Kalıcı kayıt yok: kim çevrimiçi, hangi odada, kimi izliyor — hepsi bellekte. Arkadaş listesi oyuncunun kendi cihazında (ve Google hesabında). */
+const PID_A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const pidOf = key => { const h = crypto.createHash('sha256').update('pof:' + key).digest(); let o = ''; for (let i = 0; i < 6; i++) o += PID_A[h[i] % 32]; return o; };
+const PRES = new Map();    // pid -> { socks:Set, name, room }
+const WATCH = new Map();   // pid -> Set(ws) : bu oyuncuyu arkadaş listesinde tutan bağlantılar
+const cleanLook = l => l && typeof l === 'object' ? { color: COLORS.includes(l.color) ? l.color : '#ff6b8b', char: CHARS.includes(l.char) ? l.char : 'pof' } : null;
+const presOf = pid => { const e = PRES.get(pid); return e && e.socks.size ? { pid, on: 1, name: e.name, room: e.room || null } : { pid, on: 0 }; };
+const tellWatchers = pid => { const w = WATCH.get(pid); if (!w) return; const msg = JSON.stringify({ t: 'fu', ...presOf(pid) }); for (const x of w) if (x.readyState === 1) x.send(msg); };
+function presMsg(ws, st, m) {
+  if (m.t === 'hi' && !st.pid) {
+    const key = String(m.key || ''); if (!/^[A-Za-z0-9]{16,40}$/.test(key)) return;
+    st.pid = pidOf(key); st.name = String(m.name || 'Pof').slice(0, 14);
+    let e = PRES.get(st.pid); if (!e) PRES.set(st.pid, e = { socks: new Set(), name: st.name, room: null });
+    e.socks.add(ws); e.name = st.name; e.look = cleanLook(m.look);
+    const g = PGONE.get(st.pid); if (g) { clearTimeout(g); PGONE.delete(st.pid); }
+    ws.send(JSON.stringify({ t: 'me', pid: st.pid }));
+    for (const pt of PARTIES.values()) if (pt.members.includes(st.pid)) { e.party = pt.code; partyState(pt); break; }
+    presWatch(ws, st, m.fr); tellWatchers(st.pid);
+  } else if (!st.pid) return;
+  else if (m.t === 'fr') presWatch(ws, st, m.fr);
+  else if (m.t[0] === 'p' && m.t.length <= 5) partyMsg(ws, st, m);
+  else if (m.t === 'at') { const e = PRES.get(st.pid); if (e){ e.room = /^[A-Z]{4}$/.test(m.room || '') ? m.room : null; if (m.name) e.name = String(m.name).slice(0, 14); if (m.look) e.look = cleanLook(m.look); tellWatchers(st.pid); const pt = e.party && PARTIES.get(e.party); if (pt) partyState(pt); } }
+  else if (m.t === 'add' && /^[A-Z2-9]{6}$/.test(m.pid || '') && m.pid !== st.pid) {
+    const e = PRES.get(m.pid); ws.send(JSON.stringify({ t: 'added', ...presOf(m.pid) }));
+    if (e) for (const x of e.socks) x.send(JSON.stringify({ t: 'addedyou', pid: st.pid, name: (PRES.get(st.pid) || {}).name || st.name }));
+  } else if (m.t === 'inv' && /^[A-Z2-9]{6}$/.test(m.to || '') && /^[A-Z]{4}$/.test(m.room || '')) {
+    const now = Date.now(); st.invs = (st.invs || []).filter(x => now - x < 60000); if (st.invs.length >= 12) return; st.invs.push(now);
+    const e = PRES.get(m.to); if (!e || !e.socks.size) { ws.send(JSON.stringify({ t: 'invfail', to: m.to })); return; }
+    for (const x of e.socks) x.send(JSON.stringify({ t: 'inv', from: st.pid, name: (PRES.get(st.pid) || {}).name || st.name, room: m.room, party: m.party ? 1 : 0 }));
+    ws.send(JSON.stringify({ t: 'invok', to: m.to }));
+  }
+}
+/* Parti: ana menüde kurulan arkadaş grubu (en fazla 10). Lider oyunu seçer, herkes aynı odaya birlikte girer. */
+const PARTY_MAX = 10, PARTIES = new Map(), PGONE = new Map();
+function partyCode() { const A = 'ABCDEFGHJKLMNPRSTUVYZ'; let c; do { c = Array.from({ length: 4 }, () => pick(A)).join(''); } while (PARTIES.has(c) || rooms.has(c)); return c; }
+function partySend(pt, msg) { const j = JSON.stringify(msg); for (const pid of pt.members) { const e = PRES.get(pid); if (e) for (const x of e.socks) if (x.readyState === 1) x.send(j); } }
+function partyState(pt) {
+  partySend(pt, { t: 'party', code: pt.code, leader: pt.leader, max: PARTY_MAX, members: pt.members.map(pid => { const e = PRES.get(pid); return { pid, name: e ? e.name : '…', look: e ? e.look : null, on: e && e.socks.size ? 1 : 0 }; }) });
+}
+function partyLeave(pid, quiet) {
+  const e = PRES.get(pid), code = e ? e.party : null; let pt = code && PARTIES.get(code);
+  if (!pt) for (const x of PARTIES.values()) if (x.members.includes(pid)) { pt = x; break; }
+  if (!pt) return;
+  pt.members = pt.members.filter(x => x !== pid); if (e) e.party = null;
+  if (!pt.members.length) { PARTIES.delete(pt.code); return; }
+  if (pt.leader === pid) pt.leader = pt.members[0];
+  partyState(pt);
+}
+function partyGo(pt, m) {
+  const n = pt.members.length; let code, war = false;
+  if (m.game === 'war') { code = war_.createPrivate(); war = true; }
+  else {
+    const kind = ['timed', 'endless', 'online'].includes(m.kind) ? m.kind : 'mini';
+    let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice(); if (!pool.length) pool = MINI.slice();
+    let room = null;
+    if (kind === 'online') { for (const r of rooms.values()) if (r.isPublic && r.kind === 'online' && r.humans() + n <= r.maxPlayers() && (!room || r.humans() > room.humans())) room = r;
+      if (!room) { room = new Room(makeCode(), true, 'online', []); room.key = 'online:'; rooms.set(room.code, room); } }
+    else { room = new Room(makeCode(), false, kind, kind === 'mini' ? pool : MINI); rooms.set(room.code, room); room.partyHold = Date.now(); }
+    code = room.code;
+  }
+  // lider önce girer (oda sahibi o olur), diğerleri hemen ardından
+  const go = pid => { const e = PRES.get(pid); if (e) for (const x of e.socks) if (x.readyState === 1) x.send(JSON.stringify({ t: 'pgo', room: code, war, by: pt.leader })); };
+  go(pt.leader); setTimeout(() => pt.members.forEach(pid => pid !== pt.leader && go(pid)), 900);
+}
+function partyMsg(ws, st, m) {
+  const e = PRES.get(st.pid); if (!e) return;
+  if (m.t === 'pc') { partyLeave(st.pid); const pt = { code: partyCode(), leader: st.pid, members: [st.pid] }; PARTIES.set(pt.code, pt); e.party = pt.code; partyState(pt); }
+  else if (m.t === 'pj') {
+    const pt = PARTIES.get(String(m.code || '').toUpperCase());
+    if (!pt) { ws.send(JSON.stringify({ t: 'pnone', code: m.code })); return; }
+    if (pt.members.includes(st.pid)) { e.party = pt.code; partyState(pt); return; }
+    if (pt.members.length >= PARTY_MAX) { ws.send(JSON.stringify({ t: 'pfull' })); return; }
+    partyLeave(st.pid); pt.members.push(st.pid); e.party = pt.code; partyState(pt);
+  }
+  else if (m.t === 'pl') { partyLeave(st.pid); ws.send(JSON.stringify({ t: 'party', code: null })); }
+  else { const pt = e.party && PARTIES.get(e.party); if (!pt || pt.leader !== st.pid) return;
+    if (m.t === 'plead' && pt.members.includes(m.pid)) { pt.leader = m.pid; partyState(pt); }
+    else if (m.t === 'pkick' && m.pid !== st.pid && pt.members.includes(m.pid)) { const k = PRES.get(m.pid); partyLeave(m.pid); if (k) for (const x of k.socks) x.send(JSON.stringify({ t: 'party', code: null, kicked: 1 })); }
+    else if (m.t === 'pgo') { const now = Date.now(); if (now - (pt.goAt || 0) < 3000) return; pt.goAt = now; partyGo(pt, m); } }
+}
+function presWatch(ws, st, fr) {
+  for (const pid of st.watch || []) { const w = WATCH.get(pid); if (w){ w.delete(ws); if (!w.size) WATCH.delete(pid); } }
+  st.watch = (Array.isArray(fr) ? fr : []).filter(x => /^[A-Z2-9]{6}$/.test(x)).slice(0, 100);
+  for (const pid of st.watch) { let w = WATCH.get(pid); if (!w) WATCH.set(pid, w = new Set()); w.add(ws); }
+  ws.send(JSON.stringify({ t: 'frs', list: st.watch.map(presOf) }));
+}
+function presClose(ws, st) {
+  presWatch(ws, st, []);
+  if (!st.pid) return; const e = PRES.get(st.pid); if (!e) return;
+  e.socks.delete(ws);
+  if (!e.socks.size) {
+    // sayfa yenilenirken (oyuna giriş/çıkış, yeniden bağlanma) partiden hemen düşmesin: 20 sn bekle
+    const pid = st.pid, pc = e.party;
+    PGONE.set(pid, setTimeout(() => { PGONE.delete(pid); if (!PRES.has(pid) || !PRES.get(pid).socks.size) { const ee = PRES.get(pid) || { party: pc }; PRES.set(pid, ee); partyLeave(pid); PRES.delete(pid); tellWatchers(pid); } }, 20000));
+    const pt = pc && PARTIES.get(pc); if (pt) partyState(pt);
+  }
+  tellWatchers(st.pid);
+}
 wss.on('connection', ws => {
-  let me = null, room = null, msgs = 0, warS = null;
+  let me = null, room = null, msgs = 0, warS = null, pres = null;
   const rate = setInterval(() => { msgs = 0; }, 1000);
   ws.on('message', raw => {
     if (++msgs > 80) return; // saniyede 80'den fazla mesajı yok say
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (warS) return warS.onMessage(m);
+    if (pres || (m.t === 'hi' && !me)) { if (!pres) pres = {}; return presMsg(ws, pres, m); }
     if (m.t === 'join' && !me && m.game === 'war') { warS = war.attach(ws, m); return; }
     if (m.t === 'join' && !me) {
       let code = String(m.room || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
-      if (m.create) { room = new Room(makeCode(), false); rooms.set(room.code, room); }
+      if (m.create) {
+        // yeniden bağlanma: sunucu yeniden başladıysa özel oda aynı kodla yeniden kurulur (davet linkleri bozulmasın)
+        const want = String(m.want || '').toUpperCase(); const c = /^[A-Z]{4}$/.test(want) && !rooms.has(want) ? want : makeCode();
+        const kind = ['timed', 'endless', 'online'].includes(m.kind) ? m.kind : 'mini';
+        let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice(); if (!pool.length) pool = MINI.slice();
+        room = new Room(c, false, kind === 'online' ? 'endless' : kind, kind === 'mini' ? pool : MINI);
+        rooms.set(room.code, room);
+      }
       else if (code) {
         room = rooms.get(code);
         if (!room) { ws.send(JSON.stringify({ t: 'err', e: 'noroom' })); return; }
@@ -1083,6 +1220,7 @@ wss.on('connection', ws => {
   ws.on('close', () => {
     clearInterval(rate);
     if (warS) { warS.onClose(); return; }
+    if (pres) { presClose(ws, pres); return; }
     if (me && room) {
       room.removePlayer(me.id); room.balanceBots();
       if (room.humans() === 0) rooms.delete(room.code);
@@ -1104,4 +1242,15 @@ setInterval(() => {
   }
 }, 1000 * TICK / 2);
 
+// Parti için açılıp kimsenin gelmediği odaları temizle
+setInterval(() => { const now = Date.now();
+  for (const r of rooms.values()) if (r.partyHold && r.humans() === 0 && now - r.partyHold > 30000) rooms.delete(r.code);
+  for (const r of war._test.rooms.values()) if (r.made && r.humans() === 0 && now - r.made > 30000) war._test.rooms.delete(r.code);
+}, 10000);
+// Bağlantı canlı tutma: 25 sn'de bir ping; cevap vermeyen (ölü) bağlantı kapatılır
+setInterval(() => { for (const c of wss.clients) { if (c.alive === false) { c.terminate(); continue; } c.alive = false; try { c.ping(); } catch {} } }, 25000);
+wss.on('connection', c => { c.alive = true; c.on('pong', () => { c.alive = true; }); });
+// Beklenmeyen bir hata tüm oyuncuları düşürmesin: kaydet, sunucu çalışmaya devam etsin
+process.on('uncaughtException', e => console.error('HATA (yakalandı):', e && e.stack || e));
+process.on('unhandledRejection', e => console.error('HATA (promise):', e));
 server.listen(PORT, () => console.log('Pofuduk Arena çalışıyor: http://localhost:' + PORT));

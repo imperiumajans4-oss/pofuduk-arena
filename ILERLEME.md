@@ -136,3 +136,13 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Ana ekrandaki kutu artık "👫 Arkadaşla oyna"; "Ne oynayalım?" ekranının altına da aynı satır eklendi. Ekran: 3 adımlı anlatım, büyük "Oda kur, arkadaşını çağır" düğmesi, altta her zaman açık kod kutusu.
 - Oyun içinde üstteki çipte odanın kodu her zaman görünür (Online, Ada, mini oyun, açık oda dahil). Koda dokununca davet kartı: büyük kod, WhatsApp ile gönder (wa.me), linki kopyala, telefonda Paylaş, oda sahibine "Oynanacak oyunu seç".
 - Oda kurunca davet kartı kendiliğinden açılır. `?oda=KOD` linkiyle gelen kişi "Seni oyuna çağırdılar! · Odaya gir" kutusunu görür. Açık odalara (Online dahil) da kodla girilebilir, oda doluysa "Oda dolu" yazar.
+
+## 2026-11-28 · Parti, arkadaş ID'si, yeniden bağlanma, Süreli modda zehirli sis
+- **Yeniden bağlanma:** bağlantı koparsa "Yeniden bağlanıyor" kartı; sunucu cevap verince sayfa `?oda=KOD&go=1` ile açılır ve aynı odaya girer. Oda yoksa (sunucu yeniden başladı) açık odada aynı türde yeni oda, özel odada aynı kodla yeni oda kurulur. Sunucu 25 sn'de bir ping atar; yakalanmayan hata süreci düşürmez (loglanır). Kopmaların asıl sebebi: her deploy sunucuyu yeniden başlatır.
+- **Oyuncu ID'si:** cihazdaki gizli anahtardan (`pof-pkey`, hesapla senkron) sunucu 6 haneli ID türetir (taklit edilemez). Ayarlar ve Arkadaşla oyna ekranında görünür, dokununca kopyalanır.
+- **Arkadaşlar:** ID ile ekle, çevrimiçi/oyunda/çevrimdışı durumu, eklenen kişiye "seni ekledi, geri ekle" bildirimi. Liste `pof-friends` (Google hesabında birleşim ile senkron).
+- **Parti (ana menüde, en fazla 10):** Parti kur → kod + link (`?parti=KOD`, WhatsApp) ya da listeden "Davet et" (karşıya "Katıl" bildirimi). Ana ekranda parti çubuğu. Lider 👑 Oyna'dan oyunu seçer (Ada Süreli/Süresiz/Online, mini oyunlar, Karışık, Pati Savaşı ≤4 kişi); herkes aynı odaya girer, lider oda sahibi olur. Üyeler beklerken Oyna kilitli. Lider tacı devredebilir, üye çıkarabilir. Oyundan dönen partide kalır (sayfa yenilense de 20 sn tolerans). Meyve Bahçesi tek kişilik, partiye bağlı değil.
+- Sunucu: presence/parti bellekte (`PRES`, `WATCH`, `PARTIES`), aynı /ws üzerinde `t:'hi'` ile açılan ikinci bağlantı.
+- **Süreli mod:** ada artık küçülmez. Kalan 7:00'de zehirli sis gelir, 4:00'te 13 yarıçapında durur (yeşil duvar + yerde sis, minimapte gösterilir). Sisin dışında kalanın treni erir (sn'de 1.6 + boyun %5'i), biterse patlar. 4:00'ten sonra yeniden doğma yok; 18-28 sn'de bir yere ❤️ ekstra can düşer (en fazla 2), alan elenince bir kez geri doğar. Botlar sisten kaçar. Süresiz/Online değişmedi.
+- Dev adada kamera %16 daha yakın.
+- Test: `ISL_GAS0` (sis başlangıcı, sn), `ISL_NORESPAWN` (sis bitişi + yeniden doğma kapanışı).
