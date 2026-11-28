@@ -70,8 +70,10 @@ const JELLY_WARN = 1.4, JELLY_R = 1.75, JELLY_PUSH = 3;
 
 const BOT_NAMES = ['Lokum', 'Fıstık', 'Pamuk', 'Boncuk', 'Mochi', 'Bubbles', 'Zıpzıp', 'Puffy', 'Köpük', 'Jelly'];
 const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea'];
-const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns'];
-const EYES = ['round', 'sleepy', 'angry'];
+const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat'];
+const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky'];
+const SKINS = ['fur', 'slime', 'rock', 'gold'];
+const RIDES = ['none', 'skate', 'kart', 'ufo'];
 
 const rnd = (a, b) => a + Math.random() * (b - a);
 const pick = arr => arr[(Math.random() * arr.length) | 0];
@@ -349,7 +351,7 @@ class Room {
         const used = new Set([...this.players.values()].map(p => p.name));
         const name = BOT_NAMES.find(n => !used.has(n)) || 'Pof';
         const usedC = new Set([...this.players.values()].map(p => p.color)), free = COLORS.filter(c => !usedC.has(c));
-        this.addPlayer(newPlayer({ name, color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES) }, null, true));
+        this.addPlayer(newPlayer({ name, color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES), skin: Math.random() < .25 ? pick(SKINS) : 'fur', ride: Math.random() < .2 ? pick(RIDES) : 'none' }, null, true));
       }
     } else if (bots.length > want) {
       bots.slice(want).forEach(b => this.removePlayer(b.id));
@@ -357,7 +359,7 @@ class Room {
   }
 
   sendRoster() {
-    const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, bot: p.bot }));
+    const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, skin: p.skin, ride: p.ride, bot: p.bot }));
     this.broadcast({ t: 'roster', list, host: this.host, kind: this.kind });
   }
   broadcast(msg) {
@@ -905,6 +907,8 @@ function newPlayer(o, ws, bot = false) {
     color: COLORS.includes(o.color) ? o.color : pick(COLORS),
     hat: HATS.includes(o.hat) ? o.hat : 'none',
     eyes: EYES.includes(o.eyes) ? o.eyes : 'round',
+    skin: SKINS.includes(o.skin) ? o.skin : 'fur',
+    ride: RIDES.includes(o.ride) ? o.ride : 'none',
     in: { x: 0, z: 0, pof: false, b: false }, en: 1, ko: 0, falls: 0, score: 0,
   };
 }
