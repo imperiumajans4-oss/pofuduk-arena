@@ -1346,6 +1346,10 @@ const PRICE = {
 };
 Object.assign(PRICE.h, { headphones: 10, mohawk: 12, helmet: 14, tophat: 18 });
 let stars = store.get('stars', 0);
+// Test hediyesi: gizli linkle açılınca bu cihaza bir kez 1000 ⭐ eklenir (yıldızlar zaten sadece bu cihazda tutulur)
+{ const q = new URLSearchParams(location.search);
+  if (q.get('hediye') === 'pk7q2m' && !store.get('gift-pk7q2m', false)){ stars += 1000; store.set('stars', stars); store.set('gift-pk7q2m', true); setTimeout(() => toast('+1000 ⭐'), 800); }
+  if (q.has('hediye')) history.replaceState(null, '', location.pathname); }
 const owned = new Set(store.get('owned', []));
 const has = (k, v) => PRICE[k][v] === 0 || owned.has(k + ':' + v);
 function showStars(){ $('#starsTop').textContent = '⭐ ' + stars; }
