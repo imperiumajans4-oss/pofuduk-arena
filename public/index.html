@@ -103,7 +103,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .btn.play svg{width:28px;height:28px;filter:drop-shadow(0 2px 0 rgba(30,100,40,.35))}
 .btn.play:active{box-shadow:0 3px 0 #3c9a45}
 .tabs{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(12px + var(--safe-b));display:flex;gap:6px;background:rgba(255,255,255,.88);border-radius:22px;padding:5px;box-shadow:0 8px 24px rgba(120,80,170,.2)}
-.tabs button{display:flex;flex-direction:column;align-items:center;min-width:64px;padding:3px 8px;border-radius:16px;font:800 11px var(--body);color:var(--ink-2)}
+.tabs button{display:flex;flex-direction:column;align-items:center;min-width:58px;padding:3px 6px;border-radius:16px;font:800 11px var(--body);color:var(--ink-2)}
 .tabs button i{font-style:normal;font-size:21px;line-height:1.15}
 .tabs button[aria-pressed="true"]{background:var(--card-2);color:var(--ink)}
 .sheetwrap{position:fixed;inset:0;display:grid;place-items:end center;background:rgba(58,42,92,.35);backdrop-filter:blur(4px);z-index:6;padding:12px 12px calc(12px + var(--safe-b))}
@@ -157,7 +157,36 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .offer .op{font:800 15px var(--display);background:#fff;border-radius:14px;padding:7px 10px;color:var(--ink);white-space:nowrap}
 .offer.free .op{background:linear-gradient(180deg,#a4ec6e,#5cc95a);color:#fff}
 .offer.owned{opacity:.55}
-.acct{margin:-4px 0 12px}
+.sset{margin-top:14px}.sset:first-of-type{margin-top:4px}
+.or{display:flex;align-items:center;gap:10px;margin:12px 0 8px;color:var(--muted);font-size:12px;font-weight:800}
+.or::before,.or::after{content:"";flex:1;height:2px;border-radius:2px;background:#eee4f8}
+.eform,.pwset{display:flex;flex-direction:column;gap:8px}
+.pwset{flex-direction:row;margin-top:8px}.pwset .tin{flex:1;min-width:0}
+.tin{width:100%;font:700 16px var(--body);color:var(--ink);background:var(--card-2);border:2px solid transparent;border-radius:14px;padding:10px 14px;outline:none;-webkit-user-select:text;user-select:text}
+.tin:focus{border-color:#cdb6f0;background:#fff}.tin::placeholder{color:#a99bbd;font-weight:700}
+.pwrap{position:relative}.pwrap .tin{padding-right:46px}
+.peye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:12px;font-size:17px;opacity:.55}
+.peye[aria-pressed="true"]{opacity:1}
+.ebtn{font:800 16px var(--display);color:#fff;border-radius:14px;padding:11px;background:linear-gradient(180deg,#9b7bff,#7a5cf0);box-shadow:0 4px 0 #5b3fcf}
+.ebtn:active{transform:translateY(2px);box-shadow:0 2px 0 #5b3fcf}.ebtn:disabled{opacity:.6}
+.elink{align-self:center;font:800 13px var(--body);color:#7a5cf0;padding:4px 8px;margin-top:2px}
+.seg{display:flex;gap:4px;background:var(--card-2);border-radius:14px;padding:4px}
+.seg button{flex:1;font:800 13.5px var(--body);color:var(--ink-2);padding:8px 4px;border-radius:11px;white-space:nowrap}
+.seg button[aria-pressed="true"]{background:#fff;color:var(--ink);box-shadow:0 2px 6px rgba(120,80,170,.18)}
+.seg.q4 button{font-size:12.5px}
+.srow{display:flex;align-items:center;gap:12px;padding:9px 12px;border-radius:14px;background:var(--card-2);margin-top:6px;cursor:pointer}
+.srow.col{flex-direction:column;align-items:stretch;gap:8px;cursor:default}.srow.col .seg{background:#fff6}
+.sl{flex:0 0 auto;font-weight:700;font-size:14.5px;color:var(--ink);white-space:nowrap}.sl b{font-weight:800}
+.srow.tg .sl{flex:1}
+.srow:has(input[type=range]) .sl{width:104px}
+.srow input[type=range]{flex:1;min-width:0;accent-color:#ff6b8b;height:28px}
+.srow em{font-style:normal;font:800 13px var(--body);color:var(--ink-2);width:36px;text-align:right}
+.shint{font-size:12px;font-weight:700;color:var(--muted);line-height:1.3}
+.sw{appearance:none;-webkit-appearance:none;width:48px;height:28px;border-radius:99px;background:#dcd0ea;position:relative;flex:0 0 auto;transition:background .2s;cursor:pointer}
+.sw::after{content:"";position:absolute;left:3px;top:3px;width:22px;height:22px;border-radius:50%;background:#fff;box-shadow:0 2px 4px rgba(60,30,90,.25);transition:transform .2s}
+.sw:checked{background:#5cc95a}.sw:checked::after{transform:translateX(20px)}
+.sver{text-align:center;font-size:12px;font-weight:700;color:var(--muted);margin:16px 0 2px}
+.fps{position:fixed;left:50%;top:calc(4px + var(--safe-t));transform:translateX(-50%);z-index:30;pointer-events:none;font:800 11px ui-monospace,monospace;color:#fff;background:rgba(30,20,50,.6);padding:2px 8px;border-radius:99px}
 .gbtn{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:10px 14px;border-radius:16px;background:#fff;border:2px solid #e8def6;box-shadow:0 3px 0 #e2d4f3;font:inherit;color:var(--ink)}
 .gbtn:active{transform:translateY(2px);box-shadow:0 1px 0 #e2d4f3}
 .gbtn svg{width:28px;height:28px;flex:0 0 auto}.gbtn b{display:block;font-size:15px}.gbtn small{display:block;font-size:12px;opacity:.65;font-weight:700}
@@ -370,6 +399,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </head>
 <body>
 <canvas id="gl" aria-label="Oyun alanı"></canvas>
+<div class="fps hidden" id="fps"></div>
 
 <!-- LOBİ -->
 <div id="lobby">
@@ -377,7 +407,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <div class="lvl" id="lvlbox" aria-label="Seviye"><span class="lvn" id="lvn">1</span><span class="lvb"><b id="lvt">Seviye 1</b><i><em id="lvbar"></em></i></span></div>
     <div class="topr">
       <div class="stars" id="starsTop">⭐ 0</div>
-      <div class="lang" role="group" aria-label="Dil / Language"><button data-lang="tr" aria-pressed="true">TR</button><button data-lang="en" aria-pressed="false">EN</button></div>
     </div>
   </div>
   <h1 class="logo" id="logo">Pofuduk<small data-i="tag">Şiş · it · patlat</small></h1>
@@ -397,14 +426,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <button data-tab="quests"><i>🎯</i><span data-i="quests">Görevler</span><b class="dot hidden" id="qdot"></b></button>
     <button data-tab="closet"><i>👕</i><span data-i="closet">Dolap</span></button>
     <button data-tab="shop"><i>🛍️</i><span data-i="shop">Mağaza</span></button>
+    <button data-tab="settings"><i>⚙️</i><span data-i="settings">Ayarlar</span></button>
   </nav>
 </div>
 <div class="sheetwrap hidden" id="closet"><div class="sheet">
   <div class="shead"><h2 data-i="closet">Dolap</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
-  <div class="acct hidden" id="acct">
-    <button class="gbtn" id="glogin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span><b data-i="gLogin">Google ile bağlan</b><small data-i="gLoginS">Yıldızların ve kostümlerin hiç kaybolmasın</small></span></button>
-    <div class="gin hidden" id="gin"><span class="gav" id="gav"></span><span class="gtx"><b id="gname"></b><small id="gmail"></small></span><span class="gok" data-i="gSaved">☁️ Kayıtlı</span><button class="gout" id="glogout" data-i="gLogout">Çıkış</button></div>
-  </div>
   <div class="field"><label for="nm" data-i="name">Adın</label><input id="nm" class="name" maxlength="14" autocomplete="off" spellcheck="false"></div>
   <div><span class="rowlabel" data-i="char">Karakter</span><div class="chars" id="chars"></div></div>
   <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
@@ -412,6 +438,46 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div><span class="rowlabel" data-i="eyes">Yüz</span><div class="picks" id="eyes"></div></div>
   <div><span class="rowlabel" data-i="skin">Kaplama</span><div class="picks" id="skins"></div></div>
   <div><span class="rowlabel" data-i="ride">Araç</span><div class="picks" id="rides"></div></div>
+</div></div>
+<div class="sheetwrap hidden" id="settings"><div class="sheet">
+  <div class="shead"><h2 data-i="settings">Ayarlar</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <section class="sset hidden" id="acct">
+    <span class="rowlabel" data-i="sAcct">Hesap</span>
+    <button class="gbtn" id="glogin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span><b data-i="gLogin">Google ile bağlan</b><small data-i="gLoginS">Yıldızların ve kostümlerin hiç kaybolmasın</small></span></button>
+    <div class="or" id="eor"><span data-i="eOr">veya e-posta ile</span></div>
+    <form class="eform" id="eform" autocomplete="on" novalidate>
+      <div class="seg" id="emode"><button type="button" data-m="in" aria-pressed="true" data-i="eIn">Giriş yap</button><button type="button" data-m="up" aria-pressed="false" data-i="eUp">Hesap aç</button></div>
+      <input class="tin" id="em" type="email" autocomplete="email" inputmode="email" autocapitalize="off" spellcheck="false" data-ph="eMail" placeholder="E-posta adresin">
+      <div class="pwrap"><input class="tin" id="pw" type="password" autocomplete="current-password" minlength="6" data-ph="ePw" placeholder="Şifre (en az 6)"><button type="button" class="peye" id="peye" aria-label="Şifreyi göster">👁</button></div>
+      <button class="ebtn" id="ebtn" data-i="eIn">Giriş yap</button>
+      <button type="button" class="elink" id="forgot" data-i="eForgot">Şifremi unuttum</button>
+    </form>
+    <div class="gin hidden" id="gin"><span class="gav" id="gav"></span><span class="gtx"><b id="gname"></b><small id="gmail"></small></span><span class="gok" data-i="gSaved">☁️ Kayıtlı</span><button class="gout" id="glogout" data-i="gLogout">Çıkış</button></div>
+    <form class="pwset hidden" id="pwset" autocomplete="on" novalidate>
+      <input class="tin" id="pw2" type="password" autocomplete="new-password" minlength="6" data-ph="eNewPw" placeholder="Yeni şifre (en az 6)">
+      <button class="pbtn" id="pw2btn" data-i="eSave">Kaydet</button>
+    </form>
+    <button type="button" class="elink hidden" id="pwopen" data-i="eSetPw">🔑 Şifre belirle</button>
+  </section>
+  <section class="sset">
+    <span class="rowlabel" data-i="sSound">Ses</span>
+    <label class="srow"><span class="sl">🔔 <b data-i="sSfx">Efektler</b></span><input type="range" id="oSfx" min="0" max="100" step="5"><em id="oSfxV"></em></label>
+    <label class="srow"><span class="sl">🎵 <b data-i="sMusic">Müzik</b></span><input type="range" id="oMusic" min="0" max="100" step="5"><em id="oMusicV"></em></label>
+    <label class="srow tg"><span class="sl">📳 <b data-i="sVib">Titreşim</b></span><input type="checkbox" id="oVib" class="sw"></label>
+  </section>
+  <section class="sset">
+    <span class="rowlabel" data-i="sGfx">Görüntü</span>
+    <div class="srow col"><span class="sl">✨ <b data-i="sQual">Grafik kalitesi</b></span>
+      <div class="seg q4" id="oGfx"><button type="button" data-v="auto" data-i="qAuto">Otomatik</button><button type="button" data-v="0" data-i="qLow">Düşük</button><button type="button" data-v="1" data-i="qMid">Orta</button><button type="button" data-v="2" data-i="qHigh">Yüksek</button></div>
+      <small class="shint" data-i="qHint">Otomatik: oyun takılırsa kaliteyi kendisi düşürür.</small></div>
+    <label class="srow tg"><span class="sl">💥 <b data-i="sShake">Ekran sarsıntısı</b></span><input type="checkbox" id="oShake" class="sw"></label>
+    <label class="srow tg"><span class="sl">📈 <b data-i="sFps">FPS göster</b></span><input type="checkbox" id="oFps" class="sw"></label>
+  </section>
+  <section class="sset">
+    <span class="rowlabel" data-i="sLang">Dil</span>
+    <div class="seg" role="group" aria-label="Dil / Language"><button type="button" data-lang="tr" aria-pressed="true">🇹🇷 Türkçe</button><button type="button" data-lang="en" aria-pressed="false">🇬🇧 English</button></div>
+  </section>
+  <p class="sver">Pofuduk Arena · v3</p>
 </div></div>
 <div class="sheetwrap hidden" id="map"><div class="sheet wide">
   <div class="shead"><h2 data-i="islands">Pofuduk Adaları</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
@@ -516,7 +582,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 40;   // R_ISL: Ada Kapı�
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { settings:'Ayarlar', sAcct:'Hesap', sSound:'Ses', sSfx:'Efektler', sMusic:'Müzik', sVib:'Titreşim', sGfx:'Görüntü', sQual:'Grafik kalitesi', qAuto:'Otomatik', qLow:'Düşük', qMid:'Orta', qHigh:'Yüksek', qHint:'Otomatik: oyun takılırsa kaliteyi kendisi düşürür.', sShake:'Ekran sarsıntısı', sFps:'FPS göster', sLang:'Dil', eOr:'veya e-posta ile', eIn:'Giriş yap', eUp:'Hesap aç', eMail:'E-posta adresin', ePw:'Şifre (en az 6)', eNewPw:'Yeni şifre (en az 6)', eSave:'Kaydet', eForgot:'Şifremi unuttum', eSetPw:'🔑 Şifre belirle', eChgPw:'🔑 Şifreyi değiştir', eBadMail:'E-posta adresi doğru görünmüyor', eNeedMail:'Önce e-posta adresini yaz', eWeak:'Şifre en az 6 karakter olmalı', eInUse:'Bu e-postayla hesap var, Giriş yap\'ı dene', eWrong:'E-posta ya da şifre yanlış', eMany:'Çok fazla deneme, biraz bekle', eOff:'E-posta girişi henüz açılmadı', eRecent:'Güvenlik için çıkış yapıp tekrar gir, sonra dene', eSent:'Şifre yenileme bağlantısı e-postana gönderildi 📬', ePwOk:'Şifren kaydedildi 🔑', shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'patlatma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte patlatma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} patlatma 🔥', sec:'sn', feastL:'Şeker yağmuru: haritada ⭐ çıkınca oraya koş!', emoL:'Emoji tuşuyla (ya da 1-6) tepki at', islKick:'Dev ada', bestRec:' · 🏆 Rekorun: {n}', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -536,7 +602,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { settings:'Settings', sAcct:'Account', sSound:'Sound', sSfx:'Effects', sMusic:'Music', sVib:'Vibration', sGfx:'Display', sQual:'Graphics quality', qAuto:'Auto', qLow:'Low', qMid:'Medium', qHigh:'High', qHint:'Auto: lowers quality by itself if the game stutters.', sShake:'Screen shake', sFps:'Show FPS', sLang:'Language', eOr:'or with email', eIn:'Sign in', eUp:'Create account', eMail:'Your email', ePw:'Password (6+ characters)', eNewPw:'New password (6+ characters)', eSave:'Save', eForgot:'Forgot password', eSetPw:'🔑 Set a password', eChgPw:'🔑 Change password', eBadMail:'That email does not look right', eNeedMail:'Type your email first', eWeak:'Password needs at least 6 characters', eInUse:'An account exists for this email, try Sign in', eWrong:'Wrong email or password', eMany:'Too many tries, wait a bit', eOff:'Email sign-in is not enabled yet', eRecent:'For safety, sign out and back in, then try again', eSent:'Password reset link sent to your email 📬', ePwOk:'Password saved 🔑', shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'pops', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double pop! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} pops 🔥', sec:'s', feastL:'Candy rain: when a ⭐ shows on the map, run there!', emoL:'React with the emoji button (or keys 1-6)', islKick:'Giant island', bestRec:' · 🏆 Your best: {n}', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -559,6 +625,8 @@ const T = {
 };
 const store = { get(k, d){ try { const v = localStorage.getItem('pof-' + k); return v == null ? d : JSON.parse(v); } catch { return d; } },
                 set(k, v){ try { localStorage.setItem('pof-' + k, JSON.stringify(v)); } catch {} } };
+// Ayarlar (bu cihazda): ses seviyeleri, titreşim, grafik, sarsıntı, FPS
+const OPT = Object.assign({ sfx: 100, music: 100, vib: true, gfx: 'auto', shake: true, fps: false }, store.get('opt', {}));
 let lang = store.get('lang', (navigator.language || 'tr').toLowerCase().startsWith('tr') ? 'tr' : 'en');
 const t = (k, vars) => { let s = (T[lang][k] ?? T.tr[k] ?? k); if (vars) for (const v in vars) s = s.replace('{' + v + '}', vars[v]); return s; };
 function applyLang(){
@@ -1308,14 +1376,19 @@ function updateFx(dt){
 /* =============================================================
    7) SES: küçük sentezlenmiş efektler (dosya yok)
    ============================================================= */
-let actx = null, muted = store.get('muted', false);
-function audio(){ if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} } if (actx && actx.state === 'suspended') actx.resume(); return actx; }
+let actx = null, muted = store.get('muted', false), sfxBus = null, musBus = null;
+function audio(){
+  if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); sfxBus = actx.createGain(); musBus = actx.createGain(); sfxBus.connect(actx.destination); musBus.connect(actx.destination); setVolumes(); } catch {} }
+  if (actx && actx.state === 'suspended') actx.resume(); return actx;
+}
+function setVolumes(){ if (sfxBus){ sfxBus.gain.value = OPT.sfx / 100; musBus.gain.value = OPT.music / 100; } }
+function vib(p){ if (OPT.vib && navigator.vibrate) try { navigator.vibrate(p); } catch {} }
 function tone(f0, f1, dur, type = 'sine', vol = .2, delay = 0){
   if (muted || !actx) return;
   const t0 = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(f0, t0); o.frequency.exponentialRampToValueAtTime(Math.max(20, f1), t0 + dur);
   g.gain.setValueAtTime(vol, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + dur);
-  o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + dur + .02);
+  o.connect(g).connect(sfxBus || actx.destination); o.start(t0); o.stop(t0 + dur + .02);
 }
 const sfx = {
   eat: big => { tone(500, 1100, .09, 'sine', .14); if (big) tone(700, 1500, .14, 'triangle', .12, .06); },
@@ -1337,7 +1410,7 @@ const sfx = {
 const music = { on: false, step: 0, next: 0, fast: false };
 const BASS = [131, 131, 165, 165, 175, 175, 147, 196], MEL = [523, 587, 659, 784, 880, 784, 659, 587];
 function musicTick(){
-  if (!music.on || muted || !actx) return;
+  if (!music.on || muted || !actx || !OPT.music) return;
   const spb = 60 / (music.fast ? 138 : 108) / 2;                    // sekizlik nota süresi
   while (music.next < actx.currentTime + .25){
     const st = music.step, t0 = Math.max(music.next, actx.currentTime);
@@ -1345,7 +1418,7 @@ function musicTick(){
     if (st % 2 === 0){ o.type = 'triangle'; o.frequency.value = BASS[(st >> 2) % 8]; g.gain.setValueAtTime(.07, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + spb * 1.8); }
     else if ((st * 7) % 5 < 3){ o.type = 'sine'; o.frequency.value = MEL[(st * 3 + (st >> 3)) % 8]; g.gain.setValueAtTime(.035, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + spb * .9); }
     else { g.gain.value = 0; }
-    o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + spb * 2);
+    o.connect(g).connect(musBus || actx.destination); o.start(t0); o.stop(t0 + spb * 2);
     music.step++; music.next = t0 + spb;
   }
 }
@@ -1377,7 +1450,7 @@ const owned = new Set(store.get('owned', []));
 const has = (k, v) => PRICE[k][v] === 0 || owned.has(k + ':' + v);
 // ---- Google ile hesap: bütün kayıtlar (yıldız, kostümler, seviye...) Firebase'de saklanır, her cihazda geri gelir ----
 const Acct = (() => {
-  const SKIP = new Set(['lang', 'muted', 'mute', 'acct']);
+  const SKIP = new Set(['lang', 'muted', 'mute', 'acct', 'opt']);
   let fb = null, cfg = null, auth = null, db = null, user = null, lastSent = '', timer = null;
   const snap = () => { const o = {}; try { for (let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if (k && k.startsWith('pof-') && !SKIP.has(k.slice(4)) && !k.startsWith('pof-gift')) o[k.slice(4)] = localStorage.getItem(k); } } catch {} return o; };
   const P = v => { try { return JSON.parse(v); } catch { return null; } };
@@ -1395,9 +1468,12 @@ const Acct = (() => {
   }
   function show(){
     $('#acct').classList.toggle('hidden', !cfg);
-    $('#glogin').classList.toggle('hidden', !!user); $('#gin').classList.toggle('hidden', !user);
-    if (user){ $('#gname').textContent = user.displayName || 'Google'; $('#gmail').textContent = user.email || ''; const av = $('#gav');
-      if (user.photoURL){ av.style.backgroundImage = `url("${user.photoURL}")`; av.textContent = ''; } else { av.style.backgroundImage = ''; av.textContent = (user.displayName || 'G')[0].toUpperCase(); } }
+    for (const id of ['#glogin', '#eor', '#eform']) $(id).classList.toggle('hidden', !!user);
+    $('#gin').classList.toggle('hidden', !user); $('#pwopen').classList.toggle('hidden', !user || !user.email);
+    if (!user) $('#pwset').classList.add('hidden');
+    if (user){ const nm = user.displayName || (user.email || 'Pof').split('@')[0]; $('#gname').textContent = nm; $('#gmail').textContent = user.email || ''; const av = $('#gav');
+      if (user.photoURL){ av.style.backgroundImage = `url("${user.photoURL}")`; av.textContent = ''; } else { av.style.backgroundImage = ''; av.textContent = nm[0].toUpperCase(); }
+      $('#pwopen').dataset.i = hasPw() ? 'eChgPw' : 'eSetPw'; $('#pwopen').textContent = t($('#pwopen').dataset.i); }
   }
   async function onUser(u){
     user = u; show();
@@ -1432,6 +1508,36 @@ const Acct = (() => {
       catch (e) { if (/popup-blocked|operation-not-supported|web-storage/.test(e.code || '')) await fb.signInWithRedirect(auth, prov); else if (!/popup-closed|cancelled/.test(e.code || '')) { console.warn(e); toast(t('gErr')); } }
     } catch (e) { console.warn(e); toast(t('gErr')); }
   }
+  const hasPw = () => !!(user && user.providerData.some(d => d.providerId === 'password'));
+  const ERR = { 'auth/invalid-email': 'eBadMail', 'auth/missing-email': 'eBadMail', 'auth/missing-password': 'eWeak', 'auth/weak-password': 'eWeak', 'auth/email-already-in-use': 'eInUse',
+    'auth/invalid-credential': 'eWrong', 'auth/wrong-password': 'eWrong', 'auth/user-not-found': 'eWrong', 'auth/invalid-login-credentials': 'eWrong', 'auth/too-many-requests': 'eMany',
+    'auth/operation-not-allowed': 'eOff', 'auth/network-request-failed': 'promoNet', 'auth/requires-recent-login': 'eRecent' };
+  const err = e => { console.warn(e); toast(t(ERR[e && e.code] || 'gErr')); };
+  async function email(mode, mail, pw){
+    if (!/^\S+@\S+\.\S+$/.test(mail)) return toast(t('eBadMail'));
+    if (pw.length < 6) return toast(t('eWeak'));
+    try {
+      if (!auth) await boot(); auth.languageCode = lang;
+      if (mode === 'up'){
+        const r = await fb.createUserWithEmailAndPassword(auth, mail, pw), nm = (store.get('name', '') || mail.split('@')[0]).slice(0, 14);
+        try { await fb.updateProfile(r.user, { displayName: nm }); } catch {}
+        show(); push(true); toast(t('gHi', { a: nm }));
+      } else { const r = await fb.signInWithEmailAndPassword(auth, mail, pw); toast(t('gHi', { a: (r.user.displayName || mail.split('@')[0]).split(' ')[0] })); }
+      return true;
+    } catch (e) { err(e); }
+  }
+  async function forgot(mail){
+    if (!/^\S+@\S+\.\S+$/.test(mail)) return toast(t('eNeedMail'));
+    try { if (!auth) await boot(); auth.languageCode = lang; await fb.sendPasswordResetEmail(auth, mail); toast(t('eSent')); } catch (e) { err(e); }
+  }
+  async function setPw(pw){
+    if (!user) return; if (pw.length < 6) return toast(t('eWeak'));
+    try {
+      if (hasPw()) await fb.updatePassword(user, pw);
+      else await fb.linkWithCredential(user, fb.EmailAuthProvider.credential(user.email, pw));
+      await user.reload(); user = auth.currentUser; show(); toast(t('ePwOk')); return true;
+    } catch (e) { err(e); }
+  }
   async function logout(){ try { await push(true); await fb.signOut(auth); store.set('acct', false); toast(t('gBye')); } catch {} }
   async function init(){
     try { cfg = (await (await fetch('/config')).json()).firebase; } catch {}
@@ -1440,10 +1546,21 @@ const Acct = (() => {
     if (cfg) setTimeout(() => boot().catch(() => {}), store.get('acct', false) ? 0 : 2500);
   }
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(false); });
-  return { init, login, logout, push };
+  return { init, login, logout, push, email, forgot, setPw };
 })();
 $('#glogin').onclick = () => { audio(); Acct.login(); };
 $('#glogout').onclick = () => { audio(); Acct.logout(); };
+let eMode = 'in';
+document.querySelectorAll('#emode button').forEach(b => b.onclick = () => { audio(); eMode = b.dataset.m;
+  document.querySelectorAll('#emode button').forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+  const k = eMode === 'up' ? 'eUp' : 'eIn'; $('#ebtn').dataset.i = k; $('#ebtn').textContent = t(k); $('#forgot').classList.toggle('hidden', eMode === 'up');
+  $('#pw').autocomplete = eMode === 'up' ? 'new-password' : 'current-password'; });
+$('#peye').onclick = () => { const on = $('#pw').type === 'password'; $('#pw').type = on ? 'text' : 'password'; $('#peye').setAttribute('aria-pressed', String(on)); };
+$('#eform').addEventListener('submit', async e => { e.preventDefault(); audio(); const b = $('#ebtn'); b.disabled = true;
+  if (await Acct.email(eMode, $('#em').value.trim(), $('#pw').value)) $('#pw').value = ''; b.disabled = false; });
+$('#forgot').onclick = () => { audio(); Acct.forgot($('#em').value.trim()); };
+$('#pwopen').onclick = () => { audio(); $('#pwset').classList.toggle('hidden'); if (!$('#pwset').classList.contains('hidden')) $('#pw2').focus(); };
+$('#pwset').addEventListener('submit', async e => { e.preventDefault(); audio(); if (await Acct.setPw($('#pw2').value)){ $('#pw2').value = ''; $('#pwset').classList.add('hidden'); } });
 Acct.init();
 // Promosyon kodu: sunucu doğrular, aynı cihaz aynı kodu bir kez kullanır
 $('#promo').addEventListener('submit', async e => {
@@ -1731,7 +1848,7 @@ function onEvent(e){
     p.squash = .45; spawnRing(e.x, e.z, radiusOf(p.m) * 1.8, p.info.color, .45, .15); spawnPuffs(e.x, e.z, 16, w ? w.info.color : '#ffffff', 6, .8); spawnPuffs(e.x, e.z, 8, '#ffffff', 4, 1);
     if (w) feed(t('gulp', { a: p.info.name, b: w.info.name }));
     streak(p, w);
-    if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = true; shake = Math.max(shake, .5); if (navigator.vibrate) try { navigator.vibrate([30, 40, 60]); } catch {} }
+    if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = true; shake = Math.max(shake, .5); vib([30, 40, 60]); }
     else if (e.id === myId){ sfx.ko(); if (e.king) sfx.crown(); shake = Math.max(shake, .25); if (e.n) floatPts(p, e.n, true); }
     else if (e.n) floatPts(p, e.n, true);
     return;
@@ -1742,7 +1859,7 @@ function onEvent(e){
     if (w){ spawnRing(e.x, e.z, 2.2, w.info.color, .45, .15); spawnPuffs(e.x, e.z, 18, w.info.color, 6, .8); spawnPuffs(e.x, e.z, 8, '#ffffff', 4, 1); }
     if (w && b) feed(t('crash', { a: b.info.name, b: w.info.name }));
     streak(b, w);
-    if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = 'crashed'; shake = Math.max(shake, .55); if (navigator.vibrate) try { navigator.vibrate([40, 40, 80]); } catch {} }
+    if (e.who === myId){ sfx.fall(); fellAt = performance.now(); eatenMe = 'crashed'; shake = Math.max(shake, .55); vib([40, 40, 80]); }
     else if (e.by === myId){ sfx.ko(); if (e.king) sfx.crown(); shake = Math.max(shake, .25); if (b && e.n) floatPts(b, e.n, true); }
     else if (b && e.n) floatPts(b, e.n, true);
     return;
@@ -1830,11 +1947,11 @@ setInterval(() => { if (ws && ws.readyState === 1 && inGame) ws.send(JSON.string
 const stickEl = $('#stick'), knob = stickEl.firstElementChild, STICK_R = 50;
 let stickId = null, sx = 0, sy = 0, hintGone = false;
 const pofBtn = $('#pof');
-function pressPof(){ input.pof = true; pofBtn.classList.add('press'); setTimeout(() => pofBtn.classList.remove('press'), 120); if (navigator.vibrate) try { navigator.vibrate(20); } catch {} }
+function pressPof(){ input.pof = true; pofBtn.classList.add('press'); setTimeout(() => pofBtn.classList.remove('press'), 120); vib(20); }
 pofBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); pressPof(); });
 // Turbo: basılı tuttuğun sürece hızlanırsın (klavyede Z)
 const turboBtn = $('#turbo'); let turboId = null;
-function setTurbo(on){ input.boost = on; turboBtn.classList.toggle('press', on); if (on && navigator.vibrate) try { navigator.vibrate(12); } catch {} }
+function setTurbo(on){ input.boost = on; turboBtn.classList.toggle('press', on); if (on) vib(12); }
 turboBtn.addEventListener('pointerdown', e => { e.preventDefault(); e.stopPropagation(); audio(); turboId = e.pointerId; try { turboBtn.setPointerCapture(e.pointerId); } catch {} setTurbo(true); });
 const endTurbo = e => { if (e.pointerId !== turboId) return; turboId = null; setTurbo(false); };
 turboBtn.addEventListener('pointerup', endTurbo); turboBtn.addEventListener('pointercancel', endTurbo); turboBtn.addEventListener('lostpointercapture', endTurbo);
@@ -2245,9 +2362,10 @@ function applyQuality(l){
   babyMesh.material = l === 0 ? babyMatLow : babyMat;
   resize();
 }
-applyQuality(matchMedia('(pointer:coarse)').matches ? 1 : 2);
+const autoQ = () => matchMedia('(pointer:coarse)').matches ? 1 : 2;
+applyQuality(OPT.gfx === 'auto' ? autoQ() : +OPT.gfx);
 function watchQuality(rawDt){
-  if (!inGame || document.hidden || rawDt > .5){ Q.frames = Q.time = 0; Q.warm = 0; return; }
+  if (OPT.gfx !== 'auto' || !inGame || document.hidden || rawDt > .5){ Q.frames = Q.time = 0; Q.warm = 0; return; }
   Q.warm += rawDt; if (Q.warm < 3) return;          // ilk saniyeler yükleme, sayma
   Q.frames++; Q.time += rawDt;
   if (Q.time >= 2.5){
@@ -2258,8 +2376,24 @@ function watchQuality(rawDt){
 const NORENDER = /[?&]norender/.test(location.search) ? { js: 0, f: 0 } : null; window.__nr = () => NORENDER;
 const SM = /[?&]dbg/.test(location.search) ? { f: 0, stall: 0, jump: 0 } : null; window.__sm = () => SM;   // test: başkalarının hareketi akıcı mı
 window.__q = () => ({ lvl: Q.lvl, jit: Math.round(net.jit), D: Math.round(net.D), pr: renderer.getPixelRatio() });
+const FPS = { n: 0, t: 0 };
+function fpsTick(now){ FPS.n++; if (now - FPS.t >= 500){ $('#fps').textContent = Math.round(FPS.n * 1000 / (now - FPS.t)) + ' FPS · ' + t(['qLow', 'qMid', 'qHigh'][Q.lvl]); FPS.n = 0; FPS.t = now; } }
+// Ayarlar ekranı
+(function settingsUI(){
+  const save = () => store.set('opt', OPT);
+  const rng = (id, k) => { const el = $(id), v = $(id + 'V'); el.value = OPT[k]; v.textContent = OPT[k] + '%';
+    el.oninput = () => { OPT[k] = +el.value; v.textContent = OPT[k] + '%'; setVolumes(); save(); }; el.onchange = () => { audio(); if (k === 'sfx') sfx.eat(true); }; };
+  rng('#oSfx', 'sfx'); rng('#oMusic', 'music');
+  const tog = (id, k, fn) => { const el = $(id); el.checked = !!OPT[k]; el.onchange = () => { OPT[k] = el.checked; save(); fn && fn(); }; };
+  tog('#oVib', 'vib', () => vib(25)); tog('#oShake', 'shake'); tog('#oFps', 'fps', () => $('#fps').classList.toggle('hidden', !OPT.fps));
+  $('#fps').classList.toggle('hidden', !OPT.fps);
+  const gb = [...document.querySelectorAll('#oGfx button')];
+  const mark = () => gb.forEach(b => b.setAttribute('aria-pressed', String(b.dataset.v === String(OPT.gfx))));
+  gb.forEach(b => b.onclick = () => { audio(); OPT.gfx = b.dataset.v === 'auto' ? 'auto' : +b.dataset.v; save(); mark(); applyQuality(OPT.gfx === 'auto' ? autoQ() : OPT.gfx); });
+  mark();
+})();
 function frame(now){
-  const rawDt = (now - prev) / 1000; watchQuality(rawDt);
+  const rawDt = (now - prev) / 1000; watchQuality(rawDt); if (OPT.fps) fpsTick(now);
   const dt = Math.min(.05, rawDt); prev = now;
   clouds.children.forEach(c => { c.rotation.y += c.userData.sp * dt; });
   if (typeof updateDeco === 'function') updateDeco(dt, now);
@@ -2412,7 +2546,7 @@ function frame(now){
     camPos.set(camLook.x, (portrait ? 22 : 15) * zoom, camLook.z + (portrait ? 15 : 12) * zoom);
     camera.position.lerp(camPos, 1 - Math.pow(.02, dt));
     if (!Number.isFinite(camera.position.x + camera.position.y + camera.position.z + camLook.x + camLook.z)) { camLook.set(0, 0, 0); camera.position.set(0, 22, 15); }
-    if (shake > 0 && !reduceMotion){ camera.position.x += (Math.random() - .5) * shake; camera.position.y += (Math.random() - .5) * shake; shake = Math.max(0, shake - dt * 1.6); }
+    if (shake > 0 && !reduceMotion && OPT.shake){ camera.position.x += (Math.random() - .5) * shake; camera.position.y += (Math.random() - .5) * shake; shake = Math.max(0, shake - dt * 1.6); }
     camera.lookAt(camLook.x, 0, camLook.z - 1);
     sunL.position.set(camLook.x - 14, 26, camLook.z + 10); sunL.target.position.set(camLook.x, 0, camLook.z);
   }

@@ -64,7 +64,9 @@ function resize(){ DPR = Math.min(devicePixelRatio || 1, 2); W = innerWidth; H =
 addEventListener('resize', resize); resize();
 
 /* ---- ses: yumuşak pentatonik çanlar ---- */
-let AC = null, muted = pofGet('mute') === true;
+let AC = null, muted = pofGet('mute') === true, OUT = null;
+const OPT = Object.assign({ sfx: 100, vib: true }, pofGet('opt') || {});   // ana ekrandaki Ayarlar
+const dest = () => { if (!OUT){ OUT = AC.createGain(); OUT.gain.value = OPT.sfx / 100; OUT.connect(AC.destination); } return OUT; };
 $('#mute').textContent = muted ? '🔇' : '🔊';
 $('#mute').onclick = () => { muted = !muted; pofSet('mute', muted); $('#mute').textContent = muted ? '🔇' : '🔊'; };
 function audio(){ if (!AC) try { AC = new (window.AudioContext || window.webkitAudioContext)(); } catch {} if (AC && AC.state === 'suspended') AC.resume(); }
@@ -76,7 +78,7 @@ function chime(k){
   for (const [mul, vol] of [[1, .09], [2, .025], [3, .012]]){
     const o = AC.createOscillator(), v = AC.createGain(); o.type = 'sine'; o.frequency.value = f * mul;
     v.gain.setValueAtTime(0, t); v.gain.linearRampToValueAtTime(vol, t + .01); v.gain.exponentialRampToValueAtTime(.0001, t + 1.4);
-    o.connect(v).connect(AC.destination); o.start(t); o.stop(t + 1.5);
+    o.connect(v).connect(dest()); o.start(t); o.stop(t + 1.5);
   }
 }
 function squish(){
@@ -84,7 +86,7 @@ function squish(){
   const t = AC.currentTime, n = AC.createBufferSource(), b = AC.createBuffer(1, AC.sampleRate * .12, AC.sampleRate), d = b.getChannelData(0);
   for (let i = 0; i < d.length; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / d.length, 2);
   n.buffer = b; const f = AC.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 1400; f.Q.value = .8;
-  const v = AC.createGain(); v.gain.value = .12; n.connect(f).connect(v).connect(AC.destination); n.start(t);
+  const v = AC.createGain(); v.gain.value = .12; n.connect(f).connect(v).connect(dest()); n.start(t);
 }
 
 /* ---- meyveler: elle çizilmiş gibi yumuşak şekiller ---- */
@@ -144,7 +146,7 @@ function slice(o, ang){
   stains.push({ x: o.x, y: o.y, r: r * (1.1 + Math.random() * .5), c: o.f.juice, life: 4, a: Math.random() * 6 });
   if (stains.length > 30) stains.shift();
   sliced++; since++; $('#count').firstChild.textContent = sliced;
-  chime(noteI++); squish(); if (navigator.vibrate) try { navigator.vibrate(8); } catch {}
+  chime(noteI++); squish(); if (OPT.vib && navigator.vibrate) try { navigator.vibrate(8); } catch {}
   combo.push(performance.now());
   // kayıt: toplam meyve, görev ilerlemesi, yıldız
   const tot = (pofGet('fruit') || 0) + 1; pofSet('fruit', tot);

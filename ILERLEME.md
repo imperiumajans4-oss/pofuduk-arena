@@ -123,3 +123,11 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Firebase SDK yerel paket: public/fb.js (tools/fb-entry.js'den esbuild ile, ~465 KB, sadece ayar varsa yüklenir).
 - Ayar: server.js'deki FIREBASE_WEB sabiti ya da Render'da FIREBASE_CONFIG (JSON). İkisi de boşsa giriş düğmesi görünmez. Firestore kuralı: herkes sadece kendi `oyuncular/{uid}` belgesini okuyup yazabilir.
 - Firebase projesi "pofuduk-arena" bağlandı (FIREBASE_WEB dolu; web ayarı zaten herkese açık olacak türden, gizli değil). Firestore konumu nam5.
+
+## 2026-11-28 · Ayarlar ekranı + e-posta/şifre ile giriş
+- Ana ekranın alt sekmesine ⚙️ Ayarlar eklendi; hesap Dolap'tan buraya taşındı, üstteki TR/EN düğmesi de buraya (Dil) geçti.
+- Hesap: Google ile bağlan, ya da e-posta + şifre ile "Giriş yap / Hesap aç", "Şifremi unuttum" (Firebase yenileme e-postası, oyunun diliyle). Girişliyken "🔑 Şifre belirle" (Google hesabına şifre ekler, linkWithCredential) ya da "Şifreyi değiştir". Hata mesajları TR/EN.
+- Firebase konsolunda Authentication → Sign-in method → Email/Password açık olmalı (kapalıysa "E-posta girişi henüz açılmadı" yazar).
+- Ses: efekt ve müzik için ayrı ses seviyesi (0-100), titreşim aç/kapa. Pati Savaşı ve Meyve Bahçesi de efekt seviyesi ve titreşim ayarına uyar.
+- Görüntü: grafik kalitesi Otomatik/Düşük/Orta/Yüksek (Otomatik eskisi gibi takılınca düşürür, elle seçilince sabit kalır), ekran sarsıntısı aç/kapa, FPS göstergesi.
+- Ayarlar `pof-opt` anahtarında, cihaza özel (buluta senkron edilmez).

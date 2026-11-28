@@ -351,18 +351,20 @@ const t = (k, v) => { let s = T[lang][k]; if (s == null) s = T.tr[k] ?? k; if (v
 document.documentElement.lang = lang;
 
 /* ---------------- ses ---------------- */
-let actx = null, muted = store.get('mute', false);
+let actx = null, muted = store.get('mute', false), OUT = null;
+const OPT = Object.assign({ sfx: 100, vib: true }, (() => { try { return JSON.parse(localStorage.getItem('pof-opt')) || {}; } catch { return {}; } })());   // ana ekrandaki Ayarlar
+const dest = () => { if (!OUT){ OUT = actx.createGain(); OUT.gain.value = OPT.sfx / 100; OUT.connect(actx.destination); } return OUT; };
 function audio(){ if (!actx) try { actx = new (window.AudioContext || window.webkitAudioContext)(); } catch {} if (actx && actx.state === 'suspended') actx.resume(); }
 function tone(f, d, type = 'sine', v = .15, slide = 0, delay = 0){
   if (!actx || muted) return; const t0 = actx.currentTime + delay, o = actx.createOscillator(), g = actx.createGain();
   o.type = type; o.frequency.setValueAtTime(f, t0); if (slide) o.frequency.exponentialRampToValueAtTime(Math.max(30, f + slide), t0 + d);
-  g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d); o.connect(g).connect(actx.destination); o.start(t0); o.stop(t0 + d + .02);
+  g.gain.setValueAtTime(v, t0); g.gain.exponentialRampToValueAtTime(.001, t0 + d); o.connect(g).connect(dest()); o.start(t0); o.stop(t0 + d + .02);
 }
 function noise(d, v = .3, f = 900, delay = 0){
   if (!actx || muted) return; const t0 = actx.currentTime + delay, n = actx.sampleRate * d | 0, b = actx.createBuffer(1, n, actx.sampleRate), ch = b.getChannelData(0);
   for (let i = 0; i < n; i++) ch[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
   const s = actx.createBufferSource(), fl = actx.createBiquadFilter(), g = actx.createGain(); fl.type = 'lowpass'; fl.frequency.setValueAtTime(f, t0); fl.frequency.exponentialRampToValueAtTime(80, t0 + d);
-  s.buffer = b; g.gain.value = v; s.connect(fl).connect(g).connect(actx.destination); s.start(t0);
+  s.buffer = b; g.gain.value = v; s.connect(fl).connect(g).connect(dest()); s.start(t0);
 }
 const sfx = {
   boom(big){ noise(big ? .9 : .6, big ? .55 : .4, big ? 1400 : 1000); tone(70, .5, 'sine', .35, -40); },
@@ -909,7 +911,7 @@ function onState(m){
 function onEvent(e){
   if (e.k === 'turn'){
     const T_ = teams[e.team]; camFollow = null; freeCam = 0;
-    if (T_ && T_.pid === myId){ flash(t('yourturn'), wname(e.wid), 1400); sfx.turn(); if (navigator.vibrate) try { navigator.vibrate(30); } catch {} $('#wpanel').classList.add('hidden'); }
+    if (T_ && T_.pid === myId){ flash(t('yourturn'), wname(e.wid), 1400); sfx.turn(); if (OPT.vib && navigator.vibrate) try { navigator.vibrate(30); } catch {} $('#wpanel').classList.add('hidden'); }
     else feed('▶ ' + (T_ ? teamName(T_) : '') + ' · ' + wname(e.wid));
     target = null; charge = 0; charging = false;
   } else if (e.k === 'boom'){
