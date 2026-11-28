@@ -314,6 +314,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .introcard{background:var(--card);border-radius:28px;padding:18px 20px 16px;width:100%;max-width:360px;text-align:center;box-shadow:0 18px 50px rgba(20,8,40,.5);animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.6);opacity:0}to{transform:none;opacity:1}}
 .introcard .ic{font-size:54px;line-height:1}
+.ileg{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:10px 0 4px;text-align:left}
+.ileg>span{display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:var(--card-2);font-size:12px;font-weight:700;line-height:1.15}
+.ileg i{font-style:normal;font-size:20px}.ileg small{display:block;opacity:.65;font-weight:600}
+.ileg .wide{grid-column:1/-1}
+.carrow{position:fixed;left:0;top:0;width:46px;height:46px;margin:-23px 0 0 -23px;pointer-events:none;z-index:5;display:grid;place-items:center}
+.carrow b{position:absolute;inset:0;border-radius:50%;background:rgba(255,197,61,.92);box-shadow:0 3px 10px rgba(60,30,0,.35)}
+.carrow i{position:absolute;left:50%;top:-9px;margin-left:-8px;border:8px solid transparent;border-bottom:11px solid #ffc53d;border-top:0}
+.carrow span{position:relative;font-size:22px}
 .introcard .kick{font-size:12px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-top:6px}
 .introcard h2{font-family:var(--display);font-size:32px;line-height:1;margin-top:2px}
 .introcard p{color:var(--ink-2);font-weight:700;font-size:15px;line-height:1.4;margin-top:8px}
@@ -410,7 +418,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <button class="pg isl endl" data-kind="endless"><span class="pi">♾️</span><b data-i="islEndless">Süresiz</b><small data-i="islEndlessS">Süre yok, ada hiç küçülmez. İstediğin kadar oyna.</small><em class="cnt" data-cnt="endless"></em></button>
     </div>
     <button class="pg onl" data-kind="online"><span class="pi">🌐</span><span><b data-i="islOnline">Online</b><small data-i="islOnlineS">Gerçek oyuncularla süresiz dev ada. Boş yerleri 🤖 botlar doldurur, yeni gelenlere hep 2 yer ayrılır.</small></span><em class="cnt" data-cnt="online"></em></button>
-    <div class="isltag" data-i="islTag">22 kişilik dev ada · tüy yavru trenini büyüt</div>
+    <div class="isltag"><span data-i="islTag">22 kişilik dev ada · tüy yavru trenini büyüt</span><span id="islbest"></span></div>
   </div>
   <div class="pgsec"><span class="rowlabel"><span data-i="minis">Mini oyunlar</span> <em class="cnt" data-cnt="mini"></em></span><div id="minilist"></div>
     <button class="btn mixgo" id="mixgo"><span>🔀 <span data-i="mixPlay">Karışık oyna</span></span><small id="mixn"></small></button>
@@ -459,10 +467,11 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </div>
 <div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div><div class="cstat hidden" id="cstat"></div></div>
 <div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><button class="adx2 hidden" id="adx2">📺 <span data-i="x2">Reklam izle, yıldızları 2 katına çıkar</span></button><div class="nextmode" id="nextmode"></div><div class="next" id="next"></div></div></div>
-<div id="intro" class="hidden"><div class="introcard"><div class="ic" id="iic"></div><div class="kick" id="ikick"></div><h2 id="iname"></h2><p id="irule"></p><div class="cd" id="icd"></div></div></div>
+<div id="intro" class="hidden"><div class="introcard"><div class="ic" id="iic"></div><div class="kick" id="ikick"></div><h2 id="iname"></h2><p id="irule"></p><div class="ileg hidden" id="ileg"></div><div class="cd" id="icd"></div></div></div>
 <div id="modes" class="hidden" role="dialog" aria-modal="true"><div class="modesheet"><h2 data-i="pickgame">Oyun seç</h2><div class="hint" data-i="pickhint">Seçince yeni tur hemen başlar</div><div id="modelist"></div><button class="btn alt" id="modesclose" data-i="close">Kapat</button></div></div>
 <div id="conn" class="hidden"><div class="endcard"><h2 data-i="lost">Bağlantı koptu</h2><p data-i="lostp">İnternet bağlantını kontrol et ve tekrar dene.</p><button class="btn" id="retry" data-i="back">Ana ekrana dön</button></div></div>
 <div class="toast" id="toast"></div>
+<div class="carrow hidden" id="carrow" aria-hidden="true"><b></b><i></i><span>👑</span></div>
 <div class="loading hidden" id="loading"></div>
 
 <script src="/quit.js"></script>
@@ -483,7 +492,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 40;   // R_ISL: Ada Kapı�
 const T = {
   tr: { shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
-    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'yutma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte yutma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} yutma 🔥', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
+    stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'yutma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte yutma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} yutma 🔥', sec:'sn', feastL:'Şeker yağmuru: haritada ⭐ çıkınca oraya koş!', emoL:'Emoji tuşuyla (ya da 1-6) tepki at', islKick:'Dev ada', bestRec:' · 🏆 Rekorun: {n}', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
@@ -503,7 +512,7 @@ const T = {
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
   en: { shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
-    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'gobbles', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double gobble! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} gobbles 🔥', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
+    stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'gobbles', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double gobble! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} gobbles 🔥', sec:'s', feastL:'Candy rain: when a ⭐ shows on the map, run there!', emoL:'React with the emoji button (or keys 1-6)', islKick:'Giant island', bestRec:' · 🏆 Your best: {n}', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
@@ -1401,8 +1410,10 @@ function updateHostUi(){ $('#gmbtn').classList.toggle('hidden', roomPublic || ho
 // Turun başında oyun tanıtım kartı (3-2-1)
 let introUntil = 0;
 function showIntro(md, secs){
-  $('#iic').textContent = MODE_IC[md] || '🏝️'; $('#ikick').textContent = t('minigame');
+  $('#iic').textContent = MODE_IC[md] || '🏝️'; $('#ikick').textContent = md === 'island' ? t('islKick') : t('minigame');
   $('#iname').textContent = t('m_' + md); $('#irule').textContent = t('r_' + md);
+  const lg = $('#ileg'); lg.classList.toggle('hidden', md !== 'island');
+  if (md === 'island') lg.innerHTML = PU_KEYS.map(k => `<span><i>${PU_IC[k]}</i><span>${t('pu_' + k)}<small>${PU_DUR[k]} ${t('sec')}</small></span></span>`).join('') + `<span class="wide"><i>🍬</i><span>${t('feastL')}</span></span><span class="wide"><i>😊</i><span>${t('emoL')}</span></span>`;
   introUntil = performance.now() + secs * 1000; $('#icd').textContent = Math.ceil(secs);
   $('#intro').classList.remove('hidden'); $('#center').classList.add('hidden'); sfx.whistle();
 }
@@ -1427,7 +1438,7 @@ function buildPlaySheet(){
   $('#minilist').innerHTML = MINIS.map(k => `<div class="mrow"><button class="pg" data-mini="${k}"><span class="pi">${MODE_IC[k]}</span><span><b>${t('m_' + k)}</b><small>${t('sr_' + k)}</small></span></button><button class="mchk" data-mix="${k}" aria-pressed="${mixPool.includes(k)}" aria-label="${t('mixPlay')}: ${t('m_' + k)}">✓</button></div>`).join('');
   $('#mixn').textContent = '(' + t('mixN', { n: mixPool.length }) + ')';
 }
-$('#play').onclick = () => { buildPlaySheet(); showStats(); loadStats(); $('#playsheet').classList.remove('hidden'); };
+$('#play').onclick = () => { buildPlaySheet(); showStats(); loadStats(); { const bl = store.get('bestLen', 0); $('#islbest').textContent = bl > 20 ? t('bestRec', { n: bl }) : ''; } $('#playsheet').classList.remove('hidden'); };
 $('#playsheet').addEventListener('click', e => {
   const k = e.target.closest('[data-kind]'), mi = e.target.closest('[data-mini]'), mx = e.target.closest('[data-mix]');
   if (k){ $('#playsheet').classList.add('hidden'); start({ kind: k.dataset.kind }); }
@@ -1734,6 +1745,18 @@ function updateFeast(now){
   feastFx.visible = !feastMark.go || age < 1.5;
   u.ring.scale.setScalar(feastMark.go ? 1 + age * .6 : pulse); u.ring.material.opacity = feastMark.go ? Math.max(0, .7 - age * .5) : .7;
   u.beam.material.opacity = feastMark.go ? Math.max(0, .14 - age * .1) : .1 + Math.sin(now / 200) * .04;
+}
+const carrow = $('#carrow');
+function updateCrownArrow(){
+  const c = crownId != null && crownId !== myId ? players.get(crownId) : null;
+  if (!c || c.st === 0 || mode !== 'island' || phase !== 'play'){ carrow.classList.add('hidden'); return; }
+  v3.set(c.x, c.y + c.rs, c.z).project(camera);
+  let sx = v3.x, sy = -v3.y; const behind = v3.z > 1; if (behind){ sx = -sx; sy = -sy; }
+  if (!behind && Math.abs(sx) < .92 && Math.abs(sy) < .9){ carrow.classList.add('hidden'); return; }
+  const W = innerWidth / 2, H = innerHeight / 2, mx = W - 34, my = H - 40, k = Math.min(mx / Math.max(1e-3, Math.abs(sx * W)), my / Math.max(1e-3, Math.abs(sy * H)));
+  const px = W + sx * W * k, py = H + sy * H * k, a = Math.atan2(sy * H, sx * W) + PI / 2;
+  carrow.classList.remove('hidden'); carrow.style.transform = `translate(${px}px,${py}px)`;
+  carrow.querySelector('i').style.transform = `rotate(${a}rad)`; carrow.querySelector('i').style.transformOrigin = '8px 32px';
 }
 function fmtT(s){ s = Math.max(0, s | 0); return (s / 60 | 0) + ':' + String(s % 60).padStart(2, '0'); }
 function showLifeCard(){
@@ -2085,7 +2108,7 @@ function frame(now){
     camera.lookAt(0, portrait ? .9 : 1.15, 0);
   } else {
     updateTiles(dt, now / 1000);
-    updateBubbles(now); updatePellets(now); updateTails(now); updatePus(now); updateFeast(now);
+    updateBubbles(now); updatePellets(now); updateTails(now); updatePus(now); updateFeast(now); updateCrownArrow();
     // tampon süresi: artarken hızlı, azalırken çok yavaş değişir (görüntü zıplamasın)
     net.D += (net.target - net.D) * (net.target > net.D ? 1 - Math.pow(.02, dt) : 1 - Math.pow(.7, dt));
     const rt = now - (net.off ?? 0) - net.D, cullR = viewR();      // diğer oyuncular: biraz geçmişi göster (dalgalanmaya göre ayarlanır)
