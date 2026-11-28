@@ -96,3 +96,8 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Şeker yağmuru (dev adalar): 80-120 sn'de bir adanın bir yerine haber verilir (ekranda yazı, mini haritada ⭐, yerde altın ışık sütunu), 5 sn sonra oraya 46 altın yem yağar. Botlar da koşar. Sunucu: ISL_FEAST=ilk olayın saniyesi (test için).
 - Seri yutma: aynı canda 2/3/5/8 rakip yutunca "Çifte yutma!", "Üçleme!", "Durdurulamaz!", "Efsane!". Başkası 5 ve 8'e ulaşınca akışta duyurulur.
 - Can kartı: ölünce o canın boyu, yutma sayısı, süresi ve rekorun gösterilir. Rekor (en uzun boy) cihazda saklanır, kırılınca "🏆 Yeni rekor!".
+
+## 2026-11-28 · Eksik gördüklerim
+- Ada başlangıç kartında güçlendirme rehberi (4 güçlendirme + süreleri, şeker yağmuru, emoji). Üst yazı "Mini oyun" yerine "Dev ada".
+- Ekran dışındaki taçlıyı gösteren 👑 ok (ekran kenarında, taçlı ekrana girince kaybolur).
+- "Ne oynayalım?" ekranında Ada bölümünde rekorun.
