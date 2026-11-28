@@ -1076,7 +1076,17 @@ const PID_A = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
 const pidOf = key => { const h = crypto.createHash('sha256').update('pof:' + key).digest(); let o = ''; for (let i = 0; i < 6; i++) o += PID_A[h[i] % 32]; return o; };
 const PRES = new Map();    // pid -> { socks:Set, name, room }
 const WATCH = new Map();   // pid -> Set(ws) : bu oyuncuyu arkadaş listesinde tutan bağlantılar
-const cleanLook = l => l && typeof l === 'object' ? { color: COLORS.includes(l.color) ? l.color : '#ff6b8b', char: CHARS.includes(l.char) ? l.char : 'pof' } : null;
+const cleanLook = l => l && typeof l === 'object' ? { color: COLORS.includes(l.color) ? l.color : '#ff6b8b', char: CHARS.includes(l.char) ? l.char : 'pof',
+  hat: HATS.includes(l.hat) ? l.hat : 'none', eyes: EYES.includes(l.eyes) ? l.eyes : 'round', skin: SKINS.includes(l.skin) ? l.skin : 'fur', ride: RIDES.includes(l.ride) ? l.ride : 'none' } : null;
+// Parti sohbeti: kısa mesaj, hız sınırı, basit küfür filtresi (TR + EN; harf oyunlarına karşı sadeleştirerek bakar)
+const BAD = ['amk', 'aq', 'amq', 'amcik', 'amına', 'amina', 'orospu', 'orsp', 'piç', 'pic', 'sik', 'sikerim', 'siktir', 'yarrak', 'yarak', 'göt', 'got', 'gavat', 'kahpe', 'pezevenk', 'ibne', 'puşt', 'pust', 'mal', 'salak', 'gerizekalı', 'aptal', 'oç', 'oc', 'ananı', 'anani', 'bok',
+  'fuck', 'fck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'asshole', 'bastard', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'retard'];
+const fold = w => w.toLocaleLowerCase('tr').replace(/[0@]/g, 'o').replace(/1|!/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5|\$/g, 's').replace(/7/g, 't').replace(/(.)\1+/g, '$1');
+const BADF = new Set(BAD.map(fold));
+function cleanChat(txt) {
+  return String(txt || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)
+    .split(' ').map(w => { const f = fold(w.replace(/[^\p{L}\p{N}@$!]/gu, '')); return BADF.has(f) || [...BADF].some(b => b.length >= 4 && f.startsWith(b)) ? '✿'.repeat(Math.min(5, w.length)) : w; }).join(' ');
+}
 const presOf = pid => { const e = PRES.get(pid); return e && e.socks.size ? { pid, on: 1, name: e.name, room: e.room || null } : { pid, on: 0 }; };
 const tellWatchers = pid => { const w = WATCH.get(pid); if (!w) return; const msg = JSON.stringify({ t: 'fu', ...presOf(pid) }); for (const x of w) if (x.readyState === 1) x.send(msg); };
 function presMsg(ws, st, m) {
@@ -1087,7 +1097,7 @@ function presMsg(ws, st, m) {
     e.socks.add(ws); e.name = st.name; e.look = cleanLook(m.look);
     const g = PGONE.get(st.pid); if (g) { clearTimeout(g); PGONE.delete(st.pid); }
     ws.send(JSON.stringify({ t: 'me', pid: st.pid }));
-    for (const pt of PARTIES.values()) if (pt.members.includes(st.pid)) { e.party = pt.code; partyState(pt); break; }
+    for (const pt of PARTIES.values()) if (pt.members.includes(st.pid)) { e.party = pt.code; partyState(pt); partyLog(pt, st.pid); break; }
     presWatch(ws, st, m.fr); tellWatchers(st.pid);
   } else if (!st.pid) return;
   else if (m.t === 'fr') presWatch(ws, st, m.fr);
@@ -1107,6 +1117,7 @@ function presMsg(ws, st, m) {
 const PARTY_MAX = 10, PARTIES = new Map(), PGONE = new Map();
 function partyCode() { const A = 'ABCDEFGHJKLMNPRSTUVYZ'; let c; do { c = Array.from({ length: 4 }, () => pick(A)).join(''); } while (PARTIES.has(c) || rooms.has(c)); return c; }
 function partySend(pt, msg) { const j = JSON.stringify(msg); for (const pid of pt.members) { const e = PRES.get(pid); if (e) for (const x of e.socks) if (x.readyState === 1) x.send(j); } }
+function partyLog(pt, pid) { const e = PRES.get(pid); if (e && pt.log) for (const x of e.socks) x.send(JSON.stringify({ t: 'pmlog', list: pt.log })); }
 function partyState(pt) {
   partySend(pt, { t: 'party', code: pt.code, leader: pt.leader, max: PARTY_MAX, members: pt.members.map(pid => { const e = PRES.get(pid); return { pid, name: e ? e.name : '…', look: e ? e.look : null, on: e && e.socks.size ? 1 : 0 }; }) });
 }
@@ -1143,9 +1154,15 @@ function partyMsg(ws, st, m) {
     if (!pt) { ws.send(JSON.stringify({ t: 'pnone', code: m.code })); return; }
     if (pt.members.includes(st.pid)) { e.party = pt.code; partyState(pt); return; }
     if (pt.members.length >= PARTY_MAX) { ws.send(JSON.stringify({ t: 'pfull' })); return; }
-    partyLeave(st.pid); pt.members.push(st.pid); e.party = pt.code; partyState(pt);
+    partyLeave(st.pid); pt.members.push(st.pid); e.party = pt.code; partyState(pt); partyLog(pt, st.pid);
   }
   else if (m.t === 'pl') { partyLeave(st.pid); ws.send(JSON.stringify({ t: 'party', code: null })); }
+  else if (m.t === 'pm') {
+    const pt = e.party && PARTIES.get(e.party); if (!pt) return;
+    const now = Date.now(); st.pms = (st.pms || []).filter(x => now - x < 10000); if (st.pms.length >= 5) { ws.send(JSON.stringify({ t: 'pmslow' })); return; } st.pms.push(now);
+    const txt = cleanChat(m.txt); if (!txt) return;
+    const msg = { t: 'pm', pid: st.pid, name: e.name, txt, ts: now }; (pt.log = pt.log || []).push(msg); if (pt.log.length > 30) pt.log.shift(); partySend(pt, msg);
+  }
   else { const pt = e.party && PARTIES.get(e.party); if (!pt || pt.leader !== st.pid) return;
     if (m.t === 'plead' && pt.members.includes(m.pid)) { pt.leader = m.pid; partyState(pt); }
     else if (m.t === 'pkick' && m.pid !== st.pid && pt.members.includes(m.pid)) { const k = PRES.get(m.pid); partyLeave(m.pid); if (k) for (const x of k.socks) x.send(JSON.stringify({ t: 'party', code: null, kicked: 1 })); }
