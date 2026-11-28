@@ -105,3 +105,6 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 ## 2026-11-28 · Karakter seçimi
 - Dolap'ın en üstünde "Karakter": Pof (tüylü top), Robo (yumuşak köşeli kutu robot, ekran yüz, yanıp sönen anten), Dino (sırt dikenleri, kuyruk, krem göbek), Hayalet (dalgalı etekli, havada süzülür, ayağı yok), Mantar (benekli şapka, sap gövde). Pof ve Robo ücretsiz; Dino 10, Mantar 12, Hayalet 15 ⭐.
 - Renk, şapka, yüz, kaplama ve araç her karakterle birlikte çalışır ("Tüy" kaplaması diğer karakterlerde o karakterin kendi yüzeyi demek). Botların yarısı farklı karakterle gelir. Sunucu: CHARS listesi, oyuncuda char. Oyun kuralları değişmez, sadece görünüş.
+
+## 2026-11-28 · Test hediyesi
+- Gizli link `/?hediye=pk7q2m` açılınca o cihaza bir kez 1000 ⭐ eklenir, link adres çubuğundan silinir. Yıldızlar cihazda tutulduğu için sadece o tarayıcıyı etkiler. Mağaza sürümünden önce kaldırılacak.
