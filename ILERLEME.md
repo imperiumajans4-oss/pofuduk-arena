@@ -70,3 +70,9 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - Hız: normal 4.5, turbo 7.6, dönüş 3.6 (~%28 yavaş).
 - Adil çarpışma: sadece kafasıyla başkasının trenine giren patlar. Daha küçük çarpışma alanı, gecikme payı (trenin en önündeki ~0.14 sn'lik kısım sayılmaz), kafa kafaya sekmeden sonra 0.45 sn koruma. Yutma: en az %50 ve 8 birim daha uzun olan, kafası rakibe dönükse yutar. Kırmızı isim = seni yutabilir, yeşil isim = sen yutabilirsin. Doğunca 3 sn koruma.
 - Ağ: dev adada her oyuncuya sadece ekranına yakın yemler gider, uzaktaki Pof'lar 3 adımda bir (~29 KB/sn). Ekran dışındaki Pof ve yavrular çizilmez.
+
+## 2026-11-28 · İlk 10 sıralama, çevrimiçi sayısı, Online mod, kasma düzeltmesi
+- Oyun içi sıralamada ilk 10 Pof görünür (sen 10'da değilsen son satırda kendi sıran). Botların yanında 🤖 var.
+- Çevrimiçi sayısı: ana ekranda "Şu an N kişi çevrimiçi", oyun seçme ekranında her modun yanında kaç kişi oynadığı, oyunda üst köşede 👥 N. Sunucu: GET /stats.
+- Online mod (Ada Kapışması → 🌐 Online): Süresiz dev ada, gerçek oyuncular aynı odada toplanır (en kalabalık oda seçilir). Dev adalar 22 kişilik, botlar en fazla 20'ye kadar doldurur, son 2 yer hep yeni gerçek oyunculara açık.
+- KASMA: Asıl sebep ağ dalgalanmasıydı. Diğer Pof'lar ~100 ms geriden gösteriliyordu; bir mesaj bundan geç gelince Pof'lar bir an durup zıplıyordu, ayrıca saat farkı tahmini değişince ara değer aralıkları bozuluyordu. Artık: son 4 sn'deki gecikmelerin %95'ine göre otomatik tampon, sunucu saatine göre ara değer, geç kalan mesajda kısa tahmin. Test (150 ms dalgalanmalı ağ taklidi): 14 bin karede 21 duraklama (%0.15). PROF=1 ile sunucu adım süresi ölçülebilir (~0.7 ms).

@@ -41,7 +41,7 @@ const SL = { SPEED: 4.5, BOOST: 7.6, TURN: 3.6, START_LEN: 10, BOOST_MIN: 8, DRO
 // Büyük ada (Ada Kapışması'nın kendi modu): 20 oyuncu, geniş alan.
 //  timed   = Süreli: 10 dakika. İlk 5 dakika ada aynı kalır, sonra yavaş yavaş küçülür, 10. dakikada biter.
 //  endless = Süresiz: süre yok, ada hiç küçülmez.
-const ISL = { R: 34, R_MIN: 10, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 20, DENS: 0.058, PELLET_MAX: 760, VIEW: 27 };
+const ISL = { R: 34, R_MIN: 10, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 22, BOT_FILL: 20, DENS: 0.058, PELLET_MAX: 760, VIEW: 27 };
 const MINI = ['paint', 'egg', 'jelly', 'balloon'];
 const tailN = len => clamp(Math.floor(len / 2.5), 2, SL.MAX_TAIL);
 const lenMass = len => 1 + Math.min(2.9, Math.max(0, len - 6) * 0.02);
@@ -107,7 +107,8 @@ class Room {
   constructor(code, isPublic, kind = 'mini', pool = MINI) {
     // kind: 'timed' / 'endless' (büyük ada) ya da 'mini' (mini oyunlar; pool = sırayla dönen oyunlar)
     this.code = code; this.isPublic = isPublic; this.kind = kind; this.pool = pool;
-    this.big = kind === 'timed' || kind === 'endless'; this.endless = kind === 'endless';
+    // online = Süresiz dev ada, gerçek oyuncular öncelikli (botlar 🤖 işaretli)
+    this.big = kind === 'timed' || kind === 'endless' || kind === 'online'; this.endless = kind === 'endless' || kind === 'online';
     this.players = new Map();
     this.bubbles = []; this.bubbleId = 1;
     this.tick = 0; this.ev = [];
@@ -310,7 +311,8 @@ class Room {
   balanceBots() {
     const humans = this.humans();
     const bots = [...this.players.values()].filter(p => p.bot);
-    const want = humans === 0 ? 0 : Math.max(0, (this.big ? ISL.MAX : MIN_FILL) - humans);
+    // dev ada: botlar odayı 20'ye kadar doldurur, oda 22 kişilik; son 2 yer her zaman yeni gelen gerçek oyunculara açık
+    const want = humans === 0 ? 0 : Math.max(0, (this.big ? ISL.BOT_FILL : MIN_FILL) - humans);
     if (bots.length < want) {
       for (let i = bots.length; i < want; i++) {
         const used = new Set([...this.players.values()].map(p => p.name));
@@ -325,7 +327,7 @@ class Room {
 
   sendRoster() {
     const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, bot: p.bot }));
-    this.broadcast({ t: 'roster', list, host: this.host });
+    this.broadcast({ t: 'roster', list, host: this.host, kind: this.kind });
   }
   broadcast(msg) {
     const s = JSON.stringify(msg);
@@ -841,7 +843,10 @@ function newPlayer(o, ws, bot = false) {
 // aynı oyunu (aynı mod + aynı mini oyun listesi) seçenler aynı odada buluşur
 function findPublicRoom(kind, pool) {
   const key = kind + ':' + pool.join(',');
-  for (const r of rooms.values()) if (r.isPublic && r.key === key && r.humans() < r.maxPlayers() - (r.big ? 0 : 2)) return r;
+  // gerçek oyuncular bir araya gelsin: uygun odalardan en kalabalık olanı seç
+  let best = null;
+  for (const r of rooms.values()) if (r.isPublic && r.key === key && r.humans() < r.maxPlayers() - (r.big ? 0 : 2) && (!best || r.humans() > best.humans())) best = r;
+  if (best) return best;
   const r = new Room(makeCode(), true, kind, pool); r.key = key; rooms.set(r.code, r); return r;
 }
 
@@ -860,6 +865,14 @@ function serveFile(res, file) {
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
+  if (url === '/stats') {
+    // şu an kaç gerçek kişi oynuyor (ana ekran ve oyun seçme ekranı için)
+    const c = { timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount() };
+    for (const r of rooms.values()) c[r.kind] = (c[r.kind] || 0) + r.humans();
+    c.total = c.timed + c.endless + c.online + c.mini + c.war;
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    return res.end(JSON.stringify(c));
+  }
   if (url.startsWith('/vendor/three/')) {
     const f = path.normalize(path.join(VENDOR, url.slice('/vendor/three/'.length)));
     if (!f.startsWith(VENDOR)) { res.writeHead(403); return res.end(); }
@@ -887,7 +900,7 @@ wss.on('connection', ws => {
         if (!room) { ws.send(JSON.stringify({ t: 'err', e: 'noroom' })); return; }
         if (room.humans() >= room.maxPlayers()) { ws.send(JSON.stringify({ t: 'err', e: 'full' })); return; }
       } else {
-        const kind = m.kind === 'timed' || m.kind === 'endless' ? m.kind : 'mini';
+        const kind = ['timed', 'endless', 'online'].includes(m.kind) ? m.kind : 'mini';
         let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice();
         if (!pool.length) pool = MINI.slice();
         room = findPublicRoom(kind, kind === 'mini' ? pool : []);
@@ -920,12 +933,18 @@ wss.on('connection', ws => {
   });
 });
 
-// oyun döngüsü
+// oyun döngüsü (PROF=1 ile adım süresi ölçülür)
+const PROF = process.env.PROF ? { n: 0, ms: 0 } : null;
+if (PROF) process.on('SIGINT', () => process.exit(0));
 let last = Date.now(), acc = 0;
 setInterval(() => {
   const now = Date.now(); acc += (now - last) / 1000; last = now;
   if (acc > 0.25) acc = 0.25;
-  while (acc >= TICK) { for (const r of rooms.values()) r.step(TICK); war.stepAll(); acc -= TICK; }
+  while (acc >= TICK) {
+    const t0 = process.hrtime.bigint();
+    for (const r of rooms.values()) r.step(TICK); war.stepAll(); acc -= TICK;
+    if (PROF) { PROF.n++; PROF.ms += Number(process.hrtime.bigint() - t0) / 1e6; if (PROF.n === 300) { console.log('tick ms avg', (PROF.ms / PROF.n).toFixed(2)); PROF.n = 0; PROF.ms = 0; } }
+  }
 }, 1000 * TICK / 2);
 
 server.listen(PORT, () => console.log('Pofuduk Arena çalışıyor: http://localhost:' + PORT));
