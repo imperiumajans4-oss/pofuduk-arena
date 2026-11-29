@@ -991,7 +991,7 @@ function serveFile(res, file) {
   fs.stat(file, (err, st) => {
     if (err || !st.isFile()) { res.writeHead(404); return res.end('Not found'); }
     const ext = path.extname(file);
-    res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' ? 'no-cache' : 'public, max-age=3600' });
+    res.writeHead(200, { 'Content-Type': TYPES[ext] || 'application/octet-stream', 'Cache-Control': ext === '.html' || (ext === '.js' && !file.includes('vendor')) ? 'no-cache' : 'public, max-age=3600' });
     fs.createReadStream(file).pipe(res);
   });
 }

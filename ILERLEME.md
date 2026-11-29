@@ -161,3 +161,15 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - **Danslar (sağdaki ♪):** Zıpla, Fırıldak (ücretsiz), Salınım Sv2·15⭐, Dalga Sv3·25⭐, Robot Sv5·40⭐, Ay Yürüyüşü Sv7·60⭐, Takla Sv10·90⭐, Kasırga Sv14·150⭐. 6 sn, ritim sesiyle. Satın alınan `owned` içinde `d:id`. Partideyken `pdn` mesajıyla herkes dansı görür (sunucuda 0.7 sn sınırı).
 - **Arkadaşla oyna** ekranı aynı tarzda: başlık simgesi, "Kodla katıl" ve "Arkadaşların" ayrı kutular.
 - Not: Pati Savaşı ve Meyve Bahçesi sayfaları henüz eski çizgide.
+
+## 2026-11-29 · Lobi döndürme, Ada'da hediye kutusu
+- Lobide kaydırınca sadece karakter döner, kamera sabit. Ada Kapışması'nda hediye kutusu; güçlendirmeler 25 sn sürer. Dans düğmesi oyun içinde gizli. (commit 96dd54b)
+
+## 2026-11-29 · Pati Savaşı v2 (komple yenilendi)
+- **Dosyalar:** `public/savas.html` (sadece arayüz + CSS), `public/savas.js` (oyun istemcisi, modül), `public/pofchar.js` (ana oyundaki Pof karakter yapıcısı; `index.html` de bunu kullanır). Eski istemci kaldırıldı.
+- **Karakterler:** takım varsayılan olarak oyuncunun ana oyundaki karakteri (karakter, renk, şapka, göz, kaplama `lk` ile sunucuya gider). Hayvanlar yıldızla açılmaya devam eder. Botların %60'ı rastgele Pof karakteri.
+- **Ortamlar (olgun temalar):** harita teması → Orman (gün batımı), Gece (yıldızlı), Kar, Kanyon. Paralaks dağ/tepe/çam katmanları (hava perspektifli), uçuşan toz/ateş böceği/kar, çim yaprakları, taşlı katmanlı toprak, gölgeli mağaralar, dalgalı su. Pofuduk temasında eski pastel görünüm.
+- **Mekanik:** sıra 30 sn. Yeni silahlar: **Jet Çanta** (uç, sıran bitmez, uçarken ateş edilebilir; zıpla/yukarı basılı tut = yüksel, ilk 0.45 sn kendiliğinden kalkar) ve **Güdümlü Füze** (haritaya dokun, 0.45 sn sonra hedefe döner; 1. turdan sonra açılır). Hava Saldırısı 2. turdan sonra. **Çift hasar sandığı** (sonraki atış x2). Sıra başında, yürümeden önce takımdan başka karakter seçilebilir (alt soldaki şerit). Bir turda 2+ nakavt = kombo duyurusu.
+- **His:** büyük yazılı duyurular (Tam isabet, Nakavt, Suya gitti, Çifte nakavt, Son 10 saniye…), nakavtta kamera yakınlaşması + kararma, patlama ışığı, duman, titreşim. Prosedürel savaş müziği (92 BPM), son 10 sn ve su yükselince gerilim artar.
+- **Ses:** ElevenLabs ile spiker sesi denendi ama bu bulut ortamı elevenlabsusercontent.com'dan dosya indiremiyor (proxy 403). Şimdilik duyurularda sentez vurgu sesi. Gerekirse ağ izni olan yeni ortamda sesler üretilip `public/sfx/` altına konulabilir.
+- Test kancaları: `__war()`, `__worms()`, `__fire(a,p,w,tx,ty)`, `__setAim`, `__key('u'|'l'|'r', on)`, `__tut()`.
