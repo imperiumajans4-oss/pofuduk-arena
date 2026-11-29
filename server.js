@@ -46,8 +46,8 @@ const MINI = ['paint', 'egg', 'jelly', 'balloon'];
 // GÜÇLENDİRMELER (dev ada): yerden alınır, süreleri vardır
 //  speed  = Enerji içeceği: %35 daha hızlı     shield = Kalkan: bir çarpmada ölmezsin
 //  double = 2 kat yem: yem ve puan iki kat      magnet = Mıknatıs: yakındaki yemleri çeker
-const PU_TYPES = ['speed', 'shield', 'double', 'magnet'], PU_ALL = [...PU_TYPES, 'life'];
-const PU_DUR = { speed: 8, shield: 15, double: 15, magnet: 12 };
+const PU_TYPES = ['speed', 'shield', 'double', 'magnet'], PU_ALL = [...PU_TYPES, 'life', 'gift'];
+const PU_DUR = { speed: 25, shield: 25, double: 25, magnet: 25 };
 const PU_BIT = { speed: 1, shield: 2, double: 4, magnet: 8 };
 // sınırsız büyüme: 150 boya kadar doğrusal, sonra kök ile yavaşlayarak artar (sınır yok, ama kasma da yok)
 const tailN = len => len <= 150 ? clamp(Math.floor(len / 2.5), 2, 60) : 60 + Math.floor(Math.sqrt(len - 150) * 3.5);
@@ -145,7 +145,7 @@ class Room {
     this.bubbles = []; this.feast = null; this.feastT = null; this.feastAt = null;
     for (let i = 0, n = this.bubbleWant(); i < n; i++) this.spawnBubble();
     for (const p of this.players.values()) { p.ko = 0; p.falls = 0; p.score = 0; p.out = false; p.eggCd = 0; p.vb = null; this.respawn(p); }
-    this.crown = null; this.shrinkSaid = false; this.noRespSaid = false; this.Z = this.R0; this.lifeT = 8;
+    this.crown = null; this.shrinkSaid = false; this.noRespSaid = false; this.Z = this.R0; this.lifeT = 8; this.giftT = null;
     for (const p of this.players.values()) p.lives = 0;
     this.pus = []; this.puId = 1; this.puT = 2; this.puDirty = true;
     this.broadcast({ t: 'round', mode: this.mode, time: this.endless ? -1 : this.time, intro: INTRO, pick: this.pick, kind: this.kind, R0: this.R0 });
@@ -534,6 +534,12 @@ class Room {
         const q = this.pus[i];
         if (Math.hypot(q.x - p.x, q.z - p.z) < pr + 0.8) {
           this.pus.splice(i, 1); this.puDirty = true; this.puT = Math.max(this.puT, 4);
+          if (q.ty === 'gift') {   // 🎁 hediye kutusu: patlar, etrafa bol yem saçar (herkes kapışır)
+            const lim = this.R - 0.6;
+            for (let k = 0; k < 56; k++) { const a = rnd(0, Math.PI * 2), d = 1.2 + Math.sqrt(Math.random()) * 6.5, x = q.x + Math.cos(a) * d, z = q.z + Math.sin(a) * d;
+              if (Math.hypot(x, z) < lim) this.bubbles.push({ id: this.bubbleId++, x, z, big: false, pel: true, fe: true, v: 1.4, own: null, ot: 0, life: 30 }); }
+            events.push({ k: 'gift', id: p.id, x: r2(q.x), z: r2(q.z) }); continue;
+          }
           if (q.ty === 'life') p.lives = 1; else { p.buf = PB; PB[q.ty] = PU_DUR[q.ty]; }
           events.push({ k: 'pu', id: p.id, ty: q.ty, x: r2(q.x), z: r2(q.z) });
         }
@@ -579,6 +585,9 @@ class Room {
       this.puT -= dt;
       const want = Math.round(this.R * this.R * 0.0035);
       if (this.pus.length < want && this.puT <= 0) { this.spawnPu(); this.puT = rnd(3, 6); }
+      if (this.giftT == null) this.giftT = +process.env.ISL_GIFT || rnd(20, 35);
+      this.giftT -= dt;
+      if (this.giftT <= 0) { this.giftT = rnd(35, 55); if (!this.pus.some(q => q.ty === 'gift')) { this.spawnPu('gift'); events.push({ k: 'giftin' }); } }
       if (this.pus.length) { const n0 = this.pus.length; this.pus = this.pus.filter(q => Math.hypot(q.x, q.z) < Math.min(this.R, this.Z + 2) - 0.8); if (this.pus.length !== n0) this.puDirty = true; }
       // Şeker yağmuru: arada bir adanın bir köşesine bol altın yem yağar, herkes oraya koşar
       if (this.feastT == null) this.feastT = +process.env.ISL_FEAST || rnd(45, 70);
