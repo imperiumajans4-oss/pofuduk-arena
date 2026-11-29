@@ -1,10 +1,10 @@
 // Pofuduk karakterleri (Pof, Robo, Dino, Hayalet, Mantar): ana menü, Ada oyunları ve Pati Savaşı aynı modeli kullanır
 import * as THREE from 'three';
 const PI = Math.PI, TAU = PI * 2;
-const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea'];
-const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat'];
-const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky'];
-const SKINS = ['fur', 'slime', 'rock', 'gold'];
+const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea', '#2fd3c0', '#e8395a', '#b5835a', '#3a3a48'];
+const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat', 'beanie', 'cat', 'bunny', 'bow', 'party', 'chef', 'cowboy', 'pirate', 'wizard', 'halo'];
+const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky', 'heart', 'glasses', 'sparkle', 'dizzy'];
+const SKINS = ['fur', 'slime', 'rock', 'gold', 'candy', 'chrome', 'neon', 'galaxy'];
 const RIDES = ['none', 'skate', 'kart', 'ufo'];
 const CHARS = ['pof', 'robo', 'dino', 'ghost', 'shroom'];
 const G = {
@@ -17,6 +17,8 @@ const G = {
   cube: (() => { const g = new THREE.BoxGeometry(1.7, 1.7, 1.7, 6, 6, 6), p = g.attributes.position, v = new THREE.Vector3(), s = new THREE.Vector3();   // yumuşak köşeli kutu
     for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); s.copy(v).normalize().multiplyScalar(1.12); v.lerp(s, .32); p.setXYZ(i, v.x, v.y, v.z); }
     g.computeVertexNormals(); return g; })(),
+  heart: (() => { const sh = new THREE.Shape(); sh.moveTo(0, -.5); sh.bezierCurveTo(-.15, -.3, -.55, -.12, -.5, .18); sh.bezierCurveTo(-.45, .48, -.08, .5, 0, .24); sh.bezierCurveTo(.08, .5, .45, .48, .5, .18); sh.bezierCurveTo(.55, -.12, .15, -.3, 0, -.5);
+    const g = new THREE.ExtrudeGeometry(sh, { depth: .12, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 2, curveSegments: 10 }); g.center(); return g; })(),
   skirt: (() => { const pts = []; for (let i = 0; i <= 10; i++){ const t = i / 10; pts.push(new THREE.Vector2(1 - t * t * .08, -t * .95)); }   // hayalet eteği
     const g = new THREE.LatheGeometry(pts, 40), p = g.attributes.position, v = new THREE.Vector3();
     for (let i = 0; i < p.count; i++){ v.fromBufferAttribute(p, i); if (v.y < -.6){ const a = Math.atan2(v.z, v.x); v.y += (Math.sin(a * 7) * .5 + .5) * .22 * ((-.6 - v.y) / .35); } p.setXYZ(i, v.x, v.y, v.z); }
@@ -87,6 +89,61 @@ function makeHat(kind){
     const tp = new THREE.Mesh(new THREE.CylinderGeometry(.38, .4, .62, 28), M.dark); tp.position.y = .3; g.add(tp);
     const bd = new THREE.Mesh(new THREE.CylinderGeometry(.405, .405, .12, 28), M.red); bd.position.y = .08; g.add(bd);
     g.rotation.z = -.12;
+  } else if (kind === 'beanie'){
+    // örgü bere: kıvrık kenar, ponpon
+    const knit = new THREE.MeshStandardMaterial({ color: '#3fa7ff', roughness: .95 });
+    const c = new THREE.Mesh(new THREE.SphereGeometry(.66, 28, 14, 0, TAU, 0, PI / 2), knit); c.scale.y = .85; c.position.y = -.12; g.add(c);
+    const cuff = new THREE.Mesh(new THREE.TorusGeometry(.64, .1, 10, 32), new THREE.MeshStandardMaterial({ color: '#2b7fd6', roughness: .95 })); cuff.rotation.x = PI / 2; cuff.position.y = -.1; g.add(cuff);
+    for (let i = 0; i < 12; i++){ const a = i / 12 * TAU, r = new THREE.Mesh(new THREE.BoxGeometry(.03, .38, .05), M.white); r.position.set(Math.cos(a) * .55, .1, Math.sin(a) * .55); r.rotation.set(Math.sin(a) * .5, 0, -Math.cos(a) * .5); r.material = cuff.material; g.add(r); }
+    const pom = new THREE.Mesh(new THREE.IcosahedronGeometry(.2, 2), new THREE.MeshStandardMaterial({ color: '#ffffff', roughness: 1, flatShading: true })); pom.position.y = .5; g.add(pom);
+  } else if (kind === 'cat' || kind === 'bunny'){
+    // kedi kulağı / tavşan kulağı (taç bandıyla)
+    const band = new THREE.Mesh(new THREE.TorusGeometry(.78, .04, 8, 32, PI), M.dark); band.rotation.y = PI / 2; band.position.y = -.36; g.add(band);
+    const outer = kind === 'cat' ? M.dark : M.white, inner = M.tongue;
+    for (const sd of [-1, 1]){
+      const e = new THREE.Group(); e.position.set(-.02, kind === 'cat' ? .3 : .08, sd * .4); e.rotation.x = sd * (kind === 'cat' ? .3 : .18); g.add(e);
+      if (kind === 'cat'){ const o = new THREE.Mesh(new THREE.ConeGeometry(.3, .55, 4), outer); o.rotation.y = PI / 4; o.scale.x = .5; e.add(o); const i_ = new THREE.Mesh(new THREE.ConeGeometry(.19, .36, 4), inner); i_.rotation.y = PI / 4; i_.scale.x = .32; i_.position.set(.07, -.04, 0); e.add(i_); }
+      else { const o = new THREE.Mesh(G.body, outer); o.scale.set(.1, .5, .17); o.position.y = .42; e.add(o); const i_ = new THREE.Mesh(G.body, inner); i_.scale.set(.06, .38, .1); i_.position.set(.06, .42, 0); e.add(i_); e.rotation.z = sd > 0 ? .15 : -.05; }
+    }
+  } else if (kind === 'bow'){
+    const rib = new THREE.MeshStandardMaterial({ color: '#ff4f8b', roughness: .35 });
+    g.position.set(-.05, .78, .42); g.rotation.set(.55, 0, 0);
+    for (const sd of [-1, 1]){ const l = new THREE.Mesh(new THREE.ConeGeometry(.22, .4, 16), rib); l.rotation.x = sd * PI / 2; l.position.z = sd * .2; l.scale.x = .55; g.add(l); }
+    const k = new THREE.Mesh(new THREE.SphereGeometry(.1, 12, 8), rib); k.scale.x = .8; g.add(k);
+  } else if (kind === 'party'){
+    // parti külahı: şeritli, uçta ponpon
+    const cv = document.createElement('canvas'); cv.width = 64; cv.height = 64; const cx = cv.getContext('2d');
+    for (let i = 0; i < 8; i++){ cx.fillStyle = ['#ffd23f', '#ff4f8b', '#3fa7ff', '#4cc97a'][i % 4]; cx.fillRect(0, i * 8, 64, 8); }
+    const tx = new THREE.CanvasTexture(cv); tx.colorSpace = THREE.SRGBColorSpace;
+    const c = new THREE.Mesh(new THREE.ConeGeometry(.34, .8, 24), new THREE.MeshStandardMaterial({ map: tx, roughness: .5 })); c.position.y = .3; g.add(c);
+    const pom = new THREE.Mesh(new THREE.IcosahedronGeometry(.11, 1), M.white); pom.position.y = .74; g.add(pom); g.rotation.z = .18;
+  } else if (kind === 'chef'){
+    const band = new THREE.Mesh(new THREE.CylinderGeometry(.44, .46, .26, 24), M.cream); band.position.y = .06; g.add(band);
+    for (const [x, y, z, r] of [[0, .4, 0, .34], [.22, .34, .18, .24], [-.22, .34, .16, .24], [.18, .34, -.2, .24], [-.2, .34, -.2, .24]]){ const b = new THREE.Mesh(G.body, M.cream); b.scale.setScalar(r); b.position.set(x, y, z); g.add(b); }
+  } else if (kind === 'cowboy'){
+    const lea = new THREE.MeshStandardMaterial({ color: '#9a5f33', roughness: .8 });
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(.9, .9, .05, 32), lea); br.scale.z = .82; g.add(br);
+    const cr = new THREE.Mesh(new THREE.CylinderGeometry(.36, .46, .46, 24), lea); cr.position.y = .25; cr.scale.z = .85; g.add(cr);
+    const dent = new THREE.Mesh(new THREE.BoxGeometry(.5, .08, .1), new THREE.MeshStandardMaterial({ color: '#7a4724', roughness: .8 })); dent.position.y = .48; g.add(dent);
+    const bd = new THREE.Mesh(new THREE.CylinderGeometry(.47, .47, .08, 24), M.dark); bd.position.y = .06; bd.scale.z = .85; g.add(bd);
+    g.rotation.z = -.08;
+  } else if (kind === 'pirate'){
+    const hm = M.dark;
+    const c = new THREE.Mesh(new THREE.SphereGeometry(.6, 24, 10, 0, TAU, 0, PI / 2), hm); c.scale.set(1, .6, .9); c.position.y = -.06; g.add(c);
+    for (let i = 0; i < 3; i++){ const a = i / 3 * TAU + PI / 6, w = new THREE.Mesh(new THREE.BoxGeometry(.75, .36, .05), hm); w.position.set(Math.cos(a) * .48, .12, Math.sin(a) * .48); w.rotation.y = -a + PI / 2; w.rotation.x = -.25; g.add(w); }
+    const sk = new THREE.Mesh(new THREE.SphereGeometry(.09, 12, 8), M.white); sk.position.set(.66, .22, 0); g.add(sk);
+    for (const sd of [-1, 1]){ const bn = new THREE.Mesh(new THREE.BoxGeometry(.03, .03, .26), M.white); bn.position.set(.67, .11, 0); bn.rotation.x = sd * .7; g.add(bn); }
+  } else if (kind === 'wizard'){
+    const cl = new THREE.MeshStandardMaterial({ color: '#5b3fd1', roughness: .6 });
+    const br = new THREE.Mesh(new THREE.CylinderGeometry(.82, .82, .04, 32), cl); g.add(br);
+    const pts = []; for (let i = 0; i <= 12; i++){ const t = i / 12; pts.push(new THREE.Vector2(.46 * (1 - t), t * 1.1)); }
+    const cone = new THREE.Mesh(new THREE.LatheGeometry(pts, 24), cl); cone.position.y = .02; cone.rotation.z = .0; g.add(cone);
+    const tip = new THREE.Group(); tip.position.set(-.18, 1.0, 0); tip.rotation.z = .9; g.add(tip);
+    const bend = new THREE.Mesh(new THREE.ConeGeometry(.1, .35, 12), cl); bend.position.y = .12; tip.add(bend);
+    for (let i = 0; i < 5; i++){ const a = i / 5 * TAU, st = new THREE.Mesh(G.star, M.glow); st.scale.setScalar(.55); st.position.set(Math.cos(a) * .36, .3 + (i % 2) * .22, Math.sin(a) * .36); st.lookAt(Math.cos(a) * 3, .4, Math.sin(a) * 3); g.add(st); }
+  } else if (kind === 'halo'){
+    const h = new THREE.Mesh(new THREE.TorusGeometry(.46, .06, 12, 40), new THREE.MeshBasicMaterial({ color: '#fff1a8', toneMapped: false })); h.rotation.x = PI / 2; h.position.y = .42; h.name = 'halo'; g.add(h);
+    const gl = new THREE.Mesh(new THREE.TorusGeometry(.46, .14, 8, 40), new THREE.MeshBasicMaterial({ color: '#ffe680', transparent: true, opacity: .22, depthWrite: false })); gl.rotation.x = PI / 2; gl.position.y = .42; g.add(gl);
   }
   return g;
 }
@@ -97,8 +154,9 @@ function setStage(root, st){
   const u = root.userData, P = u.parts;
   P.ring.visible = st >= 2; P.spikes.visible = st >= 3; P.bands.visible = st >= 3; P.orbit.visible = st >= 4;
   P.spikes.scale.setScalar(st >= 4 ? 1.45 : 1);
-  u.stage = st; u.baseEmissive = st >= 2 ? .1 + (st - 2) * .06 : 0;
-  u.bodyMat.emissive.copy(u.col); u.bodyMat.emissiveIntensity = u.baseEmissive;
+  const glow = u.skin === 'neon' ? .85 : u.skin === 'galaxy' ? .35 : 0;
+  u.stage = st; u.baseEmissive = glow + (st >= 2 ? .1 + (st - 2) * .06 : 0);
+  if (u.skin !== 'galaxy' && u.skin !== 'neon') u.bodyMat.emissive.copy(u.col); u.bodyMat.emissiveIntensity = u.baseEmissive;
 }
 
 // ---- Tüy (kabuk tekniği): gövdenin etrafına üst üste ince kabuklar; her kabukta kılların sadece bir kısmı görünür ----
@@ -148,6 +206,22 @@ function addFur(body, col, bodyMat, len = .15, dens = 95){
   bodyMat.color.copy(col).multiplyScalar(.78); bodyMat.sheen = 0; bodyMat.clearcoat = 0; bodyMat.roughness = .9;  // alttaki "deri" koyu kalsın
   return fur;
 }
+// desenli kaplamalar: şeker şeritleri, galaksi (renge göre, önbellekli)
+const SKIN_TEX = new Map();
+function skinTex(kind, color){
+  const k = kind + color; if (SKIN_TEX.has(k)) return SKIN_TEX.get(k);
+  const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d');
+  if (kind === 'candy'){
+    x.fillStyle = '#fff8f0'; x.fillRect(0, 0, 256, 128); x.fillStyle = color;
+    for (let i = -4; i < 12; i++){ x.beginPath(); x.moveTo(i * 32, 0); x.lineTo(i * 32 + 16, 0); x.lineTo(i * 32 + 16 + 64, 128); x.lineTo(i * 32 + 64, 128); x.closePath(); x.fill(); }
+  } else {
+    const g = x.createLinearGradient(0, 0, 0, 128); g.addColorStop(0, '#0b0820'); g.addColorStop(.5, '#24124a'); g.addColorStop(1, '#0b0820'); x.fillStyle = g; x.fillRect(0, 0, 256, 128);
+    for (let i = 0; i < 6; i++){ const cx = (i * 47 + 20) % 256, cy = 30 + (i * 37) % 70, r = 30 + (i % 3) * 14, rg = x.createRadialGradient(cx, cy, 0, cx, cy, r); rg.addColorStop(0, color + '88'); rg.addColorStop(1, color + '00'); x.fillStyle = rg; x.fillRect(0, 0, 256, 128); }
+    for (let i = 0; i < 140; i++){ const a = (i * 97) % 256, b = (i * 53 + i * i) % 128, r = i % 9 === 0 ? 1.6 : .7; x.fillStyle = i % 7 === 0 ? '#ffe9a8' : '#ffffff'; x.globalAlpha = .5 + (i % 5) * .1; x.beginPath(); x.arc(a, b, r, 0, TAU); x.fill(); }
+    x.globalAlpha = 1;
+  }
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.wrapS = THREE.RepeatWrapping; SKIN_TEX.set(k, t); return t;
+}
 function makePof(o){
   const root = new THREE.Group();
   const shadow = new THREE.Mesh(new THREE.CircleGeometry(1, 24), new THREE.MeshBasicMaterial({ color: '#2b1a45', transparent: true, opacity: .28, depthWrite: false }));
@@ -159,6 +233,10 @@ function makePof(o){
   let bodyMat;
   if (skin === 'gold') bodyMat = new THREE.MeshStandardMaterial({ color: col, metalness: .9, roughness: .16, envMap: SHINY_ENV, envMapIntensity: 1.4 });
   else if (skin === 'slime') bodyMat = new THREE.MeshPhysicalMaterial({ color: col.clone().offsetHSL(0, .15, -.05), roughness: .05, clearcoat: 1, clearcoatRoughness: .03, transparent: true, opacity: .72, envMap: SHINY_ENV, envMapIntensity: .6 });
+  else if (skin === 'candy') bodyMat = new THREE.MeshPhysicalMaterial({ map: skinTex('candy', o.color), roughness: .25, clearcoat: 1, clearcoatRoughness: .08 });
+  else if (skin === 'chrome') bodyMat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#e8ecf5'), .3), metalness: 1, roughness: .08, envMap: SHINY_ENV, envMapIntensity: 1.6 });
+  else if (skin === 'neon'){ const nc = col.getHSL({}).l < .4 ? col.clone().offsetHSL(0, .2, .35) : col; bodyMat = new THREE.MeshStandardMaterial({ color: nc.clone().multiplyScalar(.35), roughness: .35, emissive: nc, emissiveIntensity: .85 }); }
+  else if (skin === 'galaxy') bodyMat = new THREE.MeshStandardMaterial({ map: skinTex('galaxy', o.color), roughness: .3, metalness: .2, emissiveMap: skinTex('galaxy', o.color), emissive: '#ffffff', emissiveIntensity: .35 });
   else if (skin === 'rock') bodyMat = new THREE.MeshStandardMaterial({ color: col.clone().lerp(new THREE.Color('#8d8799'), .6), roughness: 1, flatShading: true });
   else bodyMat = new THREE.MeshPhysicalMaterial({ color: col, roughness: .42, sheen: 1, sheenRoughness: .5, sheenColor: col.clone().lerp(new THREE.Color('#fff'), .6), clearcoat: .35, clearcoatRoughness: .4 });
   const ch = CHARS.includes(o.char) ? o.char : 'pof';
@@ -218,12 +296,23 @@ function makePof(o){
       const w = new THREE.Mesh(new THREE.TorusGeometry(.13, .035, 6, 14, PI), M.black); w.position.set(.97, .2, .3); w.rotation.set(0, PI / 2, 0); face.add(w); continue;
     }
     const e = new THREE.Mesh(G.eye, M.white); e.position.set(.82, .2, s * .3); e.scale.set(.6, 1.15, 1); face.add(e);
+    if (ey === 'heart'){ const h = new THREE.Mesh(G.heart, M.red); h.position.set(.99, .2, s * .3); h.rotation.y = PI / 2; h.scale.setScalar(.36); face.add(h); pupils.push(h); continue; }
+    if (ey === 'dizzy'){ for (let k = 0; k < 2; k++){ const r = new THREE.Mesh(new THREE.TorusGeometry(.07 + k * .055, .016, 6, 20, PI * 1.6), M.black); r.position.set(.99 + k * .005, .2, s * .3); r.rotation.set(0, PI / 2, k * 1.3 + s); face.add(r); } continue; }
+    if (ey === 'sparkle'){ e.scale.set(.66, 1.3, 1.12); const p = new THREE.Mesh(G.pupil, M.black); p.position.set(.98, .18, s * .3); p.scale.set(.55, 1.55, 1.35); face.add(p); pupils.push(p);
+      for (const [dy, dz, r] of [[.12, -.05, 1.3], [-.02, .05, .7]]){ const sh = new THREE.Mesh(G.shine, M.shine); sh.position.set(1.08, .2 + dy, s * .3 + dz); sh.scale.setScalar(r); face.add(sh); } continue; }
     if (ey === 'star'){ const st = new THREE.Mesh(G.star, M.gold); st.position.set(1.0, .2, s * .3); st.rotation.y = PI / 2; st.scale.setScalar(1.15); face.add(st); pupils.push(st); continue; }
     const p = new THREE.Mesh(G.pupil, M.black); p.position.set(.98, .2, s * .3); p.scale.set(.5, 1.2, 1); if (ey === 'mad') p.scale.multiplyScalar(.75); face.add(p); pupils.push(p);
     const sh = new THREE.Mesh(G.shine, M.shine); sh.position.set(1.07, .3, s * .3 - .04); face.add(sh);
     if (ey === 'mad'){ const b = new THREE.Mesh(G.brow, M.black); b.position.set(.93, .5, s * .27); b.scale.set(1.25, 1.9, 1.3); b.rotation.x = s * -.6; b.rotation.y = -.25; face.add(b); }
     if (o.eyes === 'sleepy'){ const l = new THREE.Mesh(G.lid, new THREE.MeshStandardMaterial({ color: col, roughness: .8 })); l.position.set(.83, .2, s * .3); l.scale.set(.66, 1.0, 1.1); l.rotation.z = -.35; face.add(l); }
     if (o.eyes === 'angry'){ const b = new THREE.Mesh(G.brow, M.black); b.position.set(.95, .52, s * .3); b.rotation.x = s * -.45; b.rotation.y = -.2; face.add(b); }
+  }
+  if (ey === 'glasses'){   // yuvarlak çerçeveli gözlük
+    const fr = new THREE.MeshStandardMaterial({ color: '#3a2a1e', roughness: .4 });
+    for (const sd of [-1, 1]){ const r = new THREE.Mesh(new THREE.TorusGeometry(.2, .03, 8, 24), fr); r.position.set(1.0, .2, sd * .3); r.rotation.y = PI / 2; face.add(r);
+      const gl = new THREE.Mesh(new THREE.CircleGeometry(.19, 20), new THREE.MeshBasicMaterial({ color: '#cfe9ff', transparent: true, opacity: .18, depthWrite: false })); gl.position.set(1.01, .2, sd * .3); gl.rotation.y = PI / 2; face.add(gl);
+      const a_ = new THREE.Mesh(new THREE.BoxGeometry(.55, .03, .03), fr); a_.position.set(.7, .24, sd * .55); a_.rotation.y = sd * .5; face.add(a_); }
+    const br = new THREE.Mesh(new THREE.TorusGeometry(.06, .025, 6, 12, PI), fr); br.position.set(1.03, .22, 0); br.rotation.y = PI / 2; face.add(br);
   }
   // ağız: yüz tipine göre
   if (ey === 'cool'){

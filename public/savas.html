@@ -210,6 +210,11 @@ html[data-theme="kum"] .title small{color:var(--tx2)}
 .wlist li{display:flex;align-items:center;gap:6px;background:var(--s2);border-radius:999px;padding:5px 12px 5px 6px;font:700 13px var(--body)}
 .wlist li svg{width:20px;height:20px}
 .wbtns{display:flex;flex-direction:column;gap:8px}
+.wshare{display:flex;gap:8px}.wshare .btn{flex:1;text-decoration:none;display:flex;align-items:center;justify-content:center}
+.card{position:relative}
+.cbk{position:absolute;left:12px;top:12px;display:inline-flex;align-items:center;gap:3px;height:34px;padding:0 12px 0 6px;border-radius:999px;background:var(--s3);color:var(--tx);font:700 13px var(--body)}
+.cbk svg{width:18px;height:18px}
+.card h2{margin-top:30px}
 .wnote{color:var(--tx3);font-weight:600;font-size:12px;margin-top:10px}
 .bgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0;text-align:left}
 .bi{display:flex;gap:10px;align-items:center;background:var(--s2);border-radius:13px;padding:9px;border:1.5px solid transparent;font:700 13px var(--body);color:var(--tx);line-height:1.2}
@@ -286,15 +291,15 @@ html[data-theme="kum"] .title small{color:var(--tx2)}
 <div class="flashw" id="flashw"></div>
 <div class="ann hidden" id="ann"><div class="big" id="abig"></div><div class="sm" id="asm"></div></div>
 
-<div class="overlay hidden" id="waitc"><div class="card glass"><h2 id="wtitle">Arkadaşlarını çağır</h2><p id="wsub"></p>
+<div class="overlay hidden" id="waitc"><div class="card glass"><button class="cbk" id="wback" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="gbt">Geri</span></button><h2 id="wtitle">Arkadaşlarını çağır</h2><p id="wsub"></p>
 <div class="wcode" id="wcode"></div><ul class="wlist" id="wlist"></ul>
-<div class="wbtns"><button class="btn alt" id="wcopy">Linki kopyala</button><button class="btn" id="wgo">Savaşı başlat</button></div>
+<div class="wbtns"><div class="wshare"><a class="btn alt" id="wwa" target="_blank" rel="noopener">WhatsApp</a><button class="btn alt" id="wcopy">Linki kopyala</button></div><button class="btn" id="wgo">Savaşı başlat</button></div>
 <div class="wnote" id="wnote"></div></div></div>
-<div class="overlay hidden" id="endc"><div class="card glass"><h2 id="endh">Savaş bitti</h2><ol class="res" id="res"></ol><div class="earn" id="earn"></div><div class="unlock" id="unlock"></div><div class="prog" id="prog"><i></i></div><div class="next" id="next"></div></div></div>
-<div class="overlay hidden" id="bagc"><div class="card glass"><h2 id="bagh">Savaş Çantası</h2><p id="bags"></p><div class="bgrid" id="bgrid"></div><div class="bcount" id="bcount"></div><button class="btn" id="bagok" style="margin-top:12px;width:100%">Tamam</button></div></div>
-<div class="overlay hidden" id="firstc"><div class="card glass"><h2 id="fh">İlk kez mi oynuyorsun?</h2><p id="fp"></p><div class="wbtns"><button class="btn" id="fyes">Öğren</button><button class="btn alt" id="fno">Direkt oyna</button></div></div></div>
+<div class="overlay hidden" id="endc"><div class="card glass"><h2 id="endh">Savaş bitti</h2><ol class="res" id="res"></ol><div class="earn" id="earn"></div><div class="unlock" id="unlock"></div><div class="prog" id="prog"><i></i></div><div class="next" id="next"></div><button class="btn alt" id="endmenu" style="margin-top:12px;width:100%">Ana menü</button></div></div>
+<div class="overlay hidden" id="bagc"><div class="card glass"><button class="cbk" id="bagback" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="gbt">Geri</span></button><h2 id="bagh">Savaş Çantası</h2><p id="bags"></p><div class="bgrid" id="bgrid"></div><div class="bcount" id="bcount"></div><button class="btn" id="bagok" style="margin-top:12px;width:100%">Tamam</button></div></div>
+<div class="overlay hidden" id="firstc"><div class="card glass"><button class="cbk" id="fback" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="gbt">Geri</span></button><h2 id="fh">İlk kez mi oynuyorsun?</h2><p id="fp"></p><div class="wbtns"><button class="btn" id="fyes">Öğren</button><button class="btn alt" id="fno">Direkt oyna</button></div></div></div>
 <div class="overlay hidden" id="tutc"><div class="card glass"><h2 id="th">Hazırsın</h2><p id="tp"></p><div class="wbtns"><button class="btn" id="tplay">Gerçek maça başla</button><button class="btn alt" id="tmenu">Ana menü</button></div></div></div>
-<div class="overlay hidden" id="conn"><div class="card glass"><h2 id="lostt">Bağlantı koptu</h2><p id="lostp"></p><button class="btn" id="retry">Tekrar bağlan</button></div></div>
+<div class="overlay hidden" id="conn"><div class="card glass"><h2 id="lostt">Bağlantı koptu</h2><p id="lostp"></p><div class="wbtns"><button class="btn" id="retry">Tekrar bağlan</button><button class="btn alt" id="connmenu">Ana menü</button></div></div></div>
 <div class="toast glass" id="toast"></div>
 <div class="loading hidden" id="loading"></div>
 

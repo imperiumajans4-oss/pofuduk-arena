@@ -73,6 +73,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .fsteps{list-style:none;display:flex;gap:6px;margin:4px 0 12px}
 .fsteps li{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;font-size:12.5px;font-weight:800;color:var(--ink-2);line-height:1.25;background:var(--card-2);border-radius:14px;padding:10px 6px}
 .fsteps i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(180deg,#ff8aa6,#ff5d86);color:#fff;font:800 14px var(--display)}
+.fsimple{font:700 13.5px var(--body);color:var(--ink-2);line-height:1.4;margin:2px 2px 10px}html.mt .fsimple{color:var(--tx2)}
 .fcreate{width:100%;display:flex;flex-direction:column;align-items:center;gap:2px}.fcreate small{font:800 12px var(--body);opacity:.85}
 .finv{display:flex;align-items:center;gap:10px;padding:10px 12px;margin:2px 0 12px;border-radius:18px;background:linear-gradient(160deg,#fff1c7,#ffe0ec);box-shadow:0 3px 0 #f1cfa0}
 .finv .fe{font-size:28px}.finv .ft{flex:1;min-width:0}.finv b{display:block;font-size:15px}.finv small{font-weight:800;color:var(--ink-2);letter-spacing:.04em}
@@ -160,6 +161,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .shead{display:flex;align-items:center;justify-content:space-between}
 .shead h2{font:800 26px var(--display);color:var(--ink);line-height:1}
 .x{width:36px;height:36px;border-radius:50%;background:var(--card-2);font-weight:800;color:var(--ink-2)}
+.bk{display:inline-flex;align-items:center;gap:4px;height:38px;padding:0 14px 0 8px;border-radius:999px;background:var(--card-2);color:var(--ink);font:800 14px var(--body, inherit);flex:0 0 auto}
+.bk svg{width:20px;height:20px}.bk.sm{height:32px;padding:0 10px 0 6px;font-size:12.5px}.bk.sm svg{width:17px;height:17px}
+.bk:active{transform:scale(.96)}
+.shead{gap:10px;justify-content:flex-start}.shead h2{flex:1;min-width:0}
+html.mt .bk{background:var(--s3);color:var(--tx)}
+
 @media (orientation:portrait){ .logo{top:calc(118px + var(--safe-t))} }
 .lvl{cursor:pointer}
 .tabs button{position:relative}
@@ -661,12 +668,12 @@ html.mt .srow.col .seg{background:var(--bg)}
 <div class="plabels" id="plabels"></div>
 <button class="sbtn" id="sbtn" aria-label="Sohbet ve arkadaşlar"><svg class="ic"><use href="#i-chat"/></svg><b class="sbadge hidden" id="sbadge">0</b></button>
 <button class="sbtn dbtn" id="dbtn" aria-label="Dans" aria-expanded="false"><svg class="ic"><use href="#i-music"/></svg></button>
-<div class="dpanel hidden" id="dpanel" role="dialog" aria-label="Danslar"><div class="dph"><b data-i="dTitle">Danslar</b><span class="dst" id="dstars"></span><button class="x" id="dclose" aria-label="Kapat">✕</button></div><div class="dlist" id="dlist"></div><small class="dnote" data-i="dNote">Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür.</small></div>
+<div class="dpanel hidden" id="dpanel" role="dialog" aria-label="Danslar"><div class="dph"><b data-i="dTitle">Danslar</b><span class="dst" id="dstars"></span><button class="bk sm" id="dclose" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button></div><div class="dlist" id="dlist"></div><small class="dnote" data-i="dNote">Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür.</small></div>
 <aside class="side" id="side" aria-label="Sohbet ve arkadaşlar">
-  <div class="shd"><div class="seg" id="stabs"><button type="button" data-st="chat" aria-pressed="true"><span data-i="cTab">Sohbet</span></button><button type="button" data-st="fr" aria-pressed="false"><span data-i="fList">Arkadaşların</span></button></div><button class="x" id="sclose" aria-label="Kapat">✕</button></div>
+  <div class="shd"><div class="seg" id="stabs"><button type="button" data-st="chat" aria-pressed="true"><span data-i="cTab">Sohbet</span></button><button type="button" data-st="fr" aria-pressed="false"><span data-i="fList">Arkadaşların</span></button></div><button class="bk sm" id="sclose" aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button></div>
   <div class="spane" id="spchat">
     <div class="clog" id="clog"></div>
-    <div class="cempty" id="cempty"><p data-i="cNoParty">Parti sohbeti, bir partiye girince burada açılır.</p><button class="btn fcreate" id="cmk">👑 <span data-i="fCreate">Parti kur</span></button></div>
+    <div class="cempty" id="cempty"><p data-i="cNoParty">Parti sohbeti, bir partiye girince burada açılır.</p><button class="btn fcreate" id="cmk"><span data-i="fCall">Arkadaşını çağır</span></button></div>
     <form class="cform hidden" id="cform" autocomplete="off"><input class="tin" id="cin" maxlength="120" data-ph="cPh" placeholder="Mesaj yaz…" enterkeyhint="send"><button class="pbtn" aria-label="Gönder">➤</button></form>
     <small class="cnote" data-i="cNote">İsme dokun: sessize al. Kaba sözler otomatik gizlenir.</small>
   </div>
@@ -703,7 +710,7 @@ html.mt .srow.col .seg{background:var(--bg)}
   </nav>
 </div>
 <div class="sheetwrap hidden" id="closet"><div class="sheet">
-  <div class="shead"><h2 data-i="closet">Dolap</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 data-i="closet">Dolap</h2></div>
   <div class="field"><label for="nm" data-i="name">Adın</label><input id="nm" class="name" maxlength="14" autocomplete="off" spellcheck="false"></div>
   <div><span class="rowlabel" data-i="char">Karakter</span><div class="chars" id="chars"></div></div>
   <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
@@ -713,7 +720,7 @@ html.mt .srow.col .seg{background:var(--bg)}
   <div><span class="rowlabel" data-i="ride">Araç</span><div class="picks" id="rides"></div></div>
 </div></div>
 <div class="sheetwrap hidden" id="settings"><div class="sheet">
-  <div class="shead"><h2 data-i="settings">Ayarlar</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 data-i="settings">Ayarlar</h2></div>
   <section class="sset"><span class="rowlabel" data-i="myIdL">Oyuncu ID'n</span>
     <button class="srow idrow" id="myid2"><span class="sl">🪪 <b class="pidv">······</b></span><small data-i="myIdS">Arkadaşların bununla seni ekler · dokun, kopyala</small></button></section>
   <section class="sset"><span class="rowlabel" data-i="sTheme">Tema</span><div class="themes" id="themes"></div><small class="shint" data-i="sThemeS">Menü ve oyun içi görünüm birlikte değişir.</small></section>
@@ -756,18 +763,18 @@ html.mt .srow.col .seg{background:var(--bg)}
   <p class="sver">Pofuduk Arena · v3</p>
 </div></div>
 <div class="sheetwrap hidden" id="map"><div class="sheet wide">
-  <div class="shead"><h2 data-i="islands">Pofuduk Adaları</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 data-i="islands">Pofuduk Adaları</h2></div>
   <div class="lvcard"><span class="lvn big" id="mlvn">1</span><div><b id="mlvt"></b><i class="bar"><em id="mlvbar"></em></i><small id="mlvs"></small></div></div>
   <div class="worlds" id="worlds"></div>
   <p class="whint" data-i="whint">Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.</p>
 </div></div>
 <div class="sheetwrap hidden" id="quests"><div class="sheet">
-  <div class="shead"><h2 data-i="quests">Görevler</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 data-i="quests">Görevler</h2></div>
   <p class="whint" data-i="qhint">Her gün yeni görevler. Tamamla, yıldızları topla!</p>
   <div class="qlist" id="qlist"></div>
 </div></div>
 <div class="sheetwrap hidden" id="shop"><div class="sheet">
-  <div class="shead"><h2 data-i="shop">Mağaza</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 data-i="shop">Mağaza</h2></div>
   <button class="offer free" id="adfree"><span class="oi">📺</span><span class="ob"><b data-i="freeStars">Ücretsiz yıldız</b><small id="adleft"></small></span><span class="op">+3 ⭐</span></button>
   <div class="ogrid">
     <button class="offer" data-buy="stars50"><span class="oi">👛</span><span class="ob"><b data-i="pack1">Yıldız Kesesi</b><small>50 ⭐</small></span><span class="op">₺29,99</span></button>
@@ -779,7 +786,7 @@ html.mt .srow.col .seg{background:var(--bg)}
 </div></div>
 <div class="adov hidden" id="adov"><div class="adbox"><div class="adtag">AD · <span data-i="adDemo">deneme reklamı</span></div><div class="adart">🍭☁️🐾</div><b data-i="adTitle">Pofuduk Adaları seni bekliyor!</b><div class="adcd" id="adcd">5</div></div></div>
 <div class="sheetwrap hidden" id="playsheet"><div class="sheet wide gpick">
-  <div class="shead"><h2 data-i="pickT">Oyun seç</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 data-i="pickT">Oyun seç</h2></div>
   <p class="gphint" id="gphint" data-i="pickS">Bir oyuna dokun, seçilsin. Sonra Oyna'ya bas.</p>
   <div class="gsec"><span class="rowlabel" data-i="m_island">Ada Kapışması</span><div class="ggrid" data-cat="isl"></div><div class="isltag"><span data-i="islTag">22 kişilik dev ada · tüy yavru trenini büyüt</span> <span id="islbest"></span></div></div>
   <div class="gsec"><span class="rowlabel" data-i="minis">Mini oyunlar</span><div class="ggrid" data-cat="mini"></div>
@@ -787,15 +794,11 @@ html.mt .srow.col .seg{background:var(--bg)}
   <div class="gsec"><span class="rowlabel" data-i="gOther">Diğer oyunlar</span><div class="ggrid" data-cat="other"></div></div>
 </div></div>
 <div class="sheetwrap hidden" id="friendsheet"><div class="sheet">
-  <div class="shead fhero"><span class="fhi"><svg class="ic"><use href="#i-users"/></svg></span><h2><span data-i="fTitle">Arkadaşla oyna</span><small data-i="fHero">Parti kur, oyunu seç, birlikte girin</small></h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead fhero"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><span class="fhi"><svg class="ic"><use href="#i-users"/></svg></span><h2><span data-i="fTitle">Arkadaşla oyna</span><small data-i="fHero">Parti kur, oyunu seç, birlikte girin</small></h2></div>
   <div class="finv hidden" id="finv"><span class="fe">🎉</span><span class="ft"><b data-i="fInvited">Seni oyuna çağırdılar!</b><small><span data-i="room">Oda</span> <span id="finvc"></span></small></span><button class="btn fgo" id="finvgo" data-i="fEnter">Odaya gir</button></div>
   <div id="fnoparty">
-    <ol class="fsteps">
-      <li><i>1</i><span data-i="fS1">Parti kur</span></li>
-      <li><i>2</i><span data-i="fS2">Arkadaşlarını link ya da ID ile çağır</span></li>
-      <li><i>3</i><span data-i="fS3">Oyunu sen seç, hep birlikte girin</span></li>
-    </ol>
-    <button class="btn fcreate" id="pcreate"><span><svg class="ic"><use href="#i-crown"/></svg> <span data-i="fCreate">Parti kur</span></span><small data-i="fCreateS">Ana menüde toplanın · en fazla 10 kişi</small></button>
+    <p class="fsimple" data-i="fSimple">Linki arkadaşına gönder. Dokununca senin yanına gelir, sonra oyunu seçip birlikte girersiniz.</p>
+    <button class="btn fcreate" id="pcreate"><span><svg class="ic"><use href="#i-plus"/></svg> <span data-i="fCall">Arkadaşını çağır</span></span><small data-i="fCallS">WhatsApp ya da link ile · en fazla 10 kişi</small></button>
   </div>
   <div class="pcard hidden" id="pcard">
     <div class="pchead"><span><small data-i="pCode">Parti kodu</small><b id="pccode">ABCD</b></span><span class="pcn" id="pcn">1/10</span></div>
@@ -815,7 +818,7 @@ html.mt .srow.col .seg{background:var(--bg)}
   </div>
 </div></div>
 <div class="sheetwrap hidden" id="invite" style="z-index:40;place-items:center"><div class="sheet invc">
-  <div class="shead"><h2 id="ititle" data-i="iTitle">Arkadaşlarını çağır</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 id="ititle" data-i="iTitle">Arkadaşlarını çağır</h2></div>
   <p class="ihint" id="ihint" data-i="iHint">Bu linki gönder. Dokunan direkt bu odaya gelir.</p>
   <div class="icode"><small id="icodel" data-i="iCode">Oda kodu</small><b id="icode">ABCD</b></div>
   <div class="ibtns">
@@ -872,13 +875,13 @@ const reduceMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const lerp = (a, b, t) => a + (b - a) * t;
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;   // sunucudakiyle aynı formül
-const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 40;   // R_ISL: Ada Kapışması'nın dev adası
+const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 66;   // R_ISL: Ada Kapışması'nın dev adasının en büyük hali (asıl boyu sunucudan gelir)
 
 /* =============================================================
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { pu_gift:'Hediye kutusu', pus_gift:'Kutu patladı, etrafa yem saçıldı! Hızlı topla', giftL:'Patlar, etrafa bol yem saçar', giftF:'🎁 {a} hediye kutusunu patlattı!', giftIn:'🎁 Adaya bir hediye kutusu düştü!', dTitle:'Danslar', dNote:'Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür. Karakterine dokununca da dans eder.', dLv:'Bu dans {n}. seviyede açılır', dNeed:'{n} ⭐ daha lazım', dGot:'{a} dansı senin! 💃', sTheme:'Tema', sThemeS:'Menü ve oyun içi görünüm birlikte değişir.', gSel:'Seçili oyun', gSelYou:'Partinin oyunu · sen seçiyorsun', gSelLead:'Lider seçti', gChange:'Değiştir', gSee:'Gör', gSolo:'Tek kişilik, partide oynanmaz', gOther:'Diğer oyunlar', pickT:'Oyun seç', pickS:'Bir oyuna dokun, seçilsin. Sonra Oyna\'ya bas.', mixIn:'Karışık\'ta gelenler', fShort:'Arkadaşlar', fHero:'Parti kur, oyunu seç, birlikte girin', fCodeL:'Kodla katıl', gs_timed:'10 dk · zehirli sis · sona kalan kazanır', gs_endless:'Süre yok, rahat oyna', gs_online:'Gerçek oyuncularla dev ada', gs_war:'Sıra tabanlı atış · 2-4 kişi', gs_zen:'Rahatlatıcı meyve kesme', cTab:'Sohbet', cNoParty:'Parti sohbeti, bir partiye girince burada açılır.', cPh:'Mesaj yaz…', cNote:'İsme dokun: sessize al. Kaba sözler otomatik gizlenir.', cFirst:'İlk mesajı sen yaz 👋', cSlow:'Biraz yavaş, çok hızlı yazıyorsun', cMuted:'{a} sessize alındı', cUnmuted:'{a} artık duyuluyor', fAddBy:'ID ile arkadaş ekle', pu_life:'Ekstra can', pus_life:'Elenirsen bir kez daha doğarsın', lifeL:'1 kez geri doğ', gasL:'Zehirli sis: kalan 7:00\'de gelir, 4:00\'te durur. Dışında kalan erir.', gasGo:'Zehirli sis geliyor!', gasSub:'Sis 3 dakika boyunca daralacak. Dışında kalanın treni erir, merkeze yakın kal!', gasOut:'☠️ Zehirli sistesin! Merkeze dön', gasF:'{a} zehirli siste eridi', gasDead:'Siste eridin ☠️', lifeUsed:'Ekstra canın kullanıldı', lifeUsedS:'Bir kez daha doğuyorsun, dikkatli ol!', lifeF:'{a} ekstra canıyla geri döndü ❤️', norespSub2:'Artık yeniden doğma yok. Yerdeki ❤️ ekstra canı kapan, sona kalan kazanır!', party:'Parti', pCode:'Parti kodu', pInvite:'Davet et (link)', pLeave:'Partiden ayrıl', pJoin:'Katıl', fList:'Arkadaşların', myId:'Senin ID\'n', myIdL:'Oyuncu ID\'n', myIdS:'Arkadaşların seni bununla ekler · dokun, kopyala', fAddPh:'Arkadaşının ID\'si', fAdd:'Ekle', fEmpty:'Henüz arkadaşın yok. Arkadaşından ID\'sini iste, yukarıya yazıp ekle.', fInvite:'Davet et', fOnline:'Çevrimiçi', fOffline:'Çevrimdışı', fPlaying:'Oyunda', fInParty:'Partide', fAdded:'{a} arkadaşlarına eklendi 👫', fAddedOff:'ID kaydedildi. Arkadaşın çevrimiçi olunca adı görünür.', fYouT:'{a} seni arkadaş ekledi', fYouS:'Sen de onu ekle, birbirinizi görün', fBack:'Ekle', fBadId:'ID 6 harf/rakam olmalı', fSelf:'Bu senin kendi ID\'n 🙂', fHave:'Bu arkadaş zaten listende', pInvT:'{a} seni partisine çağırıyor', iInvT:'{a} seni odasına çağırıyor', pInvS:'Birlikte oynayalım!', pSent:'Davet gönderildi 📨', pOff:'Arkadaşın şu an çevrimdışı', pKicked:'Partiden çıkarıldın', pLeft:'Partiden ayrıldın', pMade:'Parti kuruldu 👑 Şimdi arkadaşlarını çağır', pIn:'Partiye katıldın 🎉', pFull:'Parti dolu (10 kişi)', pGone:'Bu parti artık yok', pWaitLead:'👑 Oyunu parti lideri seçip başlatacak', pWar4:'Pati Savaşı en fazla 4 kişiyle oynanır', pLeader:'lider', pHintL:'Oyna\'ya bas ve oyunu seç, partideki herkes seninle birlikte girer.', pHintM:'👑 {a} oyunu seçip başlatacak, sen burada bekle.', pTitle:'Partiye çağır', pHintI:'Linki gönder ya da kodu söyle. Gelen herkes ana menüde senin partine katılır.', pOk:'Tamam', pMsg:'Pofuduk\'ta partime gel! 🐾 Parti kodu: {c}. Katılmak için dokun:', idCopied:'ID kopyalandı 📋', fTitle:'Arkadaşla oyna', fInvited:'Seni oyuna çağırdılar!', fEnter:'Odaya gir', fS1:'Parti kur', fS2:'Arkadaşlarını link ya da ID ile çağır', fS3:'Oyunu sen seç, hep birlikte girin', fCreate:'Parti kur', fCreateS:'Ana menüde toplanın · en fazla 10 kişi', fOr:'arkadaşının parti ya da oda kodu varsa', fRow:'Oda kur, linki gönder, birlikte oynayın', iTitle:'Arkadaşlarını çağır', iHint:'Linki gönder ya da kodu söyle. Arkadaşın "Arkadaşla oyna" kısmına kodu yazıp bu odaya gelir.', iCode:'Oda kodu', iWa:'WhatsApp ile gönder', iCopy:'Linki kopyala', iShare:'Paylaş', iGame:'Oynanacak oyunu seç', iOk:'Tamam, oyuna dön', iMsg:'Pofuduk\'ta benimle oyna! 🐾 Oda kodu: {c}. Gelmek için dokun:', settings:'Ayarlar', sAcct:'Hesap', sSound:'Ses', sSfx:'Efektler', sMusic:'Müzik', sVib:'Titreşim', sGfx:'Görüntü', sQual:'Grafik kalitesi', qAuto:'Otomatik', qLow:'Düşük', qMid:'Orta', qHigh:'Yüksek', qHint:'Otomatik: oyun takılırsa kaliteyi kendisi düşürür.', sShake:'Ekran sarsıntısı', sFps:'FPS göster', sLang:'Dil', eOr:'veya e-posta ile', eIn:'Giriş yap', eUp:'Hesap aç', eMail:'E-posta adresin', ePw:'Şifre (en az 6)', eNewPw:'Yeni şifre (en az 6)', eSave:'Kaydet', eForgot:'Şifremi unuttum', eSetPw:'🔑 Şifre belirle', eChgPw:'🔑 Şifreyi değiştir', eBadMail:'E-posta adresi doğru görünmüyor', eNeedMail:'Önce e-posta adresini yaz', eWeak:'Şifre en az 6 karakter olmalı', eInUse:'Bu e-postayla hesap var, Giriş yap\'ı dene', eWrong:'E-posta ya da şifre yanlış', eMany:'Çok fazla deneme, biraz bekle', eOff:'E-posta girişi henüz açılmadı', eRecent:'Güvenlik için çıkış yapıp tekrar gir, sonra dene', eSent:'Şifre yenileme bağlantısı e-postana gönderildi 📬', ePwOk:'Şifren kaydedildi 🔑', shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { goBack:'Geri', fSimple:'Linki arkadaşına gönder. Dokununca senin yanına gelir, sonra oyunu seçip birlikte girersiniz.', fCall:'Arkadaşını çağır', fCallS:'WhatsApp ya da link ile · en fazla 10 kişi', devOn:'🛠️ Geliştirici modu açık: her şey kilitsiz', devTag:'Geliştirici', pu_gift:'Hediye kutusu', pus_gift:'Kutu patladı, etrafa yem saçıldı! Hızlı topla', giftL:'Patlar, etrafa bol yem saçar', giftF:'🎁 {a} hediye kutusunu patlattı!', giftIn:'🎁 Adaya bir hediye kutusu düştü!', dTitle:'Danslar', dNote:'Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür. Karakterine dokununca da dans eder.', dLv:'Bu dans {n}. seviyede açılır', dNeed:'{n} ⭐ daha lazım', dGot:'{a} dansı senin! 💃', sTheme:'Tema', sThemeS:'Menü ve oyun içi görünüm birlikte değişir.', gSel:'Seçili oyun', gSelYou:'Partinin oyunu · sen seçiyorsun', gSelLead:'Lider seçti', gChange:'Değiştir', gSee:'Gör', gSolo:'Tek kişilik, partide oynanmaz', gOther:'Diğer oyunlar', pickT:'Oyun seç', pickS:'Bir oyuna dokun, seçilsin. Sonra Oyna\'ya bas.', mixIn:'Karışık\'ta gelenler', fShort:'Arkadaşlar', fHero:'Arkadaşını çağır, oyunu seç, birlikte girin', fCodeL:'Kodla katıl', gs_timed:'10 dk · zehirli sis · sona kalan kazanır', gs_endless:'Süre yok, rahat oyna', gs_online:'Gerçek oyuncularla dev ada', gs_war:'Sıra tabanlı atış · 2-4 kişi', gs_zen:'Rahatlatıcı meyve kesme', cTab:'Sohbet', cNoParty:'Parti sohbeti, bir partiye girince burada açılır.', cPh:'Mesaj yaz…', cNote:'İsme dokun: sessize al. Kaba sözler otomatik gizlenir.', cFirst:'İlk mesajı sen yaz 👋', cSlow:'Biraz yavaş, çok hızlı yazıyorsun', cMuted:'{a} sessize alındı', cUnmuted:'{a} artık duyuluyor', fAddBy:'ID ile arkadaş ekle', pu_life:'Ekstra can', pus_life:'Elenirsen bir kez daha doğarsın', lifeL:'1 kez geri doğ', gasL:'Zehirli sis: kalan 7:00\'de gelir, 4:00\'te durur. Dışında kalan erir.', gasGo:'Zehirli sis geliyor!', gasSub:'Sis 3 dakika boyunca daralacak. Dışında kalanın treni erir, merkeze yakın kal!', gasOut:'☠️ Zehirli sistesin! Merkeze dön', gasF:'{a} zehirli siste eridi', gasDead:'Siste eridin ☠️', lifeUsed:'Ekstra canın kullanıldı', lifeUsedS:'Bir kez daha doğuyorsun, dikkatli ol!', lifeF:'{a} ekstra canıyla geri döndü ❤️', norespSub2:'Artık yeniden doğma yok. Yerdeki ❤️ ekstra canı kapan, sona kalan kazanır!', party:'Parti', pCode:'Parti kodu', pInvite:'Davet et (link)', pLeave:'Partiden ayrıl', pJoin:'Katıl', fList:'Arkadaşların', myId:'Senin ID\'n', myIdL:'Oyuncu ID\'n', myIdS:'Arkadaşların seni bununla ekler · dokun, kopyala', fAddPh:'Arkadaşının ID\'si', fAdd:'Ekle', fEmpty:'Henüz arkadaşın yok. Arkadaşından ID\'sini iste, yukarıya yazıp ekle.', fInvite:'Davet et', fOnline:'Çevrimiçi', fOffline:'Çevrimdışı', fPlaying:'Oyunda', fInParty:'Partide', fAdded:'{a} arkadaşlarına eklendi 👫', fAddedOff:'ID kaydedildi. Arkadaşın çevrimiçi olunca adı görünür.', fYouT:'{a} seni arkadaş ekledi', fYouS:'Sen de onu ekle, birbirinizi görün', fBack:'Ekle', fBadId:'ID 6 harf/rakam olmalı', fSelf:'Bu senin kendi ID\'n 🙂', fHave:'Bu arkadaş zaten listende', pInvT:'{a} seni partisine çağırıyor', iInvT:'{a} seni odasına çağırıyor', pInvS:'Birlikte oynayalım!', pSent:'Davet gönderildi 📨', pOff:'Arkadaşın şu an çevrimdışı', pKicked:'Partiden çıkarıldın', pLeft:'Partiden ayrıldın', pMade:'Parti kuruldu 👑', pIn:'Partiye katıldın 🎉', pFull:'Parti dolu (10 kişi)', pGone:'Bu parti artık yok', pWaitLead:'👑 Oyunu parti lideri seçip başlatacak', pWar4:'Pati Savaşı en fazla 4 kişiyle oynanır', pLeader:'lider', pHintL:'Oyna\'ya bas ve oyunu seç, partideki herkes seninle birlikte girer.', pHintM:'👑 {a} oyunu seçip başlatacak, sen burada bekle.', pTitle:'Partiye çağır', pHintI:'Linki gönder ya da kodu söyle. Gelen herkes ana menüde senin partine katılır.', pOk:'Tamam', pMsg:'Pofuduk\'ta partime gel! 🐾 Parti kodu: {c}. Katılmak için dokun:', idCopied:'ID kopyalandı 📋', fTitle:'Arkadaşla oyna', fInvited:'Seni oyuna çağırdılar!', fEnter:'Odaya gir', fS1:'Parti kur', fS2:'Arkadaşlarını link ya da ID ile çağır', fS3:'Oyunu sen seç, hep birlikte girin', fCreate:'Parti kur', fCreateS:'Ana menüde toplanın · en fazla 10 kişi', fOr:'arkadaşının parti ya da oda kodu varsa', fRow:'Oda kur, linki gönder, birlikte oynayın', iTitle:'Arkadaşlarını çağır', iHint:'Linki gönder ya da kodu söyle. Arkadaşın "Arkadaşla oyna" kısmına kodu yazıp bu odaya gelir.', iCode:'Oda kodu', iWa:'WhatsApp ile gönder', iCopy:'Linki kopyala', iShare:'Paylaş', iGame:'Oynanacak oyunu seç', iOk:'Tamam, oyuna dön', iMsg:'Pofuduk\'ta benimle oyna! 🐾 Oda kodu: {c}. Gelmek için dokun:', settings:'Ayarlar', sAcct:'Hesap', sSound:'Ses', sSfx:'Efektler', sMusic:'Müzik', sVib:'Titreşim', sGfx:'Görüntü', sQual:'Grafik kalitesi', qAuto:'Otomatik', qLow:'Düşük', qMid:'Orta', qHigh:'Yüksek', qHint:'Otomatik: oyun takılırsa kaliteyi kendisi düşürür.', sShake:'Ekran sarsıntısı', sFps:'FPS göster', sLang:'Dil', eOr:'veya e-posta ile', eIn:'Giriş yap', eUp:'Hesap aç', eMail:'E-posta adresin', ePw:'Şifre (en az 6)', eNewPw:'Yeni şifre (en az 6)', eSave:'Kaydet', eForgot:'Şifremi unuttum', eSetPw:'🔑 Şifre belirle', eChgPw:'🔑 Şifreyi değiştir', eBadMail:'E-posta adresi doğru görünmüyor', eNeedMail:'Önce e-posta adresini yaz', eWeak:'Şifre en az 6 karakter olmalı', eInUse:'Bu e-postayla hesap var, Giriş yap\'ı dene', eWrong:'E-posta ya da şifre yanlış', eMany:'Çok fazla deneme, biraz bekle', eOff:'E-posta girişi henüz açılmadı', eRecent:'Güvenlik için çıkış yapıp tekrar gir, sonra dene', eSent:'Şifre yenileme bağlantısı e-postana gönderildi 📬', ePwOk:'Şifren kaydedildi 🔑', shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'patlatma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte patlatma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} patlatma 🔥', sec:'sn', feastL:'Şeker yağmuru: haritada ⭐ çıkınca oraya koş!', emoL:'Emoji tuşuyla (ya da 1-6) tepki at', islKick:'Dev ada', bestRec:' · 🏆 Rekorun: {n}', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -898,7 +901,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { pu_gift:'Gift box', pus_gift:'It burst, food everywhere! Grab it fast', giftL:'Bursts and scatters lots of food', giftF:'🎁 {a} popped the gift box!', giftIn:'🎁 A gift box landed on the island!', dTitle:'Dances', dNote:'New dances unlock as you level up, buy them with stars. Your party sees you dance. Tap your character to dance too.', dLv:'Unlocks at level {n}', dNeed:'You need {n} more ⭐', dGot:'{a} is yours! 💃', sTheme:'Theme', sThemeS:'Changes the menus and the in-game look together.', gSel:'Selected game', gSelYou:'Party game · you pick', gSelLead:'Leader picked', gChange:'Change', gSee:'View', gSolo:'Single player, not for parties', gOther:'More games', pickT:'Pick a game', pickS:'Tap a game to select it. Then hit Play.', mixIn:'In the Mixed rotation', fShort:'Friends', fHero:'Make a party, pick a game, jump in together', fCodeL:'Join with a code', gs_timed:'10 min · toxic fog · last one standing', gs_endless:'No timer, play at your pace', gs_online:'Giant island with real players', gs_war:'Turn-based shooting · 2-4 players', gs_zen:'Relaxing fruit slicing', cTab:'Chat', cNoParty:'Party chat opens here once you are in a party.', cPh:'Type a message…', cNote:'Tap a name to mute. Rude words are hidden automatically.', cFirst:'Say hi first 👋', cSlow:'Slow down a little', cMuted:'{a} muted', cUnmuted:'{a} unmuted', fAddBy:'Add a friend by ID', pu_life:'Extra life', pus_life:'If you get knocked out, you respawn once', lifeL:'Respawn once', gasL:'Toxic fog: arrives at 7:00 left, stops at 4:00. Outside it you melt.', gasGo:'Toxic fog incoming!', gasSub:'The fog closes in for 3 minutes. Outside it your train melts, stay near the center!', gasOut:'☠️ You are in the toxic fog! Head to the center', gasF:'{a} melted in the toxic fog', gasDead:'You melted in the fog ☠️', lifeUsed:'Extra life used', lifeUsedS:'You get one more go, be careful!', lifeF:'{a} came back with an extra life ❤️', norespSub2:'No more respawns. Grab a ❤️ extra life from the ground, last one standing wins!', party:'Party', pCode:'Party code', pInvite:'Invite (link)', pLeave:'Leave party', pJoin:'Join', fList:'Your friends', myId:'Your ID', myIdL:'Your player ID', myIdS:'Friends add you with this · tap to copy', fAddPh:'Friend\'s ID', fAdd:'Add', fEmpty:'No friends yet. Ask a friend for their ID and add it above.', fInvite:'Invite', fOnline:'Online', fOffline:'Offline', fPlaying:'Playing', fInParty:'In party', fAdded:'{a} added to friends 👫', fAddedOff:'ID saved. Their name shows up when they come online.', fYouT:'{a} added you as a friend', fYouS:'Add them back to see each other', fBack:'Add', fBadId:'An ID is 6 letters/digits', fSelf:'That is your own ID 🙂', fHave:'Already in your list', pInvT:'{a} invites you to their party', iInvT:'{a} invites you to their room', pInvS:'Let\'s play together!', pSent:'Invite sent 📨', pOff:'Your friend is offline right now', pKicked:'You were removed from the party', pLeft:'You left the party', pMade:'Party created 👑 Now invite your friends', pIn:'You joined the party 🎉', pFull:'Party is full (10 players)', pGone:'This party no longer exists', pWaitLead:'👑 The party leader picks and starts the game', pWar4:'Paw Battle is for up to 4 players', pLeader:'leader', pHintL:'Tap Play and pick a game, everyone in the party joins with you.', pHintM:'👑 {a} will pick and start the game, wait here.', pTitle:'Invite to party', pHintI:'Send the link or tell them the code. Everyone who joins lands in your party on the main menu.', pOk:'OK', pMsg:'Join my Pofuduk party! 🐾 Party code: {c}. Tap to join:', idCopied:'ID copied 📋', fTitle:'Play with friends', fInvited:'You are invited to play!', fEnter:'Join room', fS1:'Create a party', fS2:'Invite friends by link or ID', fS3:'You pick the game, everyone joins together', fCreate:'Create a party', fCreateS:'Gather on the main menu · up to 10 players', fOr:'got a party or room code?', fRow:'Create a room, send the link, play together', iTitle:'Invite your friends', iHint:'Send the link or tell them the code. They type it in "Play with friends" to join this room.', iCode:'Room code', iWa:'Send on WhatsApp', iCopy:'Copy link', iShare:'Share', iGame:'Pick the game to play', iOk:'OK, back to the game', iMsg:'Play Pofuduk with me! 🐾 Room code: {c}. Tap to join:', settings:'Settings', sAcct:'Account', sSound:'Sound', sSfx:'Effects', sMusic:'Music', sVib:'Vibration', sGfx:'Display', sQual:'Graphics quality', qAuto:'Auto', qLow:'Low', qMid:'Medium', qHigh:'High', qHint:'Auto: lowers quality by itself if the game stutters.', sShake:'Screen shake', sFps:'Show FPS', sLang:'Language', eOr:'or with email', eIn:'Sign in', eUp:'Create account', eMail:'Your email', ePw:'Password (6+ characters)', eNewPw:'New password (6+ characters)', eSave:'Save', eForgot:'Forgot password', eSetPw:'🔑 Set a password', eChgPw:'🔑 Change password', eBadMail:'That email does not look right', eNeedMail:'Type your email first', eWeak:'Password needs at least 6 characters', eInUse:'An account exists for this email, try Sign in', eWrong:'Wrong email or password', eMany:'Too many tries, wait a bit', eOff:'Email sign-in is not enabled yet', eRecent:'For safety, sign out and back in, then try again', eSent:'Password reset link sent to your email 📬', ePwOk:'Password saved 🔑', shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { goBack:'Back', fSimple:'Send the link to a friend. One tap and they join you, then you pick a game and go in together.', fCall:'Invite a friend', fCallS:'By WhatsApp or link · up to 10 players', devOn:'🛠️ Developer mode on: everything unlocked', devTag:'Developer', pu_gift:'Gift box', pus_gift:'It burst, food everywhere! Grab it fast', giftL:'Bursts and scatters lots of food', giftF:'🎁 {a} popped the gift box!', giftIn:'🎁 A gift box landed on the island!', dTitle:'Dances', dNote:'New dances unlock as you level up, buy them with stars. Your party sees you dance. Tap your character to dance too.', dLv:'Unlocks at level {n}', dNeed:'You need {n} more ⭐', dGot:'{a} is yours! 💃', sTheme:'Theme', sThemeS:'Changes the menus and the in-game look together.', gSel:'Selected game', gSelYou:'Party game · you pick', gSelLead:'Leader picked', gChange:'Change', gSee:'View', gSolo:'Single player, not for parties', gOther:'More games', pickT:'Pick a game', pickS:'Tap a game to select it. Then hit Play.', mixIn:'In the Mixed rotation', fShort:'Friends', fHero:'Invite friends, pick a game, jump in together', fCodeL:'Join with a code', gs_timed:'10 min · toxic fog · last one standing', gs_endless:'No timer, play at your pace', gs_online:'Giant island with real players', gs_war:'Turn-based shooting · 2-4 players', gs_zen:'Relaxing fruit slicing', cTab:'Chat', cNoParty:'Party chat opens here once you are in a party.', cPh:'Type a message…', cNote:'Tap a name to mute. Rude words are hidden automatically.', cFirst:'Say hi first 👋', cSlow:'Slow down a little', cMuted:'{a} muted', cUnmuted:'{a} unmuted', fAddBy:'Add a friend by ID', pu_life:'Extra life', pus_life:'If you get knocked out, you respawn once', lifeL:'Respawn once', gasL:'Toxic fog: arrives at 7:00 left, stops at 4:00. Outside it you melt.', gasGo:'Toxic fog incoming!', gasSub:'The fog closes in for 3 minutes. Outside it your train melts, stay near the center!', gasOut:'☠️ You are in the toxic fog! Head to the center', gasF:'{a} melted in the toxic fog', gasDead:'You melted in the fog ☠️', lifeUsed:'Extra life used', lifeUsedS:'You get one more go, be careful!', lifeF:'{a} came back with an extra life ❤️', norespSub2:'No more respawns. Grab a ❤️ extra life from the ground, last one standing wins!', party:'Party', pCode:'Party code', pInvite:'Invite (link)', pLeave:'Leave party', pJoin:'Join', fList:'Your friends', myId:'Your ID', myIdL:'Your player ID', myIdS:'Friends add you with this · tap to copy', fAddPh:'Friend\'s ID', fAdd:'Add', fEmpty:'No friends yet. Ask a friend for their ID and add it above.', fInvite:'Invite', fOnline:'Online', fOffline:'Offline', fPlaying:'Playing', fInParty:'In party', fAdded:'{a} added to friends 👫', fAddedOff:'ID saved. Their name shows up when they come online.', fYouT:'{a} added you as a friend', fYouS:'Add them back to see each other', fBack:'Add', fBadId:'An ID is 6 letters/digits', fSelf:'That is your own ID 🙂', fHave:'Already in your list', pInvT:'{a} invites you to their party', iInvT:'{a} invites you to their room', pInvS:'Let\'s play together!', pSent:'Invite sent 📨', pOff:'Your friend is offline right now', pKicked:'You were removed from the party', pLeft:'You left the party', pMade:'Party created 👑 Now invite your friends', pIn:'You joined the party 🎉', pFull:'Party is full (10 players)', pGone:'This party no longer exists', pWaitLead:'👑 The party leader picks and starts the game', pWar4:'Paw Battle is for up to 4 players', pLeader:'leader', pHintL:'Tap Play and pick a game, everyone in the party joins with you.', pHintM:'👑 {a} will pick and start the game, wait here.', pTitle:'Invite to party', pHintI:'Send the link or tell them the code. Everyone who joins lands in your party on the main menu.', pOk:'OK', pMsg:'Join my Pofuduk party! 🐾 Party code: {c}. Tap to join:', idCopied:'ID copied 📋', fTitle:'Play with friends', fInvited:'You are invited to play!', fEnter:'Join room', fS1:'Create a party', fS2:'Invite friends by link or ID', fS3:'You pick the game, everyone joins together', fCreate:'Create a party', fCreateS:'Gather on the main menu · up to 10 players', fOr:'got a party or room code?', fRow:'Create a room, send the link, play together', iTitle:'Invite your friends', iHint:'Send the link or tell them the code. They type it in "Play with friends" to join this room.', iCode:'Room code', iWa:'Send on WhatsApp', iCopy:'Copy link', iShare:'Share', iGame:'Pick the game to play', iOk:'OK, back to the game', iMsg:'Play Pofuduk with me! 🐾 Room code: {c}. Tap to join:', settings:'Settings', sAcct:'Account', sSound:'Sound', sSfx:'Effects', sMusic:'Music', sVib:'Vibration', sGfx:'Display', sQual:'Graphics quality', qAuto:'Auto', qLow:'Low', qMid:'Medium', qHigh:'High', qHint:'Auto: lowers quality by itself if the game stutters.', sShake:'Screen shake', sFps:'Show FPS', sLang:'Language', eOr:'or with email', eIn:'Sign in', eUp:'Create account', eMail:'Your email', ePw:'Password (6+ characters)', eNewPw:'New password (6+ characters)', eSave:'Save', eForgot:'Forgot password', eSetPw:'🔑 Set a password', eChgPw:'🔑 Change password', eBadMail:'That email does not look right', eNeedMail:'Type your email first', eWeak:'Password needs at least 6 characters', eInUse:'An account exists for this email, try Sign in', eWrong:'Wrong email or password', eMany:'Too many tries, wait a bit', eOff:'Email sign-in is not enabled yet', eRecent:'For safety, sign out and back in, then try again', eSent:'Password reset link sent to your email 📬', ePwOk:'Password saved 🔑', shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'pops', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double pop! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} pops 🔥', sec:'s', feastL:'Candy rain: when a ⭐ shows on the map, run there!', emoL:'React with the emoji button (or keys 1-6)', islKick:'Giant island', bestRec:' · 🏆 Your best: {n}', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -1020,7 +1023,8 @@ rock.rotation.x = PI; rock.position.y = -7.2; scene.add(rock);
 // Dev ada (Ada Kapışması): küçük adanın etrafına ikinci bir taş halkası. Sadece dev adada görünür.
 // Taşlar yerinde dururken hiç güncellenmez; sadece kenarda titreyen ya da düşen taşlar hesaplanır.
 const tilesO = [];
-for (let q = -31; q <= 31; q++) for (let r = -31; r <= 31; r++){
+const QN = Math.ceil(R_ISL / (HEX * 1.5)) + 1;
+for (let q = -QN; q <= QN; q++) for (let r = -QN * 2; r <= QN * 2; r++){
   const x = HEX * 1.5 * q, z = HEX * Math.sqrt(3) * (r + q / 2), d = Math.hypot(x, z);
   if (d >= R_START + 0.6 && d < R_ISL + 0.6) tilesO.push({ x, z, d, ring: Math.round(d / 2.5), fall: 0, vy: 0, rx: 0, rz: 0, y: 0, dirty: true });
 }
@@ -1050,6 +1054,9 @@ function updateOuter(dt, now){
   for (let i = 0; i < tilesO.length; i++){
     const tl = tilesO[i];
     if (!tl.base){ tl.base = bigCols[tl.ring % bigCols.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); }
+    // bu turun adasının dışındaki taşlar hiç görünmez (düşme animasyonu olmadan)
+    if (tl.d >= arenaR0 + .6){ if (tl.hid !== arenaR0){ dummy.scale.setScalar(0); dummy.position.set(tl.x, -80, tl.z); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); outerMesh.setMatrixAt(i, dummy.matrix); ch = true; tl.hid = arenaR0; } continue; }
+    if (tl.hid){ tl.hid = 0; tl.dirty = true; tl.fall = 0; tl.y = 0; tl.vy = 0; }
     if (!tl.fall && tl.d > arenaR + .55){ tl.fall = 1; tl.vy = -1 - Math.random() * 2; tl.rx = (Math.random() - .5) * 2; tl.rz = (Math.random() - .5) * 2; }
     const warn = !tl.fall && arenaR < arenaR0 - .05 && tl.d > arenaR - .9;
     if (!tl.dirty && !warn && !tl.warn && (!tl.fall || tl.y < -60)) continue;
@@ -1235,7 +1242,7 @@ function tailSegs(p){
   return segs;
 }
 // dev adada sadece ekrana yakın olanlar çizilir (kamera merkezine uzaklık)
-const viewR = () => arenaR0 > R_START + 1 ? 30 * camZoom : 1e9;
+const viewR = () => arenaR0 > R_START + 1 ? 40 * camZoom : 1e9;
 let camZoom = 1;
 function updateTails(now){
   let bi = 0, ei = 0;
@@ -1464,13 +1471,20 @@ const PRICE = {
   k: { pof: 0, robo: 0, dino: 10, shroom: 12, ghost: 15 },
 };
 Object.assign(PRICE.h, { headphones: 10, mohawk: 12, helmet: 14, tophat: 18 });
+// 2026-11-29 yeni kostümler
+Object.assign(PRICE.c, { '#2fd3c0': 6, '#e8395a': 8, '#b5835a': 8, '#3a3a48': 12 });
+Object.assign(PRICE.h, { beanie: 8, cat: 10, bunny: 10, bow: 6, party: 8, chef: 14, cowboy: 16, pirate: 18, wizard: 24, halo: 30 });
+Object.assign(PRICE.e, { heart: 10, glasses: 8, sparkle: 12, dizzy: 6 });
+Object.assign(PRICE.s, { candy: 25, chrome: 35, neon: 45, galaxy: 60 });
 let stars = store.get('stars', 0);
 // Test hediyesi: gizli linkle açılınca bu cihaza bir kez 1000 ⭐ eklenir (yıldızlar zaten sadece bu cihazda tutulur)
 { const q = new URLSearchParams(location.search);
   if (q.get('hediye') === 'pk7q2m' && !store.get('gift-pk7q2m', false)){ stars += 1000; store.set('stars', stars); store.set('gift-pk7q2m', true); setTimeout(() => toast('+1000 ⭐'), 800); }
   if (q.has('hediye')) history.replaceState(null, '', location.pathname); }
 const owned = new Set(store.get('owned', []));
-const has = (k, v) => PRICE[k][v] === 0 || owned.has(k + ':' + v);
+// Geliştirici hesabı: gizli kodla açılır, her şeyi deneyebilmek için bütün kilitleri kaldırır (hesapla buluta da kaydolur)
+const DEV = !!store.get('dev', false);
+const has = (k, v) => DEV || PRICE[k][v] === 0 || owned.has(k + ':' + v);
 // ---- Google ile hesap: bütün kayıtlar (yıldız, kostümler, seviye...) Firebase'de saklanır, her cihazda geri gelir ----
 const Acct = (() => {
   const SKIP = new Set(['lang', 'muted', 'mute', 'acct', 'opt']);
@@ -1596,6 +1610,7 @@ $('#promo').addEventListener('submit', async e => {
   btn.disabled = true;
   try {
     const r = await (await fetch('/promo', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ code }) })).json();
+    if (r.ok && r.dev){ store.set('dev', true); toast(t('devOn')); sfx.level(); inp.value = ''; setTimeout(() => location.reload(), 1200); btn.disabled = false; return; }
     if (r.ok){ stars += r.stars; store.set('stars', stars); used.push(r.code); store.set('promoUsed', used); inp.value = ''; showStars(); buildPickers(); toast(t('promoOk', { n: r.stars })); sfx.level(); }
     else toast(t(r.err === 'old' ? 'promoOld' : r.err === 'many' ? 'promoMany' : 'promoBad'));
   } catch { toast(t('promoNet')); }
@@ -1620,6 +1635,16 @@ const HAT_SVG = {
   headphones: '<path d="M7 20a9 10 0 0 1 18 0" fill="none" stroke="#2a2238" stroke-width="3"/><rect x="4" y="17" width="6" height="10" rx="3" fill="#2a2238"/><rect x="22" y="17" width="6" height="10" rx="3" fill="#2a2238"/><rect x="8" y="19" width="2" height="6" fill="#ff3fa4"/><rect x="22" y="19" width="2" height="6" fill="#ff3fa4"/>',
   helmet: '<path d="M5 22a11 11 0 0 1 22 0z" fill="#fff4e2" stroke="#d9cdea"/><path d="M14 11.2h4V22h-4z" fill="#ff4d5e"/><path d="M15 19h11v3H15z" fill="#16121f"/>',
   tophat: '<rect x="10" y="6" width="12" height="15" rx="1.5" fill="#2a2238"/><rect x="10" y="16" width="12" height="3" fill="#ff4d5e"/><rect x="5" y="21" width="22" height="3" rx="1.5" fill="#2a2238"/>',
+  beanie: '<path d="M6 21a10 10 0 0 1 20 0z" fill="#3fa7ff"/><rect x="5" y="19" width="22" height="5" rx="2.5" fill="#2b7fd6"/><circle cx="16" cy="8" r="3.2" fill="#fff"/>',
+  cat: '<path d="M5 24L8 8l7 8z" fill="#2a2238"/><path d="M27 24L24 8l-7 8z" fill="#2a2238"/><path d="M8 20l1.5-8 3.5 4z M24 20l-1.5-8-3.5 4z" fill="#ff6f91"/>',
+  bunny: '<ellipse cx="11" cy="13" rx="3.5" ry="10" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="13" rx="3.5" ry="10" fill="#fff" stroke="#d9cdea" transform="rotate(12 21 13)"/><ellipse cx="11" cy="13" rx="1.6" ry="7" fill="#ff8ab0"/><ellipse cx="21" cy="13" rx="1.6" ry="7" fill="#ff8ab0" transform="rotate(12 21 13)"/>',
+  bow: '<path d="M16 16L4 9v14z" fill="#ff4f8b"/><path d="M16 16l12-7v14z" fill="#ff4f8b"/><circle cx="16" cy="16" r="3.4" fill="#d63a6e"/>',
+  party: '<path d="M16 3l8 22H8z" fill="#ffd23f"/><path d="M13 11h6l1.5 4h-9zM10.5 18h11l1.5 4h-14z" fill="#ff4f8b"/><circle cx="16" cy="3.5" r="2.6" fill="#3fa7ff"/>',
+  chef: '<rect x="9" y="19" width="14" height="6" rx="2" fill="#fff4e2" stroke="#d9cdea"/><circle cx="11" cy="14" r="5" fill="#fff4e2" stroke="#d9cdea"/><circle cx="21" cy="14" r="5" fill="#fff4e2" stroke="#d9cdea"/><circle cx="16" cy="11" r="6" fill="#fff4e2" stroke="#d9cdea"/>',
+  cowboy: '<ellipse cx="16" cy="22" rx="14" ry="3.4" fill="#9a5f33"/><path d="M9 22l1.5-10q5.5-3 11 0L23 22z" fill="#9a5f33"/><rect x="9.5" y="19" width="13" height="2.4" fill="#2a2238"/>',
+  pirate: '<path d="M3 20q13-14 26 0q-13 5-26 0z" fill="#2a2238"/><circle cx="16" cy="15.5" r="2.2" fill="#fff"/><path d="M13 19l6-2M13 17l6 2" stroke="#fff" stroke-width="1.2"/>',
+  wizard: '<ellipse cx="16" cy="25" rx="13" ry="3" fill="#5b3fd1"/><path d="M9 25L16 3l3 6 4 3-3 1 3 12z" fill="#5b3fd1"/><path d="M14 14l1 2 2 .3-1.5 1.4.4 2-1.9-1-1.9 1 .4-2L11 16.3l2-.3z" fill="#fff3a8"/>',
+  halo: '<ellipse cx="16" cy="14" rx="11" ry="4.5" fill="none" stroke="#ffd23f" stroke-width="3"/><ellipse cx="16" cy="14" rx="11" ry="4.5" fill="none" stroke="#fff3a8" stroke-width="1"/>',
 };
 const EYE_SVG = {
   round: '<ellipse cx="11" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="17" r="2.6" fill="#1d1530"/><circle cx="22" cy="17" r="2.6" fill="#1d1530"/>',
@@ -1629,12 +1654,20 @@ const EYE_SVG = {
   cool: '<path d="M4 12h24" stroke="#16121f" stroke-width="2"/><path d="M5 12h9.5c0 5-2 8-5 8s-4.5-3-4.5-8zM17.5 12H27c0 5-1.5 8-4.5 8s-5-3-5-8z" fill="#16121f"/><path d="M7 14l3-1M19.5 14l3-1" stroke="#7d6fa0" stroke-width="1.4" stroke-linecap="round"/><path d="M13 25c3 1.6 6 1 8-1.5" fill="none" stroke="#1d1530" stroke-width="2" stroke-linecap="round"/>',
   star: '<ellipse cx="11" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><path d="M11 12.5l1 2.3 2.4.2-1.8 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.8-1.6 2.4-.2zM21 12.5l1 2.3 2.4.2-1.8 1.6.6 2.4-2.2-1.3-2.2 1.3.6-2.4-1.8-1.6 2.4-.2z" fill="#ffc53d"/>',
   cheeky: '<ellipse cx="11" cy="15" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><circle cx="12" cy="16" r="2.6" fill="#1d1530"/><path d="M17 15q4-4 8 0" fill="none" stroke="#1d1530" stroke-width="2.2" stroke-linecap="round"/><path d="M10 22q6 6 12 0z" fill="#1d1530"/><ellipse cx="17.5" cy="26" rx="2.6" ry="3" fill="#ff6f91"/>',
+  heart: '<path d="M11 22l-6-6a3.4 3.4 0 0 1 6-3.4 3.4 3.4 0 0 1 6 3.4z" fill="#ff4d5e" transform="translate(-1 0)"/><path d="M22 22l-6-6a3.4 3.4 0 0 1 6-3.4 3.4 3.4 0 0 1 6 3.4z" fill="#ff4d5e" transform="translate(-1 0)"/>',
+  glasses: '<circle cx="10.5" cy="16" r="5.4" fill="#fff" stroke="#3a2a1e" stroke-width="2"/><circle cx="21.5" cy="16" r="5.4" fill="#fff" stroke="#3a2a1e" stroke-width="2"/><path d="M15.9 15.5h0.2" stroke="#3a2a1e" stroke-width="2"/><circle cx="11" cy="16.5" r="2.2" fill="#1d1530"/><circle cx="22" cy="16.5" r="2.2" fill="#1d1530"/>',
+  sparkle: '<ellipse cx="11" cy="16" rx="5" ry="7" fill="#1d1530"/><ellipse cx="21" cy="16" rx="5" ry="7" fill="#1d1530"/><circle cx="12.5" cy="13" r="2.2" fill="#fff"/><circle cx="22.5" cy="13" r="2.2" fill="#fff"/><circle cx="10" cy="19" r="1.1" fill="#fff"/><circle cx="20" cy="19" r="1.1" fill="#fff"/>',
+  dizzy: '<ellipse cx="11" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><ellipse cx="21" cy="16" rx="4.5" ry="6" fill="#fff" stroke="#d9cdea"/><path d="M11 16a1.2 1.2 0 1 1 1.5 1.2 2.6 2.6 0 1 1-3.6-2.8M21 16a1.2 1.2 0 1 1 1.5 1.2 2.6 2.6 0 1 1-3.6-2.8" fill="none" stroke="#1d1530" stroke-width="1.4"/>',
 };
 const SKIN_SVG = {
   fur: '<circle cx="16" cy="17" r="10" fill="#ff8ab0"/><path d="M8 11l1-3 2 2 1-3 2 2 2-3 2 3 2-2 1 3 2-2 1 3" fill="none" stroke="#ff8ab0" stroke-width="2.2" stroke-linejoin="round"/><ellipse cx="12" cy="13" rx="3" ry="2" fill="#ffc2d6"/>',
   slime: '<path d="M6 22a10 11 0 0 1 20 0c0 4-3 5-10 5S6 26 6 22z" fill="#7bdc8c" opacity=".85"/><circle cx="12" cy="15" r="2.2" fill="#fff" opacity=".8"/><circle cx="20" cy="20" r="1.4" fill="#fff" opacity=".6"/><path d="M9 27q0 3 2 3M22 27q0 2 1.5 2.5" stroke="#7bdc8c" stroke-width="2" fill="none" stroke-linecap="round"/>',
   rock: '<path d="M7 20l3-9 7-4 7 4 2 9-6 6H12z" fill="#9b95a8" stroke="#6f6a7d" stroke-width="1.2" stroke-linejoin="round"/><path d="M10 11l5 5 2-9M15 16l-3 10M15 16l9-1" stroke="#7f7990" stroke-width="1" fill="none"/><ellipse cx="11" cy="11" rx="3" ry="1.4" fill="#7fbf6a"/>',
   gold: '<circle cx="16" cy="17" r="10" fill="#ffc53d"/><circle cx="16" cy="17" r="10" fill="none" stroke="#e09a12" stroke-width="1.5"/><ellipse cx="12" cy="13" rx="3.2" ry="2" fill="#fff6c8"/><path d="M24 6l1 2.4 2.4 1-2.4 1-1 2.4-1-2.4-2.4-1 2.4-1z" fill="#ffe066"/>',
+  candy: '<defs><clipPath id="sc1"><circle cx="16" cy="17" r="10"/></clipPath></defs><circle cx="16" cy="17" r="10" fill="#fff8f0"/><g clip-path="url(#sc1)" fill="#ff4f8b"><path d="M2 8l6-4 18 26-6 4zM12 4l6-4 18 26-6 4zM-8 12l6-4 18 26-6 4z"/></g><circle cx="16" cy="17" r="10" fill="none" stroke="#e6d6e6"/>',
+  chrome: '<defs><linearGradient id="sc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffffff"/><stop offset=".45" stop-color="#9aa3b8"/><stop offset=".55" stop-color="#4c5266"/><stop offset="1" stop-color="#c9cfdc"/></linearGradient></defs><circle cx="16" cy="17" r="10" fill="url(#sc2)"/><ellipse cx="12" cy="12.5" rx="3.4" ry="1.8" fill="#fff"/>',
+  neon: '<circle cx="16" cy="17" r="12" fill="#5ec8f2" opacity=".25"/><circle cx="16" cy="17" r="9.5" fill="#173a4a" stroke="#7cf7ff" stroke-width="2.4"/><ellipse cx="12.5" cy="13" rx="2.6" ry="1.4" fill="#7cf7ff" opacity=".7"/>',
+  galaxy: '<defs><radialGradient id="sc3"><stop offset="0" stop-color="#8d7bff"/><stop offset="1" stop-color="#0b0820"/></radialGradient></defs><circle cx="16" cy="17" r="10" fill="url(#sc3)"/><circle cx="12" cy="13" r=".9" fill="#fff"/><circle cx="20" cy="15" r=".7" fill="#fff"/><circle cx="15" cy="21" r=".8" fill="#ffe9a8"/><circle cx="21" cy="21" r=".6" fill="#fff"/><circle cx="10" cy="19" r=".5" fill="#fff"/>',
 };
 const CHAR_SVG = {
   pof: '<circle cx="16" cy="18" r="11" fill="#ff8ab0"/><path d="M6 15l1.5-3 1.5 2 1-3.5 2 2.5 1.5-3.5 1.5 3 1.5-3.5 1.5 3.5 2-2.5 1 3.5 1.5-2 1.5 3" fill="#ff8ab0"/><circle cx="20" cy="16" r="2.6" fill="#fff"/><circle cx="25" cy="16" r="2.6" fill="#fff"/><circle cx="20.8" cy="16.5" r="1.3" fill="#1d1530"/><circle cx="25.6" cy="16.5" r="1.3" fill="#1d1530"/><circle cx="10" cy="28" r="2.4" fill="#e0628c"/><circle cx="20" cy="28.5" r="2.4" fill="#e0628c"/>',
@@ -1668,6 +1701,16 @@ function showName(){ $('#nmshow').textContent = (me.name || '').trim() || $('#nm
 showName();
 const openSheet = id => { audio(); $(id).classList.remove('hidden'); };
 document.querySelectorAll('.sheetwrap').forEach(w => w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-close]')) w.classList.add('hidden'); }));
+// Telefonun geri tuşu ve Esc: açık paneli kapatır (sayfadan çıkmaz)
+{ let popping = false;
+  document.querySelectorAll('.sheetwrap').forEach(w => new MutationObserver(() => {
+    const open = !w.classList.contains('hidden');
+    if (open && !w._hs){ w._hs = 1; try { history.pushState({ sh: w.id }, ''); } catch {} }
+    else if (!open && w._hs){ w._hs = 0; if (!popping && history.state && history.state.sh === w.id) history.back(); }
+  }).observe(w, { attributes: true, attributeFilter: ['class'] }));
+  addEventListener('popstate', () => { const top = [...document.querySelectorAll('.sheetwrap:not(.hidden)')].pop(); if (top){ popping = true; top.classList.add('hidden'); top._hs = 0; popping = false; } });
+  addEventListener('keydown', e => { if (e.key !== 'Escape') return; const top = [...document.querySelectorAll('.sheetwrap:not(.hidden)')].pop(); if (top){ top.classList.add('hidden'); e.stopPropagation(); } else if (!$('#dpanel').classList.contains('hidden')) $('#dclose').click(); else if ($('#side').classList.contains('on')) $('#sclose').click(); }, true);
+}
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => openSheet('#' + b.dataset.tab));
 $('#friends').onclick = () => openSheet('#friendsheet');
 $('#nametag').onclick = () => { openSheet('#closet'); setTimeout(() => $('#nm').focus(), 250); };
@@ -1806,10 +1849,10 @@ function playSel(){
   launch({ kind: k });
 }
 $('#play').onclick = () => { audio(); playSel(); };
-$('#pcreate').onclick = () => { audio(); Social.create(); };
+$('#pcreate').onclick = () => { audio(); Social.invite(); };
 $('#pcleave').onclick = () => { audio(); Social.leave(); };
-$('#pcinv').onclick = () => { audio(); Social.share(); };
-$('#pbinv').onclick = () => { audio(); Social.share(); };
+$('#pcinv').onclick = () => { audio(); Social.invite(); };
+$('#pbinv').onclick = () => { audio(); Social.invite(); };
 $('#pbopen').onclick = () => openSheet('#friendsheet');
 $('#fadd').addEventListener('submit', e => { e.preventDefault(); audio(); Social.add($('#faddin').value); });
 ['#myid1', '#myid2'].forEach(id => $(id).onclick = () => Social.copyId());
@@ -1846,7 +1889,7 @@ const DANCES = [
   { id: 'tornado', lv: 14, c: 150, n: ['Kasırga', 'Tornado'] },
 ];
 const DANCE_LEN = 6;
-const hasDance = d => d.c === 0 || owned.has('d:' + d.id);
+const hasDance = d => DEV || d.c === 0 || owned.has('d:' + d.id);
 function animLobby(obj, now, ph){
   const u = obj.userData; if (u.yaw == null) u.yaw = -.3; if (u.yv == null) u.yv = 0; if (u.last == null) u.last = now;
   const dt = Math.min(.05, (now - u.last) / 1000); u.last = now;
@@ -1882,7 +1925,7 @@ function startDance(id){
 }
 function renderDances(){
   const L = levelOf(xp).lv; $('#dstars').textContent = '⭐ ' + stars;
-  $('#dlist').innerHTML = DANCES.map((d, i) => { const own = hasDance(d), lk = L < d.lv;
+  $('#dlist').innerHTML = DANCES.map((d, i) => { const own = hasDance(d), lk = !DEV && L < d.lv;
     return `<button class="dn${own ? ' own' : lk ? ' lk' : ''}" data-dn="${d.id}"><span class="dni">${i + 1}</span><b>${d.n[lang === 'en' ? 1 : 0]}</b><em>${own ? `<svg class="ic"><use href="#i-play"/></svg>` : lk ? `<svg class="ic"><use href="#i-lock"/></svg> ${t('lvAt', { n: d.lv })}` : `${d.c} ⭐`}</em></button>`; }).join('');
 }
 $('#dbtn').onclick = () => { audio(); const on = $('#dpanel').classList.toggle('hidden'); $('#dbtn').setAttribute('aria-expanded', String(!on)); if (!on) renderDances(); };
@@ -1890,7 +1933,7 @@ $('#dclose').onclick = () => { $('#dpanel').classList.add('hidden'); $('#dbtn').
 $('#dlist').onclick = e => {
   const b = e.target.closest('[data-dn]'); if (!b) return; const d = DANCES.find(x => x.id === b.dataset.dn); audio();
   if (hasDance(d)){ startDance(d.id); $('#dclose').click(); return; }
-  if (levelOf(xp).lv < d.lv) return toast(t('dLv', { n: d.lv }));
+  if (!DEV && levelOf(xp).lv < d.lv) return toast(t('dLv', { n: d.lv }));
   if (stars < d.c) return toast(t('dNeed', { n: d.c - stars }));
   stars -= d.c; owned.add('d:' + d.id); store.set('stars', stars); store.set('owned', [...owned]); showStars(); sfx.level(); toast(t('dGot', { a: d.n[lang === 'en' ? 1 : 0] })); renderDances();
 };
@@ -1977,14 +2020,14 @@ const Chat = (() => {
   $('#cform').addEventListener('submit', e => { e.preventDefault(); const v = $('#cin').value.trim(); if (!v) return; Social.say(v); $('#cin').value = ''; });
   $('#clog').addEventListener('click', e => { const b = e.target.closest('[data-mute]'); if (!b || b.dataset.mute === Social.me()) return; const id = b.dataset.mute;
     if (muted.has(id)) muted.delete(id); else muted.add(id); store.set('chatMute', [...muted]); toast(t(muted.has(id) ? 'cMuted' : 'cUnmuted', { a: b.dataset.nm })); render(); });
-  $('#cmk').onclick = () => { audio(); Social.create(); };
+  $('#cmk').onclick = () => { audio(); Social.invite(); };
   $('#sadd').onclick = () => { show(false); openSheet('#friendsheet'); setTimeout(() => $('#faddin').focus(), 250); };
   return { add, reset, show, render };
 })();
 function launch(o){ if (Social.inParty()){ if (!Social.isLead()) return toast(t('pWaitLead')); return Social.go(o); } start(o); }
 /* Arkadaşlar + parti: sayfa açıkken sunucuyla küçük bir bağlantı (oyuncu ID'si, kim çevrimiçi, davetler, parti) */
 const Social = (() => {
-  let sock = null, pid = store.get('pid', ''), party = null, tries = 0, pend = [], onPnone = null;
+  let sock = null, pid = store.get('pid', ''), party = null, tries = 0, pend = [], onPnone = null; let wantShare = false;
   const pres = new Map();
   let key = store.get('pkey', '');
   if (!/^[A-Za-z0-9]{16,40}$/.test(key)){ const A = 'ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789'; const r = new Uint32Array(24); crypto.getRandomValues(r); key = [...r].map(x => A[x % A.length]).join(''); store.set('pkey', key); }
@@ -2013,7 +2056,7 @@ const Social = (() => {
     else if (m.t === 'invok') toast(t('pSent'));
     else if (m.t === 'invfail') toast(t('pOff'));
     else if (m.t === 'party'){ const was = party; party = m.code ? m : null; if (m.kicked) toast(t('pKicked')); else if (!party && was) toast(t('pLeft'));
-      if (party && !was){ toast(t(party.leader === pid ? 'pMade' : 'pIn')); try { sessionStorage.setItem('pof-party', party.code); } catch {} }
+      if (party && !was){ if (wantShare){ wantShare = false; setTimeout(share, 80); } else toast(t(party.leader === pid ? 'pMade' : 'pIn')); try { sessionStorage.setItem('pof-party', party.code); } catch {} }
       if (!party) try { sessionStorage.removeItem('pof-party'); } catch {}
       renderParty(); PartyLobby.sync(party, pid); if (party && party.leader === pid && !party.sel && gsel !== 'zen') send({ t: 'psel', g: gsel }); renderGcard(); if (!party) Chat.reset([]); }
     else if (m.t === 'pdn'){ if (m.pid !== pid) PartyLobby.dance(m.pid, m.d); }
@@ -2061,7 +2104,7 @@ const Social = (() => {
   function copyId(){ if (!pid) return; (navigator.clipboard ? navigator.clipboard.writeText(pid) : Promise.reject()).then(() => toast(t('idCopied'))).catch(() => toast(pid)); }
   connect();
   return { me: () => pid, party: () => party, say: txt => send({ t: 'pm', txt }), touch: () => send({ t: 'at', name: myName(), look: look() }), inParty: () => !!party, isLead: () => !!party && party.leader === pid, size: () => party ? party.members.length : 0, go: o => send({ t: 'pgo', ...o }), sel: g => send({ t: 'psel', g }), dance: d => { if (party) send({ t: 'pdn', d }); },
-    create, join, leave: () => send({ t: 'pl' }), share, add, copyId, at: room => send({ t: 'at', room, name: myName(), look: look() }), render: renderParty };
+    create, join, leave: () => send({ t: 'pl' }), share, invite: () => { if (party) share(); else { wantShare = true; create(); setTimeout(() => { wantShare = false; }, 6000); } }, add, copyId, at: room => send({ t: 'at', room, name: myName(), look: look() }), render: renderParty };
 })();
 // Bağlantı koparsa: sunucu cevap verene kadar bekle, sonra aynı odaya otomatik dön (sunucu yeniden başladıysa benzer odaya)
 function reconnect(){
@@ -2381,7 +2424,7 @@ function updateCrownArrow(){
   let sx = v3.x, sy = -v3.y; const behind = v3.z > 1; if (behind){ sx = -sx; sy = -sy; }
   if (!behind && Math.abs(sx) < .92 && Math.abs(sy) < .9){ carrow.classList.add('hidden'); return; }
   const W = innerWidth / 2, H = innerHeight / 2, mx = W - 34, my = H - 40, k = Math.min(mx / Math.max(1e-3, Math.abs(sx * W)), my / Math.max(1e-3, Math.abs(sy * H)));
-  const px = W + sx * W * k, py = H + sy * H * k, a = Math.atan2(sy * H, sx * W) + PI / 2;
+  const px = clamp(W + sx * W * k, 34, innerWidth - 34), py = clamp(H + sy * H * k, 175, innerHeight - 40), a = Math.atan2(sy * H, sx * W) + PI / 2;   // üstteki sayaç/harita/sıralama alanına binmesin
   carrow.classList.remove('hidden'); carrow.style.transform = `translate(${px}px,${py}px)`;
   carrow.querySelector('i').style.transform = `rotate(${a}rad)`; carrow.querySelector('i').style.transformOrigin = '8px 32px';
 }
@@ -2392,7 +2435,7 @@ function showLifeCard(){
   $('#cstat').innerHTML = `<span><b>${len}</b>${t('stLen')}</span><span><b>${life.ko}</b>${t('stKo')}</span><span><b>${fmtT((performance.now() - life.start) / 1000)}</b>${t('stTime')}</span>` + (rec ? `<span class="rec"><b>🏆</b>${t('newBest')}</span>` : `<span><b>${Math.max(best, len)}</b>${t('stBest')}</span>`);
   $('#cstat').classList.remove('hidden');
 }
-function feed(s){ const d = document.createElement('div'); d.textContent = s; $('#feed').prepend(d); setTimeout(() => d.remove(), 3300); while ($('#feed').children.length > 3) $('#feed').lastChild.remove(); }
+function feed(s){ const F = $('#feed'); if ([...F.children].some(x => x.textContent === s)) return; const small = innerHeight < 500; const d = document.createElement('div'); d.textContent = s; $('#feed').prepend(d); setTimeout(() => d.remove(), 3300); while (F.children.length > (small ? 2 : 3)) F.lastChild.remove(); }
 let flashT = 0;
 function flash(big, sm){ $('#cbig').textContent = big; $('#csm').textContent = sm; $('#center').classList.remove('hidden'); flashT = performance.now() + 2200; }
 let fellAt = 0;
@@ -2487,13 +2530,13 @@ function showLevel(){
   $('#lvbar').style.width = $('#mlvbar').style.width = (L.cur / L.need * 100) + '%';
   const nx = WORLDS.find(w => w.lv > L.lv);
   $('#mlvs').textContent = t('lvNext', { a: L.cur, b: L.need }) + ' · ' + (nx ? t('nextIsl', { n: nx.lv, a: nx.e + ' ' + wName(nx) }) : t('lvMax'));
-  $('#worlds').innerHTML = WORLDS.map(w => { const lk = w.lv > L.lv; return `<button class="wd ${lk ? 'locked' : ''}" data-w="${w.id}" aria-pressed="${w.id === world}" style="background:linear-gradient(180deg,${wPal(w).sky[0]},${wPal(w).sky[1]} 55%,${wPal(w).sky[2]})">
+  $('#worlds').innerHTML = WORLDS.map(w => { const lk = !DEV && w.lv > L.lv; return `<button class="wd ${lk ? 'locked' : ''}" data-w="${w.id}" aria-pressed="${w.id === world}" style="background:linear-gradient(180deg,${wPal(w).sky[0]},${wPal(w).sky[1]} 55%,${wPal(w).sky[2]})">
     <span class="e">${w.e}</span><span class="isl" style="background:${wPal(w).isl}"></span>${lk ? `<span class="lk">🔒 ${t('lvAt', { n: w.lv })}</span>` : ''}<b>${wName(w)}</b><small>${lk ? t('lvAt', { n: w.lv }) : w.id === world ? '✓' : ''}</small></button>`; }).join('');
 }
 $('#worlds').onclick = e => {
   const b = e.target.closest('.wd'); if (!b) return;
   const w = WORLDS.find(q => q.id === b.dataset.w);
-  if (w.lv > levelOf(xp).lv){ toast(t('nextIsl', { n: w.lv, a: wName(w) })); return; }
+  if (!DEV && w.lv > levelOf(xp).lv){ toast(t('nextIsl', { n: w.lv, a: wName(w) })); return; }
   store.set('world', w.id); applyWorld(w.id); showLevel(); audio(); sfx.level();
 };
 $('#lvlbox').onclick = () => { showLevel(); openSheet('#map'); };
@@ -2624,8 +2667,9 @@ function updateHud(){
   lastSec = s;
   const list = [...players.values()].sort((a, b) => b.score - a.score || b.ko - a.ko);
   // sıralama: ilk 10 Pof; sen ilk 10'da değilsen 10. satırda kendi sıran görünür
-  let rows = list.slice(0, 10); const mine = players.get(myId);
-  if (mine && !rows.includes(mine)) rows = rows.slice(0, 9).concat(mine);
+  const NB = innerHeight < 500 || innerWidth < 500 ? 5 : 10;   // telefonda ilk 5
+  let rows = list.slice(0, NB); const mine = players.get(myId);
+  if (mine && !rows.includes(mine)) rows = rows.slice(0, NB - 1).concat(mine);
   const bh = rows.map(p => `<li class="${p.info.id === myId ? 'me' : ''}"><span class="d" style="background:${p.info.color}"></span><span class="n">${p.info.id === crownId ? '👑 ' : list.indexOf(p) + 1 + '. '}${p.info.bot ? '🤖 ' : ''}${esc(p.info.name)}</span><span class="k">${p.score}</span></li>`).join('');
   if (bh !== updateHud._bh){ updateHud._bh = bh; $('#board').innerHTML = bh; }   // değişmediyse sayfayı yeniden çizdirme
   if (mine && mode === 'island'){
@@ -2942,7 +2986,7 @@ function frame(now){
     const portrait = innerHeight > innerWidth;
     v3.set(fx0, 0, fz0 + (portrait ? 1.5 : .8));
     camLook.lerp(v3, 1 - Math.pow(.02, dt));
-    const zc = zoom * (bigI ? .84 : 1);   // dev adada kamera biraz daha yakın
+    const zc = zoom * (bigI ? 1.1 : 1);   // dev adada kamera biraz uzakta: etraf daha geniş görünsün
     camPos.set(camLook.x, (portrait ? 22 : 15) * zc, camLook.z + (portrait ? 15 : 12) * zc);
     camera.position.lerp(camPos, 1 - Math.pow(.02, dt));
     if (!Number.isFinite(camera.position.x + camera.position.y + camera.position.z + camLook.x + camLook.z)) { camLook.set(0, 0, 0); camera.position.set(0, 22, 15); }

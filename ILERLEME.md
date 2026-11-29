@@ -173,3 +173,10 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - **His:** büyük yazılı duyurular (Tam isabet, Nakavt, Suya gitti, Çifte nakavt, Son 10 saniye…), nakavtta kamera yakınlaşması + kararma, patlama ışığı, duman, titreşim. Prosedürel savaş müziği (92 BPM), son 10 sn ve su yükselince gerilim artar.
 - **Ses:** ElevenLabs ile spiker sesi denendi ama bu bulut ortamı elevenlabsusercontent.com'dan dosya indiremiyor (proxy 403). Şimdilik duyurularda sentez vurgu sesi. Gerekirse ağ izni olan yeni ortamda sesler üretilip `public/sfx/` altına konulabilir.
 - Test kancaları: `__war()`, `__worms()`, `__fire(a,p,w,tx,ty)`, `__setAim`, `__key('u'|'l'|'r', on)`, `__tut()`.
+
+## 2026-11-29 · Geri tuşları, kolay davet, yeni kostümler, geliştirici modu, Ada'da geniş alan
+- **Geri tuşu:** ana menüdeki bütün paneller ve kartlarda solda "‹ Geri". Telefonun geri tuşu ve Esc de açık paneli kapatır. Pati Savaşı'nda bekleme, çanta, ilk oyun ve bitiş kartlarında Geri / Ana menü var; bekleme kartından Geri odadan çıkar.
+- **Davet:** Arkadaşlar ekranında tek düğme "Arkadaşını çağır": parti yoksa kurar, hemen paylaşım kartını (kod, WhatsApp, link) açar. Pati Savaşı bekleme kartında da WhatsApp + Linki kopyala.
+- **Kostümler:** 4 yeni renk; şapkalar bere, kedi kulağı, tavşan kulağı, fiyonk, parti şapkası, aşçı, kovboy, korsan, büyücü, hale; yüzler kalp göz, gözlük, ışıltı, sersem; kaplamalar şeker, krom, neon, galaksi.
+- **Geliştirici modu:** sunucuda sadece özeti (sha256) duran özel bir promosyon kodu `pof-dev` açar → bütün kostüm, karakter, dans, ada, hayvan kilitsiz. Google hesabıyla senkron olduğu için sadece o hesapta açık. Kodun kendisi hiçbir dosyada yok.
+- **Ada Kapışması alanı:** ada yarıçapı 40 → 56 (2 kat alan), 14'ten kalabalık odada kişi başı alan aynı kalacak şekilde 66'ya kadar büyür. Botlar 20 → 14. Kamera %30 uzak, görüş alanı (sunucu VIEW 36) buna göre. Bot isimleri 24 farklı isim (artık "Pof Pof Pof" yok). Telefonda sıralama ilk 5, aynı bildirim üst üste çıkmaz, taç oku üstteki göstergelere binmez.

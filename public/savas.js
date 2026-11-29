@@ -91,7 +91,7 @@ const T = {
     intro: 'Savaş başlıyor', introSub: 'Rakip takımları suya dök', died: '{a} elendi', drown: '{a} suya düştü', sd: 'Su yükseliyor', crateHp: '+{n} can',
     over: 'Savaş bitti', win: '{a} kazandı', youWin: 'Zafer senin', earn: '+{n} ⭐ · Toplam {t} ⭐', nextin: 'Yeni savaş {n} sn sonra', unlockNext: 'Sıradaki takım: {a}', unlocked: 'Yeni takım açıldı: {a}', allUnlocked: 'Bütün takımlar açık',
     lost: 'Bağlantı koptu', lostp: 'Takımın seni bekliyor, botumuz onu senin yerine oynatıyor.', retry: 'Tekrar bağlan', noroom: 'Bu kodla bir oda yok', full: 'Oda dolu', connecting: 'Sunucuya bağlanılıyor…', waking: 'Sunucu uyanıyor, ilk girişte 1 dakika kadar sürebilir…', loadingm: 'Karakterler hazırlanıyor…',
-    you: 'Sen', wtitle: 'Arkadaşlarını çağır', wsub: 'Bu kodu ya da linki paylaş, gelenler aşağıda görünür.', wgo: 'Savaşı başlat', wbots: 'Eksik takımları botlar doldurur', whost: 'Oda kurucusu savaşı başlatacak…', share: 'Linki kopyala', copied: 'Link kopyalandı', fire: 'ATEŞ', rot: 'Telefonu yan çevir, daha geniş görürsün', timeout: 'Süre doldu',
+    you: 'Sen', wtitle: 'Arkadaşlarını çağır', wsub: 'Bu kodu ya da linki paylaş, gelenler aşağıda görünür.', wgo: 'Savaşı başlat', wbots: 'Eksik takımları botlar doldurur', whost: 'Oda kurucusu savaşı başlatacak…', goBack: 'Geri', menu: 'Ana menü', share: 'Linki kopyala', copied: 'Link kopyalandı', fire: 'ATEŞ', rot: 'Telefonu yan çevir, daha geniş görürsün', timeout: 'Süre doldu',
     bag: 'Çanta', change: 'Değiştir', bagh: 'Savaş Çantası', bags: 'Roket ve El Bombası hep yanında. 4 özel eşya daha seç.', bagn: '{n}/4 seçildi', always: 'hep yanında', ok: 'Tamam', learn: 'Oyunu öğren',
     fh: 'İlk kez mi oynuyorsun?', fp: '1 dakikalık eğitimle oyunu adım adım öğren, sonra gerçek maça geç.', fyes: 'Öğren', fno: 'Direkt oyna',
     th: 'Hazırsın', tp: 'Yürümeyi, nişan almayı ve ateş etmeyi öğrendin. +2 ⭐ hediye.', tplay: 'Gerçek maça başla', tmenu: 'Ana menü', next: 'Devam', step: 'Adım {a}/{b}',
@@ -119,7 +119,7 @@ const T = {
     intro: 'Battle begins', introSub: 'Knock the other teams into the water', died: '{a} is out', drown: '{a} fell in the water', sd: 'The water is rising', crateHp: '+{n} health',
     over: 'Battle over', win: '{a} wins', youWin: 'Victory is yours', earn: '+{n} ⭐ · Total {t} ⭐', nextin: 'Next battle in {n} s', unlockNext: 'Next team: {a}', unlocked: 'New team unlocked: {a}', allUnlocked: 'All teams unlocked',
     lost: 'Connection lost', lostp: 'Your team is waiting, a bot is playing it for you.', retry: 'Reconnect', noroom: 'No room with this code', full: 'Room is full', connecting: 'Connecting to server…', waking: 'Server is waking up, the first visit can take about a minute…', loadingm: 'Getting the characters ready…',
-    you: 'You', wtitle: 'Invite your friends', wsub: 'Share this code or link, everyone who joins shows up below.', wgo: 'Start the battle', wbots: 'Bots fill any empty teams', whost: 'The room owner will start the battle…', share: 'Copy link', copied: 'Link copied', fire: 'FIRE', rot: 'Turn your phone sideways for a wider view', timeout: 'Time is up',
+    you: 'You', wtitle: 'Invite your friends', wsub: 'Share this code or link, everyone who joins shows up below.', wgo: 'Start the battle', wbots: 'Bots fill any empty teams', whost: 'The room owner will start the battle…', goBack: 'Back', menu: 'Main menu', share: 'Copy link', copied: 'Link copied', fire: 'FIRE', rot: 'Turn your phone sideways for a wider view', timeout: 'Time is up',
     bag: 'Bag', change: 'Change', bagh: 'Battle Bag', bags: 'Rocket and Grenade are always with you. Pick 4 special items.', bagn: '{n}/4 picked', always: 'always', ok: 'Done', learn: 'Learn to play',
     fh: 'First time playing?', fp: 'Learn the game step by step in 1 minute, then jump into a real battle.', fyes: 'Learn', fno: 'Just play',
     th: 'You are ready', tp: 'You can walk, aim and fire now. +2 ⭐ as a gift.', tplay: 'Start a real battle', tmenu: 'Main menu', next: 'Next', step: 'Step {a}/{b}',
@@ -803,7 +803,9 @@ let me = Object.assign({ name: 'Oyuncu', sp: 'pof' }, store.get('me', {}));
 if (!store.get('v2', false)){ me.sp = 'pof'; store.set('v2', true); store.set('me', me); }
 const myLook = () => ({ ch: pofGet('char') || 'pof', col: pofGet('color') || '#ff6b8b', hat: pofGet('hat') || 'none', eyes: pofGet('eyes') || 'round', skin: pofGet('skin') || 'fur' });
 let stars = store.get('stars', 0);
-const unlockedSp = () => SPECIES.filter(s => stars >= s.need).map(s => s.id);
+const DEV = !!pofGet('dev');
+const spLocked = s => !DEV && stars < s.need;
+const unlockedSp = () => SPECIES.filter(s => !spLocked(s)).map(s => s.id);
 if (!unlockedSp().includes(me.sp)) me.sp = 'pof';
 const SPECIAL = ['parcali', 'cift', 'sopa', 'mayin', 'hava', 'isinla', 'kanca', 'jet', 'gudum'];
 let loadout = store.get('lo', ['parcali', 'hava', 'jet', 'gudum']).filter(k => SPECIAL.includes(k)).slice(0, 4);
@@ -824,18 +826,18 @@ $('#bagbtn').onclick = () => { audio(); buildBag(); $('#bagc').classList.remove(
 $('#bagok').onclick = () => { while (loadout.length < 4){ const f = SPECIAL.find(k => !loadout.includes(k)); loadout.push(f); } store.set('lo', loadout); buildBag(); $('#bagc').classList.add('hidden'); };
 function buildLobby(){
   const txt = { backt: 'back', tagline: 'tag', playt: 'play', create: 'create', showjoin: 'withcode', joinbtn: 'join', pickt: 'pick', bagl: 'bag', bagbtn: 'change', bagh: 'bagh', bags: 'bags', bagok: 'ok', learn: 'learn',
-    fh: 'fh', fp: 'fp', fyes: 'fyes', fno: 'fno', th: 'th', tp: 'tp', tplay: 'tplay', tmenu: 'tmenu', cnext: 'next', wtitle: 'wtitle', wsub: 'wsub', wgo: 'wgo', wcopy: 'share', lostt: 'lost', lostp: 'lostp', retry: 'retry', firet: 'fire', rott: 'rot', x2t: 'x2', fuelt: 'fuel' };
+    fh: 'fh', fp: 'fp', fyes: 'fyes', fno: 'fno', th: 'th', tp: 'tp', tplay: 'tplay', tmenu: 'tmenu', cnext: 'next', wtitle: 'wtitle', wsub: 'wsub', wgo: 'wgo', wcopy: 'share', endmenu: 'menu', connmenu: 'menu', lostt: 'lost', lostp: 'lostp', retry: 'retry', firet: 'fire', rott: 'rot', x2t: 'x2', fuelt: 'fuel' };
   for (const id in txt){ const e = document.getElementById(id); if (e) e.textContent = t(txt[id]); }
   buildBag();
   $('#title').firstChild.textContent = lang === 'en' ? 'Paw Brawl' : 'Pati Savaşı'; document.title = lang === 'en' ? 'Paw Brawl' : 'Pati Savaşı';
   $('#starn').textContent = stars;
   $('#tips').innerHTML = T[lang].tips.map(r => `<li>${ic(r[0])}<span>${r[1]}</span></li>`).join('');
   const lk = myLook();
-  $('#roster').innerHTML = SPECIES.map(s => `<button class="rc ${s.id === me.sp ? 'on' : ''} ${stars < s.need ? 'locked' : ''} ${s.id === 'pof' ? 'me' : ''}" data-sp="${s.id}" aria-label="${t('sp')[s.id]}" title="${t('sp')[s.id]}">${avatar(s.id, lk)}${stars < s.need ? `<span class="lk">${s.need}★</span>` : ''}</button>`).join('');
+  $('#roster').innerHTML = SPECIES.map(s => `<button class="rc ${s.id === me.sp ? 'on' : ''} ${spLocked(s) ? 'locked' : ''} ${s.id === 'pof' ? 'me' : ''}" data-sp="${s.id}" aria-label="${t('sp')[s.id]}" title="${t('sp')[s.id]}">${avatar(s.id, lk)}${spLocked(s) ? `<span class="lk">${s.need}★</span>` : ''}</button>`).join('');
   $('#pickname').textContent = me.sp === 'pof' ? t('ch')[lk.ch] + ' · ' + t('sp').pof : t('sp')[me.sp];
   document.querySelectorAll('.rc').forEach(b => b.onclick = () => {
     const s = SPECIES.find(q => q.id === b.dataset.sp); audio();
-    if (stars < s.need){ toast(t('locked', { n: s.need })); sfx.bounce(); return; }
+    if (spLocked(s)){ toast(t('locked', { n: s.need })); sfx.bounce(); return; }
     me.sp = s.id; store.set('me', me); sfx.pick(); buildLobby(); showPreview(true);
   });
 }
@@ -1065,12 +1067,20 @@ function updateWait(list){
   $('#waitc').classList.toggle('hidden', !show);
   if (!show) return;
   $('#wcode').textContent = roomCode;
+  $('#wwa').href = 'https://wa.me/?text=' + encodeURIComponent((lang === 'en' ? 'Join my Paw Brawl battle! Room code: ' : 'Pati Savaşı\'nda bana katıl! Oda kodu: ') + roomCode + ' ' + roomUrl);
   if (list) $('#wlist').innerHTML = roster.filter(p => !p.bot).map(p => `<li>${avatar(p.sp, p.lk)}${esc(p.id === myId ? t('you') : p.name)}${p.id === hostId ? ' ★' : ''}</li>`).join('');
   const host = hostId === myId;
   $('#wgo').classList.toggle('hidden', !host);
   $('#wnote').textContent = host ? t('wbots') : t('whost');
 }
 $('#wgo').onclick = () => { send({ t: 'go' }); $('#wgo').disabled = true; };
+// geri: odadan çık, savaş lobisine dön
+$('#wback').onclick = () => { audio(); if (ws){ ws.onclose = null; ws.close(); } location.href = location.pathname; };
+$('#bagback').onclick = () => $('#bagok').click();
+$('#fback').onclick = () => $('#firstc').classList.add('hidden');
+$('#endmenu').onclick = () => { location.href = '/'; };
+$('#connmenu').onclick = () => { location.href = '/'; };
+document.querySelectorAll('.cbk .gbt').forEach(e => e.textContent = t('goBack'));
 $('#wcopy').onclick = () => { if (navigator.share && touch) navigator.share({ title: document.title, url: roomUrl }).catch(() => {}); else navigator.clipboard?.writeText(roomUrl).then(() => toast(t('copied'))).catch(() => {}); };
 
 function showEnd(res, next){
