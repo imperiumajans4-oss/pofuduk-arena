@@ -41,7 +41,7 @@ const SL = { SPEED: 3.8, BOOST: 6.4, TURN: 3.3, START_LEN: 10, BOOST_MIN: 8, DRO
 // Büyük ada (Ada Kapışması'nın kendi modu): 20 oyuncu, geniş alan.
 //  timed   = Süreli: 10 dakika. İlk 5 dakika ada aynı kalır, sonra yavaş yavaş küçülür, 10. dakikada biter.
 //  endless = Süresiz: süre yok, ada hiç küçülmez.
-const ISL = { R: 40, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 180, Z_MIN: 13, NORESPAWN: +process.env.ISL_NORESPAWN || 360, SAFE_SPAWN: 24, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 22, BOT_FILL: 20, DENS: 0.058, PELLET_MAX: 760, VIEW: 27 };
+const ISL = { R: 56, R_TOP: 66, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 180, Z_MIN: 17, NORESPAWN: +process.env.ISL_NORESPAWN || 360, SAFE_SPAWN: 30, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 22, BOT_FILL: 14, DENS: 0.058, PELLET_MAX: 760, VIEW: 36 };
 const MINI = ['paint', 'egg', 'jelly', 'balloon'];
 // GÜÇLENDİRMELER (dev ada): yerden alınır, süreleri vardır
 //  speed  = Enerji içeceği: %35 daha hızlı     shield = Kalkan: bir çarpmada ölmezsin
@@ -67,11 +67,13 @@ const MODE_TIME = { island: 90, paint: 60, egg: 75, jelly: 75, balloon: 75 };
 const roundTime = mode => +process.env.ROUND_TIME || MODE_TIME[mode];
 const JELLY_WARN = 1.4, JELLY_R = 1.75, JELLY_PUSH = 3;
 
-const BOT_NAMES = ['Lokum', 'Fıstık', 'Pamuk', 'Boncuk', 'Mochi', 'Bubbles', 'Zıpzıp', 'Puffy', 'Köpük', 'Jelly'];
-const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea'];
-const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat'];
-const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky'];
-const SKINS = ['fur', 'slime', 'rock', 'gold'];
+const BOT_NAMES = ['Lokum', 'Fıstık', 'Pamuk', 'Boncuk', 'Mochi', 'Bubbles', 'Zıpzıp', 'Puffy', 'Köpük', 'Jelly', 'Nova', 'Kiwi', 'Mango', 'Pixel', 'Tofu', 'Zeytin', 'Biber', 'Comet', 'Luna', 'Ozzy', 'Rüzgar', 'Kaju', 'Yuki', 'Taco'];
+// dev ada: 14 Pof'a kadar 56 birim; daha kalabalıksa alan kişi başına aynı kalacak şekilde büyür (en fazla 66)
+const islandR = n => Math.min(ISL.R_TOP, Math.round(ISL.R * Math.sqrt(Math.max(1, n / ISL.BOT_FILL))));
+const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea', '#2fd3c0', '#e8395a', '#b5835a', '#3a3a48'];
+const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat', 'beanie', 'cat', 'bunny', 'bow', 'party', 'chef', 'cowboy', 'pirate', 'wizard', 'halo'];
+const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky', 'heart', 'glasses', 'sparkle', 'dizzy'];
+const SKINS = ['fur', 'slime', 'rock', 'gold', 'candy', 'chrome', 'neon', 'galaxy'];
 const RIDES = ['none', 'skate', 'kart', 'ufo'];
 const CHARS = ['pof', 'robo', 'dino', 'ghost', 'shroom'];
 
@@ -137,7 +139,7 @@ class Room {
 
   startRound() {
     this.mode = this.nextMode; this.time = this.big ? ISL.TIME : roundTime(this.mode);
-    this.phase = 'intro'; this.t = INTRO; this.R0 = this.R = this.big ? ISL.R : R_START;
+    this.phase = 'intro'; this.t = INTRO; this.R0 = this.R = this.big ? islandR(this.players.size) : R_START;
     this.tv = new Array(TILES.length).fill(0); this.tc = []; this.paint = new Map();
     this.egg = { x: 0, z: 0, vx: 0, vz: 0, holder: null, acc: 0 };
     this.bl = { holder: null, fuse: 1, fuse0: 1, wait: 1.2, cd: 0 };
@@ -359,7 +361,7 @@ class Room {
     if (bots.length < want) {
       for (let i = bots.length; i < want; i++) {
         const used = new Set([...this.players.values()].map(p => p.name));
-        const name = BOT_NAMES.find(n => !used.has(n)) || 'Pof';
+        const free0 = BOT_NAMES.filter(n => !used.has(n)); const name = free0.length ? pick(free0) : 'Pof' + (10 + Math.floor(Math.random() * 90));
         const usedC = new Set([...this.players.values()].map(p => p.color)), free = COLORS.filter(c => !usedC.has(c));
         this.addPlayer(newPlayer({ name, color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES), skin: Math.random() < .25 ? pick(SKINS) : 'fur', ride: Math.random() < .2 ? pick(RIDES) : 'none', char: Math.random() < .5 ? 'pof' : pick(CHARS) }, null, true));
       }
@@ -1004,7 +1006,9 @@ const crypto = require('crypto');
 const TRMAP = { 'Ğ': 'G', 'Ü': 'U', 'Ş': 'S', 'İ': 'I', 'Ö': 'O', 'Ç': 'C' };
 const normCode = c => String(c || '').toUpperCase().replace(/[ĞÜŞİÖÇ]/g, x => TRMAP[x]).replace(/[^A-Z0-9]/g, '').slice(0, 24);
 // başlangıç kodu (POFUDUK7Q, 100 ⭐): depoda sadece özeti durur
-const PROMO_HASHED = { '604cfefc5ebcf1983c4a0f4e83fb2d118a7079c61bc361b0ca4d75ac6410949c': { stars: 100, until: null } };
+const PROMO_HASHED = { '604cfefc5ebcf1983c4a0f4e83fb2d118a7079c61bc361b0ca4d75ac6410949c': { stars: 100, until: null },
+  // geliştirici kodu (sadece ibrahim'de): bütün kilitleri açar; kodun kendisi depoda yok
+  'd13fb6a1a10dec88289f418c044696d271a91647682e114fcb2c831e086b41f1': { stars: 0, until: null, dev: true } };
 function promoList() {
   const m = new Map();
   for (const part of String(process.env.PROMO_CODES || '').split(/[,\n;]+/)) {
@@ -1027,7 +1031,7 @@ function checkPromo(raw, ip) {
   const p = promoList().get(code) || PROMO_HASHED[crypto.createHash('sha256').update(code).digest('hex')];
   if (!p) return { err: 'bad' };
   if (p.until && now > p.until) return { err: 'old' };
-  return { ok: true, code, stars: p.stars };
+  return { ok: true, code, stars: p.stars, dev: !!p.dev };
 }
 // Firebase web uygulaması ayarı (konsoldaki firebaseConfig); boşsa Google girişi gizli kalır
 const FIREBASE_WEB = {

@@ -15,10 +15,10 @@ const G = 500, WALK = 58, HP_MAX = 100;
 const SPECIES = ['tavsan', 'tilki', 'at', 'fil', 'boga', 'inek'];
 // ana oyundaki karakterler: 'pof' seçilirse takım, oyuncunun dolaptaki görünüşüyle savaşır
 const CHARS = ['pof', 'robo', 'dino', 'ghost', 'shroom'];
-const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat'];
-const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky'];
-const SKINS = ['fur', 'slime', 'rock', 'gold'];
-const LOOK_COLS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea'];
+const HATS = ['none', 'cap', 'crown', 'propeller', 'flower', 'horns', 'mohawk', 'headphones', 'helmet', 'tophat', 'beanie', 'cat', 'bunny', 'bow', 'party', 'chef', 'cowboy', 'pirate', 'wizard', 'halo'];
+const EYES = ['round', 'sleepy', 'angry', 'mad', 'cool', 'star', 'cheeky', 'heart', 'glasses', 'sparkle', 'dizzy'];
+const SKINS = ['fur', 'slime', 'rock', 'gold', 'candy', 'chrome', 'neon', 'galaxy'];
+const LOOK_COLS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea', '#2fd3c0', '#e8395a', '#b5835a', '#3a3a48'];
 function cleanLook(o) {
   o = o && typeof o === 'object' ? o : {};
   return {
