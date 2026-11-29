@@ -150,3 +150,14 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 ## 2026-11-28 · Parti lobisi: karakterler yan yana + sağ panel (sohbet, arkadaşlar)
 - Partideyken ana menüde diğer üyelerin karakterleri (karakter, renk, şapka, yüz, kaplama, araç) senin iki yanında 3D duruyor; üstlerinde isim, liderde 👑 (lider sensen 👑 senin üstünde). En fazla 4 kişi gösterilir, kamera kişi sayısına göre geri çekilir. Kostüm/isim değişince herkeste güncellenir (`at` mesajı + tam `look`).
 - Sağda 💬 düğmesi → açılır panel: **Sohbet** (parti içi; 120 karakter, 10 sn'de 5 mesaj, TR+EN küfür filtresi sunucuda ✿ ile maskeler, isme dokunarak sessize alma — `pof-chatMute`, son 30 mesaj katılana gönderilir, okunmamış rozeti) ve **Arkadaşların** (çevrimiçi üstte, Davet et, ID ile ekle).
+
+## 2026-11-29 · Yeni ana menü, temalar, olgun grafikler, danslar
+- **Oyun seçimi sadece ana menüde.** Oyun içindeki "🎮 Oyun seç" düğmesi ve sunucudaki `mode` mesajı kaldırıldı. Ana menünün altında "Seçili oyun" kartı (oyun içi görüntüsüyle); dokununca görselli seçme ekranı açılır: Ada Kapışması (Süreli/Süresiz/Online), Mini oyunlar (4 + Karışık, Karışık'a girecekler çip olarak seçilir), Diğer (Pati Savaşı, Meyve Bahçesi). Oyna düğmesi seçileni başlatır. Seçim `pof-sel`.
+- **Partide:** lider seçer (`psel`, sunucu `pt.sel`), herkesin kartında "Lider seçti" ile aynı oyun görünür; üyelerde seçim ekranı salt okunur. Meyve Bahçesi partide seçilemez.
+- **Görseller:** `public/img/g/*.jpg` gerçek oyun ekranlarından alındı (Gece temasıyla, HUD gizli). Yeniden almak için: yerel sunucu + Playwright, her modu başlatıp 720x450 JPEG.
+- **Temalar (Ayarlar → Tema):** Gece (varsayılan), Grafit, Kum, Pofuduk (eski pastel). `pof-theme`, sayfa açılmadan uygulanır (yanıp sönme yok). Olgun temalarda: Sora/Inter yazı, düz opak kartlar, sade logo; 3D'de taş dokulu zemin (kodla çizilen doku), doğal ışık, sade gökyüzü, emoji yerine ince toz/ateş böceği parçacıkları; adaların olgun isimleri (Sessiz Çayır, Mercan Koyu, Buzul, Kızıl Orman, Gece Bahçesi). Pofuduk teması eskisi gibi.
+- **Simgeler:** emoji yerine kendi SVG simge seti (dolu/opak): alt sekmeler, sohbet, dans, arkadaşlar, taç, kilit vb.
+- **Lobide döndürme:** karaktere (kendin ya da parti üyesi) dokunup sağa sola kaydır, bırakınca savrulup yavaşlar. Boş yere kaydırınca kamera döner (6 sn sonra yavaşça ortaya döner). Kendi karakterine dokununca son dansını yapar.
+- **Danslar (sağdaki ♪):** Zıpla, Fırıldak (ücretsiz), Salınım Sv2·15⭐, Dalga Sv3·25⭐, Robot Sv5·40⭐, Ay Yürüyüşü Sv7·60⭐, Takla Sv10·90⭐, Kasırga Sv14·150⭐. 6 sn, ritim sesiyle. Satın alınan `owned` içinde `d:id`. Partideyken `pdn` mesajıyla herkes dansı görür (sunucuda 0.7 sn sınırı).
+- **Arkadaşla oyna** ekranı aynı tarzda: başlık simgesi, "Kodla katıl" ve "Arkadaşların" ayrı kutular.
+- Not: Pati Savaşı ve Meyve Bahçesi sayfaları henüz eski çizgide.

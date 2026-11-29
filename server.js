@@ -1114,12 +1114,13 @@ function presMsg(ws, st, m) {
   }
 }
 /* Parti: ana menüde kurulan arkadaş grubu (en fazla 10). Lider oyunu seçer, herkes aynı odaya birlikte girer. */
+const PSEL = ['timed', 'endless', 'online', 'paint', 'egg', 'jelly', 'balloon', 'mix', 'war', 'zen'];
 const PARTY_MAX = 10, PARTIES = new Map(), PGONE = new Map();
 function partyCode() { const A = 'ABCDEFGHJKLMNPRSTUVYZ'; let c; do { c = Array.from({ length: 4 }, () => pick(A)).join(''); } while (PARTIES.has(c) || rooms.has(c)); return c; }
 function partySend(pt, msg) { const j = JSON.stringify(msg); for (const pid of pt.members) { const e = PRES.get(pid); if (e) for (const x of e.socks) if (x.readyState === 1) x.send(j); } }
 function partyLog(pt, pid) { const e = PRES.get(pid); if (e && pt.log) for (const x of e.socks) x.send(JSON.stringify({ t: 'pmlog', list: pt.log })); }
 function partyState(pt) {
-  partySend(pt, { t: 'party', code: pt.code, leader: pt.leader, max: PARTY_MAX, members: pt.members.map(pid => { const e = PRES.get(pid); return { pid, name: e ? e.name : '…', look: e ? e.look : null, on: e && e.socks.size ? 1 : 0 }; }) });
+  partySend(pt, { t: 'party', code: pt.code, leader: pt.leader, sel: pt.sel || null, max: PARTY_MAX, members: pt.members.map(pid => { const e = PRES.get(pid); return { pid, name: e ? e.name : '…', look: e ? e.look : null, on: e && e.socks.size ? 1 : 0 }; }) });
 }
 function partyLeave(pid, quiet) {
   const e = PRES.get(pid), code = e ? e.party : null; let pt = code && PARTIES.get(code);
@@ -1163,7 +1164,13 @@ function partyMsg(ws, st, m) {
     const txt = cleanChat(m.txt); if (!txt) return;
     const msg = { t: 'pm', pid: st.pid, name: e.name, txt, ts: now }; (pt.log = pt.log || []).push(msg); if (pt.log.length > 30) pt.log.shift(); partySend(pt, msg);
   }
+  else if (m.t === 'pdn') {   // ana menüde dans: partideki herkes görür
+    const pt = e.party && PARTIES.get(e.party); if (!pt) return;
+    const now = Date.now(); if (now - (st.dnAt || 0) < 700) return; st.dnAt = now;
+    const d = typeof m.d === 'string' && /^[a-z]{2,10}$/.test(m.d) ? m.d : null; partySend(pt, { t: 'pdn', pid: st.pid, d });
+  }
   else { const pt = e.party && PARTIES.get(e.party); if (!pt || pt.leader !== st.pid) return;
+    if (m.t === 'psel' && PSEL.includes(m.g)) { pt.sel = m.g; partyState(pt); return; }
     if (m.t === 'plead' && pt.members.includes(m.pid)) { pt.leader = m.pid; partyState(pt); }
     else if (m.t === 'pkick' && m.pid !== st.pid && pt.members.includes(m.pid)) { const k = PRES.get(m.pid); partyLeave(m.pid); if (k) for (const x of k.socks) x.send(JSON.stringify({ t: 'party', code: null, kicked: 1 })); }
     else if (m.t === 'pgo') { const now = Date.now(); if (now - (pt.goAt || 0) < 3000) return; pt.goAt = now; partyGo(pt, m); } }
@@ -1223,14 +1230,6 @@ wss.on('connection', ws => {
       me.in.x = clamp(+m.x || 0, -1, 1); me.in.z = clamp(+m.z || 0, -1, 1);
       if (m.p) me.in.pof = true;
       me.in.b = !!m.b;
-    } else if (m.t === 'mode' && me && room && !room.isPublic && room.host === me.id && (m.m === 'mix' || m.m === 'timed' || m.m === 'endless' || MINI.includes(m.m))) {
-      // Özel oda: oda sahibi oyunu seçer (Ada Süreli/Süresiz, tek mini oyun ya da Karışık); yeni tur hemen başlar
-      const isl = m.m === 'timed' || m.m === 'endless';
-      room.kind = isl ? m.m : 'mini'; room.big = isl; room.endless = m.m === 'endless';
-      if (m.m === 'mix') { let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice(); room.pool = pool.length ? pool : MINI.slice(); }
-      room.pick = isl ? 'island' : m.m; room.modeIdx = 0;
-      room.nextMode = isl ? 'island' : m.m === 'mix' ? room.pool[0] : m.m;
-      room.startRound(); room.balanceBots();
     } else if (m.t === 'emo' && me && room) room.emote(me, +m.i);
     else if (m.t === 'ping') ws.send(JSON.stringify({ t: 'pong', c: m.c }));
   });
