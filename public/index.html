@@ -4,10 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="theme-color" content="#ffd3e6">
+<script>try{var th=JSON.parse(localStorage.getItem('pof-theme'))||'gece';document.documentElement.dataset.theme=th;if(th!=='pofuduk')document.documentElement.classList.add('mt');}catch(e){document.documentElement.classList.add('mt');document.documentElement.dataset.theme='gece';}</script>
 <title>Pofuduk Arena</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;700;800&family=Nunito:wght@600;700;800&family=Sora:wght@600;700;800&family=Inter:wght@500;600;700;800&display=swap">
 <style>
 :root{
   --ink:#2b2140; --ink-2:#5b4f72; --muted:#8a7fa0;
@@ -253,6 +254,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .cnote{font-size:11.5px;font-weight:700;color:var(--muted);text-align:center}
 #spfr .flist{flex:1;min-height:0;overflow:auto;margin-top:0}.sadd{font-size:15px}
 #hud:not(.hidden) ~ .sbtn{display:none}
+body:has(.sheetwrap:not(.hidden)) .sbtn,body:has(.sheetwrap:not(.hidden)) .dpanel,body:has(#hud:not(.hidden)) .dpanel{display:none}
 .gasv{position:fixed;inset:0;pointer-events:none;z-index:4;opacity:0;transition:opacity .35s;background:radial-gradient(ellipse at center,rgba(0,0,0,0) 45%,rgba(110,210,80,.55) 100%);display:flex;justify-content:center;align-items:flex-start}
 .gasv.on{opacity:1;animation:gasP 1.1s ease-in-out infinite}
 .gasv span{margin-top:calc(118px + var(--safe-t));font:800 15px var(--body);color:#fff;background:rgba(40,90,30,.78);padding:6px 14px;border-radius:999px}
@@ -465,6 +467,166 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 @media (min-width:760px){ .pofbtn{width:118px;height:118px} .pofbtn .core{width:96px;height:96px} }
 @media (orientation:portrait){ .feed{top:calc(150px + var(--safe-t))} .timer small{font-size:11px;max-width:38vw;margin-inline:auto;white-space:nowrap;overflow:hidden;text-overflow:ellipsis} .score{top:calc(74px + var(--safe-t))} .chip .gm .tx{display:none} .hudtop{grid-template-columns:auto 1fr auto} .board{min-width:0;max-width:40vw} }
 @media (prefers-reduced-motion:reduce){ .feed div{animation-duration:4s} }
+/* ================= v4: yeni ana menü parçaları (tüm temalar) ================= */
+.ic{width:22px;height:22px;fill:currentColor;flex:0 0 auto;display:block}
+.tabs button .ic{width:23px;height:23px;margin:2px 0 1px}
+.tabs button[aria-pressed="true"] .ic{color:var(--pinkd)}
+.sbtn .ic{width:24px;height:24px;color:var(--ink)}
+.dbtn{top:calc(50% + 36px)}
+.dbtn[aria-expanded="true"]{background:var(--ink)}.dbtn[aria-expanded="true"] .ic{color:#fff}
+.dpanel{position:fixed;right:72px;top:calc(50% - 150px);z-index:9;width:min(290px,calc(100vw - 92px));background:var(--card);border-radius:22px;padding:12px;box-shadow:0 16px 40px rgba(20,10,40,.35);display:flex;flex-direction:column;gap:8px;animation:sheetUp .22s}
+.dph{display:flex;align-items:center;gap:8px}.dph b{flex:1;font:800 18px var(--display)}.dph .x{width:30px;height:30px}
+.dst{font:800 13px var(--body);color:var(--ink-2)}
+.dlist{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.dn{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:9px 10px;border-radius:14px;background:var(--card-2);color:var(--ink);min-height:70px}
+.dn b{font:800 14px var(--display);line-height:1.1}
+.dn em{font-style:normal;font:800 11.5px var(--body);color:var(--ink-2);display:flex;align-items:center;gap:4px;margin-top:auto}.dn em .ic{width:13px;height:13px}
+.dn .dni{font:800 11px var(--body);color:var(--muted)}
+.dn.own em{color:var(--good)}.dn.own em .ic{width:15px;height:15px}
+.dn.lk{opacity:.55}
+.dnote{font-size:11.5px;font-weight:700;color:var(--muted);line-height:1.35}
+.prow{display:flex;gap:8px;align-items:stretch}
+.prow .btn.play{flex:1}
+.sq{flex:0 0 86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:20px;background:var(--card);color:var(--ink);font:800 11.5px var(--body);box-shadow:0 4px 0 #dccdf0,0 10px 20px rgba(120,80,170,.15)}
+.sq .ic{width:26px;height:26px;color:var(--pinkd)}
+.sq:active{transform:translateY(2px)}
+.gcard{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:var(--card);color:var(--ink);border-radius:20px;padding:7px 10px 7px 7px;box-shadow:0 4px 0 #dccdf0,0 10px 20px rgba(120,80,170,.15)}
+.gcard:active{transform:translateY(2px)}
+.gcard .gcimg{width:92px;height:58px;border-radius:14px;overflow:hidden;flex:0 0 auto;position:relative;background:var(--card-2)}
+.gcbody{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+.gcbody small{font:800 10.5px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.gcbody b{font:800 16px/1.1 var(--display);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcbody em{font-style:normal;font-size:12px;font-weight:700;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gcch{flex:0 0 auto;display:flex;flex-direction:column;align-items:center;gap:2px;font:800 10.5px var(--body);color:var(--ink-2);padding:0 2px}
+.gcch .ic{width:20px;height:20px;color:var(--ink)}
+.gpic,.gmix{position:absolute;inset:0;background:var(--card-2) center/cover no-repeat}
+.gmix{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line)}.gmix i{background:center/cover no-repeat}
+.gpick .gphint{font-weight:700;color:var(--ink-2);font-size:13.5px;margin-top:-4px}
+.gsec{margin-top:6px}
+.ggrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.gc{display:flex;flex-direction:column;text-align:left;border-radius:18px;overflow:hidden;background:var(--card-2);color:var(--ink);border:2px solid transparent;transition:transform .12s,border-color .12s}
+.gc:active{transform:scale(.97)}
+.gc[aria-pressed="true"]{border-color:var(--ink)}
+.gc:disabled{cursor:default}.gc.off{opacity:.5}
+.gc .gcimg{position:relative;aspect-ratio:16/10;background:var(--line)}
+.gtag{position:absolute;left:8px;top:8px;font:800 11px var(--body);font-style:normal;color:#fff;background:rgba(0,0,0,.55);padding:2px 8px;border-radius:99px;backdrop-filter:blur(4px)}
+.gok{position:absolute;right:8px;top:8px;width:26px;height:26px;border-radius:50%;background:var(--ink);color:#fff;display:none;place-items:center}
+.gok .ic{width:16px;height:16px}
+.gc[aria-pressed="true"] .gok{display:grid}
+.gcb{padding:8px 10px 10px;display:flex;flex-direction:column;gap:2px}
+.gcb b{font:800 15.5px/1.1 var(--display)}
+.gcb small{font-size:11.5px;font-weight:700;color:var(--ink-2);line-height:1.3}
+.gcb .cnt{align-self:flex-start}
+.mixset{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px;font:800 12px var(--body);color:var(--muted)}
+.mixchips{display:flex;gap:6px;flex-wrap:wrap}
+.mixchips .mchk{width:auto;height:auto;padding:6px 11px;border-radius:99px;font:800 12.5px var(--body);background:var(--card-2);color:var(--muted);box-shadow:none}
+.mixchips .mchk[aria-pressed="true"]{background:var(--ink);color:#fff}
+.themes{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.thm{display:flex;flex-direction:column;align-items:center;gap:6px;padding:6px 4px 8px;border-radius:16px;background:var(--card-2);border:2px solid transparent;font:800 12.5px var(--body);color:var(--ink)}
+.thm[aria-pressed="true"]{border-color:var(--ink)}
+.thp{width:100%;aspect-ratio:1.5;border-radius:11px;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px rgba(0,0,0,.08)}
+.thp i{position:absolute;left:14%;right:14%;bottom:16%;height:26%;border-radius:6px}
+.thp i+i{left:auto;right:14%;width:26%;height:auto;top:18%;bottom:auto;aspect-ratio:1;border-radius:50%}
+.fhero{gap:10px;justify-content:flex-start}.fhero h2{flex:1;display:flex;flex-direction:column;gap:3px}
+.fhero h2 small{font:700 12.5px var(--body);color:var(--ink-2)}
+.fhi{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--ink);color:#fff;flex:0 0 auto}.fhi .ic{width:24px;height:24px}
+.fbox{background:var(--card-2);border-radius:18px;padding:12px;margin-top:10px}
+.fbox .rowlabel{margin-bottom:8px}.fbox .shint{display:block;margin-top:6px}
+.fbox .code,.fbox .tin{background:var(--card)}
+.fbox .fr{background:var(--card)}
+.fcreate .ic,.pcbtn .ic,.pbt .ic,.pbi .ic{width:18px;height:18px;display:inline-block;vertical-align:-3px}
+.pbi{display:grid;place-items:center}
+@media (orientation:landscape) and (max-height:560px){ .gcard .gcimg{width:72px;height:46px} .sq{flex-basis:72px} .dpanel{top:12px} }
+
+/* ================= OLGUN TEMALAR: Gece / Grafit / Kum ================= */
+html[data-theme="gece"]{--bg:#0f141c;--s1:#161d27;--s2:#1f2833;--s3:#2a3441;--tx:#eef2f7;--tx2:#a3afbf;--tx3:#6f7c8e;--ac:#e8b04a;--acd:#b9862c;--acTx:#1a1206;--ln:rgba(255,255,255,.08);--glass:rgba(22,29,39,.96)}
+html[data-theme="grafit"]{--bg:#111213;--s1:#18191b;--s2:#222427;--s3:#2d3034;--tx:#f2f2f0;--tx2:#a5a8ad;--tx3:#6c7076;--ac:#c6f24e;--acd:#93b932;--acTx:#141a04;--ln:rgba(255,255,255,.08);--glass:rgba(24,25,27,.96)}
+html[data-theme="kum"]{--bg:#efe8dc;--s1:#faf7f2;--s2:#efe8dd;--s3:#e2d8c8;--tx:#1f1b16;--tx2:#6b6256;--tx3:#998e7f;--ac:#c4552d;--acd:#963c1c;--acTx:#fff;--ln:rgba(31,27,22,.1);--glass:rgba(250,247,242,.97)}
+html.mt{--ink:var(--tx);--ink-2:var(--tx2);--muted:var(--tx3);--card:var(--s1);--card-2:var(--s2);--line:var(--ln);--accent:var(--ac);--accent-2:var(--ac);--pink:var(--ac);--pinkd:var(--ac);--good:#4cc27e;
+  --display:"Sora","Inter",system-ui,sans-serif;--body:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif}
+html.mt,html.mt body{background:var(--bg)}
+html.mt .logo{font:800 clamp(38px,8vw,58px)/.9 var(--display);letter-spacing:-.035em;color:#fff;-webkit-text-stroke:0;text-shadow:0 2px 24px rgba(0,0,0,.35);transform:translateX(-50%)}
+html.mt .logo small{font:700 11px var(--body);letter-spacing:.42em;color:rgba(255,255,255,.78);background:none;padding:0;margin-top:12px}
+html[data-theme="kum"] .logo{color:var(--tx);text-shadow:0 2px 20px rgba(255,255,255,.5)}
+html[data-theme="kum"] .logo small{color:var(--tx2)}
+html.mt .lvl,html.mt .stars,html.mt .nametag,html.mt .sbtn,html.mt .pbar,html.mt .online,html.mt .gcard,html.mt .sq,html.mt .tabs{background:var(--glass);color:var(--tx);box-shadow:0 1px 0 var(--ln) inset,0 10px 30px rgba(0,0,0,.28);backdrop-filter:none}
+html.mt .lvn{background:var(--ac);color:var(--acTx);box-shadow:none;font-family:var(--display)}
+html.mt .lvb b{font-family:var(--display);color:var(--tx)}
+html.mt .lvb i,html.mt .lvcard .bar,html.mt .q .qb i{background:var(--s3);box-shadow:none}
+html.mt .lvb em,html.mt .lvcard .bar em{background:var(--ac)}
+html.mt .q .qb em{background:var(--good)}
+html.mt .nametag{font-family:var(--display);font-size:15px}
+html.mt .gcard,html.mt .sq{border-radius:16px}
+html.mt .gcard .gcimg{border-radius:11px}
+html.mt .sq .ic,html.mt .tabs button[aria-pressed="true"] .ic{color:var(--ac)}
+html.mt .sbtn .ic{color:var(--tx)}
+html.mt .dbtn[aria-expanded="true"]{background:var(--ac)}html.mt .dbtn[aria-expanded="true"] .ic{color:var(--acTx)}
+html.mt .tabs{border-radius:18px;gap:2px}
+html.mt .tabs button{color:var(--tx3);font:700 10.5px var(--body);letter-spacing:.02em}
+html.mt .tabs button[aria-pressed="true"]{background:var(--s3);color:var(--tx)}
+html.mt .dot{box-shadow:0 0 0 2px var(--s1)}
+html.mt .btn{background:var(--ac);color:var(--acTx);box-shadow:0 3px 0 var(--acd);border-radius:14px;font-family:var(--display);letter-spacing:-.01em}
+html.mt .btn:active{box-shadow:0 1px 0 var(--acd)}
+html.mt .btn.alt{background:var(--s3);color:var(--tx);box-shadow:none}
+html.mt .btn.play{border-radius:16px;font-size:24px;letter-spacing:.06em;text-transform:uppercase;background:var(--ac);color:var(--acTx);text-shadow:none;box-shadow:0 4px 0 var(--acd),0 14px 30px rgba(0,0,0,.3)}
+html.mt .btn.play svg{filter:none;width:22px;height:22px}
+html.mt .btn.play:active{box-shadow:0 1px 0 var(--acd)}
+html.mt .btn.iwa{background:#25b45a;color:#fff;box-shadow:0 3px 0 #18883f}
+html.mt .sheetwrap{background:rgba(5,8,12,.55)}
+html.mt .sheet,html.mt .endcard,html.mt .introcard,html.mt .side,html.mt .dpanel,html.mt .pinv{background:var(--s1);color:var(--tx);box-shadow:0 0 0 1px var(--ln),0 24px 60px rgba(0,0,0,.5)}
+html.mt .sheet{border-radius:22px}
+html.mt .shead h2,html.mt .endcard h2,html.mt .introcard h2{font-family:var(--display);letter-spacing:-.02em;color:var(--tx)}
+html.mt .x{background:var(--s3);color:var(--tx2)}
+html.mt .rowlabel,html.mt .field label{color:var(--tx3);letter-spacing:.12em}
+html.mt .pk,html.mt .seg,html.mt .srow,html.mt .tin,html.mt .name,html.mt .code,html.mt .offer,html.mt .q,html.mt .gc,html.mt .thm,html.mt .dn,html.mt .ileg>span,html.mt .howto,html.mt .fr,html.mt .cm,html.mt .icode,html.mt .gin,html.mt .promo,html.mt .fsteps li,html.mt .fbox{background:var(--s2);color:var(--tx)}
+html.mt .fbox .fr,html.mt .fbox .code,html.mt .fbox .tin{background:var(--s3)}
+html.mt .pk[aria-pressed="true"],html.mt .seg button[aria-pressed="true"],html.mt .tin:focus,html.mt .name:focus{background:var(--s3);color:var(--tx);border-color:var(--ac);box-shadow:none}
+html.mt .pk[aria-pressed="true"],html.mt .gc[aria-pressed="true"],html.mt .thm[aria-pressed="true"],html.mt .wd[aria-pressed="true"]{border-color:var(--ac);outline-color:var(--ac)}
+html.mt .sw[aria-pressed="true"]::after{border-color:var(--tx)}
+html.mt input.sw{background:var(--s3)}html.mt input.sw:checked{background:var(--good)}
+html.mt .tin::placeholder,html.mt .promo input::placeholder{color:var(--tx3)}
+html.mt .promo{border-color:var(--s3)}html.mt .promo input{background:var(--s3);color:var(--tx)}
+html.mt .offer,html.mt .pg,html.mt .gbtn{box-shadow:none}
+html.mt .offer.free,html.mt .lvcard,html.mt .pcard,html.mt .finv{background:var(--s2);box-shadow:inset 0 0 0 1px var(--ln)}
+html.mt .offer .op,html.mt .q .qr,html.mt .pcn,html.mt .pmb{background:var(--s3);color:var(--tx)}
+html.mt .offer.free .op,html.mt .q .qr.go,html.mt .frb,html.mt .ebtn,html.mt .pib,html.mt .promo .pbtn,html.mt .fadd .pbtn,html.mt .pwset .pbtn,html.mt .cform .pbtn{background:var(--ac);color:var(--acTx);box-shadow:none}
+html.mt .offer .ob em{color:var(--ac)}
+html.mt .elink,html.mt .cn{color:var(--ac)}
+html.mt .cm.mine{background:var(--s3)}html.mt .cm.mine .cn{color:var(--tx2)}
+html.mt .pm{background:var(--s3)}
+html.mt .gbtn{background:#fff;color:#1f1f1f;border:0}
+html.mt .or::before,html.mt .or::after{background:var(--ln)}
+html.mt .fsteps i,html.mt .fhi{background:var(--ac);color:var(--acTx)}
+html.mt .mixchips .mchk[aria-pressed="true"],html.mt .gok{background:var(--ac);color:var(--acTx)}
+html.mt .cnt{background:rgba(76,194,126,.16);color:#5fd38d}
+html[data-theme="kum"] .cnt{color:#2f7a4c}
+html.mt .wd{border-radius:16px;box-shadow:none}
+html.mt .wd b{font-family:var(--display)}
+html.mt .plab b,html.mt .feed div,html.mt .toast{background:var(--glass);color:var(--tx);font-family:var(--body)}
+html.mt .pma,html.mt .pav span{font-family:var(--display)}
+html.mt .sbadge{background:var(--ac);color:var(--acTx);box-shadow:0 0 0 2px var(--s1)}
+html.mt .adbox{background:var(--s2);color:var(--tx)}
+/* oyun içi */
+html.mt .chip,html.mt .board,html.mt .buf,html.mt .emobtn,html.mt .emomenu{background:var(--glass);color:var(--tx);box-shadow:0 0 0 1px var(--ln),0 8px 22px rgba(0,0,0,.3)}
+html.mt .chip .quitb{background:var(--s3);color:var(--tx2);box-shadow:none}
+html.mt .rcode{background:var(--ac);color:var(--acTx)}
+html.mt .board li.me{color:var(--ac)}
+html.mt .timer,html.mt .score,html.mt .center .big{font-family:var(--display);letter-spacing:-.02em;text-shadow:0 2px 12px rgba(0,0,0,.45)!important}
+html.mt .timer small,html.mt .score small{text-shadow:0 1px 4px rgba(0,0,0,.5)!important;color:rgba(255,255,255,.85)!important}
+html.mt .stickhint{text-shadow:0 1px 4px rgba(0,0,0,.5)}
+html.mt .pofbtn .core,html.mt .turbobtn .core{background:var(--ac);color:var(--acTx);box-shadow:0 4px 0 var(--acd),0 12px 26px rgba(0,0,0,.35);font-family:var(--display)}
+html.mt .pofbtn.press .core,html.mt .turbobtn.press .core{box-shadow:0 1px 0 var(--acd)}
+html.mt #endc,html.mt #conn{background:rgba(5,8,12,.55)}
+html.mt .pod .bar{font-family:var(--display)}
+html.mt .introcard .kick,html.mt .introcard .cd,html.mt .lvup{color:var(--ac)}
+html.mt .endcard .earn{color:var(--ac)}
+html.mt .adx2{background:var(--ac);color:var(--acTx);box-shadow:none}
+html.mt .stick{background:rgba(255,255,255,.08);border-color:rgba(255,255,255,.22)}
+html.mt .stick i{background:rgba(255,255,255,.75)}
+html.mt .gasv span{background:rgba(20,40,20,.85)}
+html.mt .srow input[type=range]{accent-color:var(--ac)}
+html.mt .srow.col .seg{background:var(--bg)}
+@media (orientation:landscape) and (max-height:560px){ html.mt .logo{transform:none;left:max(18px,var(--safe-l));font-size:40px;text-align:left} }
 </style>
 <script type="importmap">
 {"imports":{"three":"/vendor/three/build/three.module.js"}}
@@ -472,11 +634,36 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 </head>
 <body>
 <canvas id="gl" aria-label="Oyun alanı"></canvas>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
+<symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.7 8.2 4.5v13.1L3 19.8zM9.8 4.5l4.4 1.9v13.2l-4.4-1.9zM15.8 6.4 21 4.2v13.1l-5.2 2.2z"/></symbol>
+<symbol id="i-target" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3.6a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8zm0 3.2a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/></symbol>
+<symbol id="i-shirt" viewBox="0 0 24 24"><path d="M8.2 3 2.8 5.7l1.9 4.6 2.3-1V21h10V9.3l2.3 1 1.9-4.6L15.8 3c-.6 1.7-2 2.8-3.8 2.8S8.8 4.7 8.2 3z"/></symbol>
+<symbol id="i-bag" viewBox="0 0 24 24"><path d="M5.1 8.2h13.8l-.9 12a1 1 0 0 1-1 .9H7a1 1 0 0 1-1-.9z"/><path d="M8.4 9.5V7a3.6 3.6 0 0 1 7.2 0v2.5h-1.9V7a1.7 1.7 0 0 0-3.4 0v2.5z"/></symbol>
+<symbol id="i-sliders" viewBox="0 0 24 24"><rect x="3" y="5.4" width="18" height="2.2" rx="1.1"/><rect x="3" y="11" width="18" height="2.2" rx="1.1"/><rect x="3" y="16.6" width="18" height="2.2" rx="1.1"/><circle cx="15.5" cy="6.5" r="2.8"/><circle cx="8" cy="12.1" r="2.8"/><circle cx="13" cy="17.7" r="2.8"/></symbol>
+<symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="7.8" r="3.7"/><path d="M2.3 20.2c0-3.8 3-6.8 6.7-6.8s6.7 3 6.7 6.8z"/><circle cx="16.8" cy="8.8" r="2.9"/><path d="M15 14c.6-.2 1.2-.3 1.9-.3 2.9 0 5.2 2.5 5.2 5.6v.9h-4.6c0-2.5-1-4.7-2.5-6.2z"/></symbol>
+<symbol id="i-chat" viewBox="0 0 24 24"><path d="M4.5 3.5h15A1.5 1.5 0 0 1 21 5v10.5a1.5 1.5 0 0 1-1.5 1.5H10l-5 4.2V17h-.5A1.5 1.5 0 0 1 3 15.5V5a1.5 1.5 0 0 1 1.5-1.5z"/></symbol>
+<symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18.3a3.2 3.2 0 1 1-2-3V5.2l13-2.4v12.5a3.2 3.2 0 1 1-2-3V7.3L9 8.9z"/></symbol>
+<symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="2"/><rect x="13" y="3" width="8" height="8" rx="2"/><rect x="3" y="13" width="8" height="8" rx="2"/><rect x="13" y="13" width="8" height="8" rx="2"/></symbol>
+<symbol id="i-crown" viewBox="0 0 24 24"><path d="M2.8 7.5 7.6 11 12 4.5l4.4 6.5 4.8-3.5L19.3 18H4.7zM4.8 19.5h14.4V21H4.8z"/></symbol>
+<symbol id="i-lock" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M7 10V8a5 5 0 0 1 10 0v2h.8a1.2 1.2 0 0 1 1.2 1.2v8.6a1.2 1.2 0 0 1-1.2 1.2H6.2A1.2 1.2 0 0 1 5 19.8v-8.6A1.2 1.2 0 0 1 6.2 10zm2.1 0h5.8V8a2.9 2.9 0 0 0-5.8 0z"/></symbol>
+<symbol id="i-plus" viewBox="0 0 24 24"><path d="M10.8 4h2.4v6.8H20v2.4h-6.8V20h-2.4v-6.8H4v-2.4h6.8z"/></symbol>
+<symbol id="i-chev" viewBox="0 0 24 24"><path d="M9 4.8 16.2 12 9 19.2l-1.7-1.7 5.5-5.5-5.5-5.5z"/></symbol>
+<symbol id="i-paw" viewBox="0 0 24 24"><ellipse cx="6.2" cy="10" rx="2" ry="2.5" transform="rotate(-20 6.2 10)"/><ellipse cx="9.8" cy="5.9" rx="2" ry="2.6"/><ellipse cx="14.2" cy="5.9" rx="2" ry="2.6"/><ellipse cx="17.8" cy="10" rx="2" ry="2.5" transform="rotate(20 17.8 10)"/><path d="M12 11.6c-3.2 0-6 2.9-6 5.6 0 1.8 1.4 2.8 3 2.8 1.2 0 1.8-.6 3-.6s1.8.6 3 .6c1.6 0 3-1 3-2.8 0-2.7-2.8-5.6-6-5.6z"/></symbol>
+<symbol id="i-leaf" viewBox="0 0 24 24"><path d="M20.5 3.5C11.4 3.5 5 8 5 14.6c0 1.3.3 2.5.8 3.5l-2.6 2.5 1.4 1.4 2.5-2.5c1 .6 2.3.9 3.6.9C17.9 20.4 20.5 12.6 20.5 3.5zM9 17.2l-.9-.9c2.5-3.2 5.3-5.8 8.6-7.7-2.8 2.4-5.4 5.2-7.7 8.6z"/></symbol>
+<symbol id="i-island" viewBox="0 0 24 24"><path d="M2 15.5c3.3 0 5.6-1.5 10-1.5s6.7 1.5 10 1.5L17.5 21h-11z"/><path d="M11.2 13.6V9.2C9 9.4 7.2 10.6 6 12.4c.2-3 2.5-5.2 5.5-5.6C9.7 5.6 7.6 5.3 5.6 6 7.4 3.9 10.4 3.4 12.6 5c.9-1.6 2.8-2.5 4.9-2.3-1.3.7-2.2 1.8-2.6 3 2.3-.2 4.4.9 5.5 2.8-1.7-.7-3.6-.8-5.3-.1 1.5 1 2.5 2.7 2.6 4.6-1.2-1.6-3-2.7-5.1-2.9v4.3z"/></symbol>
+<symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.5 2 4.5 13.6h6l-1.2 8.4 9.2-11.8h-6.1z"/></symbol>
+<symbol id="i-check" viewBox="0 0 24 24"><path d="M9.4 16.3 5.1 12 3.4 13.7l6 6L20.6 8.5l-1.7-1.7z"/></symbol>
+<symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z"/></symbol>
+<symbol id="i-star" viewBox="0 0 24 24"><path d="M12 2.6l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></symbol>
+<symbol id="i-palette" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2.5c5.5 0 9.5 3.8 9.5 8.3 0 3-2.4 4.7-5 4.7h-1.7c-.9 0-1.5.7-1.5 1.5 0 .4.2.7.4 1 .3.4.5.8.5 1.3 0 1.2-1 2.2-2.2 2.2C6.6 21.5 2.5 17.2 2.5 12S6.7 2.5 12 2.5zM7.3 10.8a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm2.6-4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm4.6 0a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2zm2.9 4a1.6 1.6 0 1 0 0 3.2 1.6 1.6 0 0 0 0-3.2z"/></symbol>
+</defs></svg>
 <div class="fps hidden" id="fps"></div>
 <div class="plabels" id="plabels"></div>
-<button class="sbtn" id="sbtn" aria-label="Sohbet ve arkadaşlar"><span>💬</span><b class="sbadge hidden" id="sbadge">0</b></button>
+<button class="sbtn" id="sbtn" aria-label="Sohbet ve arkadaşlar"><svg class="ic"><use href="#i-chat"/></svg><b class="sbadge hidden" id="sbadge">0</b></button>
+<button class="sbtn dbtn" id="dbtn" aria-label="Dans" aria-expanded="false"><svg class="ic"><use href="#i-music"/></svg></button>
+<div class="dpanel hidden" id="dpanel" role="dialog" aria-label="Danslar"><div class="dph"><b data-i="dTitle">Danslar</b><span class="dst" id="dstars"></span><button class="x" id="dclose" aria-label="Kapat">✕</button></div><div class="dlist" id="dlist"></div><small class="dnote" data-i="dNote">Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür.</small></div>
 <aside class="side" id="side" aria-label="Sohbet ve arkadaşlar">
-  <div class="shd"><div class="seg" id="stabs"><button type="button" data-st="chat" aria-pressed="true">💬 <span data-i="cTab">Sohbet</span></button><button type="button" data-st="fr" aria-pressed="false">👫 <span data-i="fList">Arkadaşların</span></button></div><button class="x" id="sclose" aria-label="Kapat">✕</button></div>
+  <div class="shd"><div class="seg" id="stabs"><button type="button" data-st="chat" aria-pressed="true"><span data-i="cTab">Sohbet</span></button><button type="button" data-st="fr" aria-pressed="false"><span data-i="fList">Arkadaşların</span></button></div><button class="x" id="sclose" aria-label="Kapat">✕</button></div>
   <div class="spane" id="spchat">
     <div class="clog" id="clog"></div>
     <div class="cempty" id="cempty"><p data-i="cNoParty">Parti sohbeti, bir partiye girince burada açılır.</p><button class="btn fcreate" id="cmk">👑 <span data-i="fCreate">Parti kur</span></button></div>
@@ -498,22 +685,21 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <h1 class="logo" id="logo">Pofuduk<small data-i="tag">Şiş · it · patlat</small></h1>
   <button class="nametag" id="nametag"><span id="nmshow">Pof</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 17.5V20h2.5L17 9.5 14.5 7 4 17.5zM19.7 6.8a1 1 0 0 0 0-1.4l-1.1-1.1a1 1 0 0 0-1.4 0l-1 1 2.5 2.5 1-1z" fill="currentColor"/></svg></button>
   <div class="dock">
-    <div class="tiles">
-      <button class="tile war" id="war"><i>🐾</i><span data-i="war">Pati Savaşı</span></button>
-      <button class="tile zen" id="zen"><i>🍉</i><span data-i="zen">Meyve Bahçesi</span></button>
-      <button class="tile fr" id="friends"><i>👫</i><span data-i="fTitle">Arkadaşla oyna</span></button>
-    </div>
-    <div class="pbar hidden" id="pbar"><button class="pbl" id="pbopen"><span class="pbt">👑 <span data-i="party">Parti</span> <b id="pbcode"></b></span><span class="pav" id="pbav"></span></button><button class="pbi" id="pbinv" aria-label="Davet">➕</button></div>
+    <div class="pbar hidden" id="pbar"><button class="pbl" id="pbopen"><span class="pbt"><svg class="ic"><use href="#i-crown"/></svg> <span data-i="party">Parti</span> <b id="pbcode"></b></span><span class="pav" id="pbav"></span></button><button class="pbi" id="pbinv" aria-label="Davet"><svg class="ic"><use href="#i-plus"/></svg></button></div>
     <div class="online hidden" id="onl"><i></i><span></span></div>
-    <button class="btn play" id="play"><span data-i="play">Oyna</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
+    <button class="gcard" id="gcard" aria-label="Oyun seç"><span class="gcimg" id="gcimg"></span><span class="gcbody"><small id="gckick" data-i="gSel">Seçili oyun</small><b id="gcname"></b><em id="gcsub"></em></span><span class="gcch"><svg class="ic"><use href="#i-grid"/></svg><span id="gcch" data-i="gChange">Değiştir</span></span></button>
+    <div class="prow">
+      <button class="sq" id="friends" aria-label="Arkadaşla oyna"><svg class="ic"><use href="#i-users"/></svg><span data-i="fShort">Arkadaşlar</span></button>
+      <button class="btn play" id="play"><span data-i="play">Oyna</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13a1 1 0 0 0 1.5.9l10.2-6.5a1 1 0 0 0 0-1.8L9.5 4.6A1 1 0 0 0 8 5.5z" fill="currentColor"/></svg></button>
+    </div>
     <div class="err hidden" id="err" role="alert"></div>
   </div>
   <nav class="tabs" id="tabs">
-    <button data-tab="map"><i>🗺️</i><span data-i="map">Adalar</span></button>
-    <button data-tab="quests"><i>🎯</i><span data-i="quests">Görevler</span><b class="dot hidden" id="qdot"></b></button>
-    <button data-tab="closet"><i>👕</i><span data-i="closet">Dolap</span></button>
-    <button data-tab="shop"><i>🛍️</i><span data-i="shop">Mağaza</span></button>
-    <button data-tab="settings"><i>⚙️</i><span data-i="settings">Ayarlar</span></button>
+    <button data-tab="map"><svg class="ic"><use href="#i-map"/></svg><span data-i="map">Adalar</span></button>
+    <button data-tab="quests"><svg class="ic"><use href="#i-target"/></svg><span data-i="quests">Görevler</span><b class="dot hidden" id="qdot"></b></button>
+    <button data-tab="closet"><svg class="ic"><use href="#i-shirt"/></svg><span data-i="closet">Dolap</span></button>
+    <button data-tab="shop"><svg class="ic"><use href="#i-bag"/></svg><span data-i="shop">Mağaza</span></button>
+    <button data-tab="settings"><svg class="ic"><use href="#i-sliders"/></svg><span data-i="settings">Ayarlar</span></button>
   </nav>
 </div>
 <div class="sheetwrap hidden" id="closet"><div class="sheet">
@@ -530,6 +716,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <div class="shead"><h2 data-i="settings">Ayarlar</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
   <section class="sset"><span class="rowlabel" data-i="myIdL">Oyuncu ID'n</span>
     <button class="srow idrow" id="myid2"><span class="sl">🪪 <b class="pidv">······</b></span><small data-i="myIdS">Arkadaşların bununla seni ekler · dokun, kopyala</small></button></section>
+  <section class="sset"><span class="rowlabel" data-i="sTheme">Tema</span><div class="themes" id="themes"></div><small class="shint" data-i="sThemeS">Menü ve oyun içi görünüm birlikte değişir.</small></section>
   <section class="sset hidden" id="acct">
     <span class="rowlabel" data-i="sAcct">Hesap</span>
     <button class="gbtn" id="glogin"><svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#FFC107" d="M43.6 20.5H42V20H24v8h11.3C33.7 32.7 29.2 36 24 36c-6.6 0-12-5.4-12-12s5.4-12 12-12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 12.9 4 4 12.9 4 24s8.9 20 20 20 20-8.9 20-20c0-1.3-.1-2.4-.4-3.5z"/><path fill="#FF3D00" d="M6.3 14.7l6.6 4.8C14.7 15.1 19 12 24 12c3.1 0 5.8 1.2 7.9 3.1l5.7-5.7C34 6.1 29.3 4 24 4 16.3 4 9.7 8.3 6.3 14.7z"/><path fill="#4CAF50" d="M24 44c5.2 0 9.9-2 13.4-5.2l-6.2-5.2C29.2 35.1 26.7 36 24 36c-5.2 0-9.6-3.3-11.3-7.9l-6.5 5C9.5 39.6 16.2 44 24 44z"/><path fill="#1976D2" d="M43.6 20.5H42V20H24v8h11.3c-.8 2.2-2.2 4.2-4.1 5.6l6.2 5.2C37 39.2 44 34 44 24c0-1.3-.1-2.4-.4-3.5z"/></svg><span><b data-i="gLogin">Google ile bağlan</b><small data-i="gLoginS">Yıldızların ve kostümlerin hiç kaybolmasın</small></span></button>
@@ -591,24 +778,16 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
   <p class="whint" data-i="shopNote">Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.</p>
 </div></div>
 <div class="adov hidden" id="adov"><div class="adbox"><div class="adtag">AD · <span data-i="adDemo">deneme reklamı</span></div><div class="adart">🍭☁️🐾</div><b data-i="adTitle">Pofuduk Adaları seni bekliyor!</b><div class="adcd" id="adcd">5</div></div></div>
-<div class="sheetwrap hidden" id="playsheet"><div class="sheet wide">
-  <div class="shead"><h2 data-i="whatplay">Ne oynayalım?</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
-  <div class="pgsec"><span class="rowlabel">🏝️ <span data-i="m_island">Ada Kapışması</span></span>
-    <div class="isl2">
-      <button class="pg isl" data-kind="timed"><span class="pi">⏱️</span><b data-i="islTimed">Süreli</b><small data-i="islTimedS">10 dakika. 3. dakikadan sonra yeniden doğma yok, sona kalan kazanır. 5. dakikada ada küçülmeye başlar.</small><em class="cnt" data-cnt="timed"></em></button>
-      <button class="pg isl endl" data-kind="endless"><span class="pi">♾️</span><b data-i="islEndless">Süresiz</b><small data-i="islEndlessS">Süre yok, ada hiç küçülmez. İstediğin kadar oyna.</small><em class="cnt" data-cnt="endless"></em></button>
-    </div>
-    <button class="pg onl" data-kind="online"><span class="pi">🌐</span><span><b data-i="islOnline">Online</b><small data-i="islOnlineS">Gerçek oyuncularla süresiz dev ada. Boş yerleri 🤖 botlar doldurur, yeni gelenlere hep 2 yer ayrılır.</small></span><em class="cnt" data-cnt="online"></em></button>
-    <div class="isltag"><span data-i="islTag">22 kişilik dev ada · tüy yavru trenini büyüt</span><span id="islbest"></span></div>
-  </div>
-  <div class="pgsec"><span class="rowlabel"><span data-i="minis">Mini oyunlar</span> <em class="cnt" data-cnt="mini"></em></span><div id="minilist"></div>
-    <button class="btn mixgo" id="mixgo"><span>🔀 <span data-i="mixPlay">Karışık oyna</span></span><small id="mixn"></small></button>
-    <div class="mixhint" data-i="mixHint">✓ işaretlediğin oyunlar Karışık'ta sırayla gelir</div>
-  </div>
-  <button class="pg onl pfr" id="pfr"><span class="pi">👫</span><span><b data-i="fTitle">Arkadaşla oyna</b><small data-i="fRow">Oda kur, linki gönder, birlikte oynayın</small></span></button>
+<div class="sheetwrap hidden" id="playsheet"><div class="sheet wide gpick">
+  <div class="shead"><h2 data-i="pickT">Oyun seç</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <p class="gphint" id="gphint" data-i="pickS">Bir oyuna dokun, seçilsin. Sonra Oyna'ya bas.</p>
+  <div class="gsec"><span class="rowlabel" data-i="m_island">Ada Kapışması</span><div class="ggrid" data-cat="isl"></div><div class="isltag"><span data-i="islTag">22 kişilik dev ada · tüy yavru trenini büyüt</span> <span id="islbest"></span></div></div>
+  <div class="gsec"><span class="rowlabel" data-i="minis">Mini oyunlar</span><div class="ggrid" data-cat="mini"></div>
+    <div class="mixset"><span data-i="mixIn">Karışık'ta gelenler</span><span class="mixchips" id="mixchips"></span></div></div>
+  <div class="gsec"><span class="rowlabel" data-i="gOther">Diğer oyunlar</span><div class="ggrid" data-cat="other"></div></div>
 </div></div>
 <div class="sheetwrap hidden" id="friendsheet"><div class="sheet">
-  <div class="shead"><h2 data-i="fTitle">Arkadaşla oyna</h2><button class="x" data-close aria-label="Kapat">✕</button></div>
+  <div class="shead fhero"><span class="fhi"><svg class="ic"><use href="#i-users"/></svg></span><h2><span data-i="fTitle">Arkadaşla oyna</span><small data-i="fHero">Parti kur, oyunu seç, birlikte girin</small></h2><button class="x" data-close aria-label="Kapat">✕</button></div>
   <div class="finv hidden" id="finv"><span class="fe">🎉</span><span class="ft"><b data-i="fInvited">Seni oyuna çağırdılar!</b><small><span data-i="room">Oda</span> <span id="finvc"></span></small></span><button class="btn fgo" id="finvgo" data-i="fEnter">Odaya gir</button></div>
   <div id="fnoparty">
     <ol class="fsteps">
@@ -616,20 +795,20 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
       <li><i>2</i><span data-i="fS2">Arkadaşlarını link ya da ID ile çağır</span></li>
       <li><i>3</i><span data-i="fS3">Oyunu sen seç, hep birlikte girin</span></li>
     </ol>
-    <button class="btn fcreate" id="pcreate"><span>👑 <span data-i="fCreate">Parti kur</span></span><small data-i="fCreateS">Ana menüde toplanın · en fazla 10 kişi</small></button>
+    <button class="btn fcreate" id="pcreate"><span><svg class="ic"><use href="#i-crown"/></svg> <span data-i="fCreate">Parti kur</span></span><small data-i="fCreateS">Ana menüde toplanın · en fazla 10 kişi</small></button>
   </div>
   <div class="pcard hidden" id="pcard">
     <div class="pchead"><span><small data-i="pCode">Parti kodu</small><b id="pccode">ABCD</b></span><span class="pcn" id="pcn">1/10</span></div>
     <div class="pmem" id="pmem"></div>
-    <div class="pcbtn"><button class="btn iwa" id="pcinv"><span>➕ <span data-i="pInvite">Davet et (link)</span></span></button><button class="btn alt" id="pcleave" data-i="pLeave">Partiden ayrıl</button></div>
+    <div class="pcbtn"><button class="btn iwa" id="pcinv"><span><svg class="ic"><use href="#i-plus"/></svg> <span data-i="pInvite">Davet et (link)</span></span></button><button class="btn alt" id="pcleave" data-i="pLeave">Partiden ayrıl</button></div>
     <p class="phint" id="phint"></p>
   </div>
-  <div class="or"><span data-i="fOr">arkadaşının kodu varsa</span></div>
+  <div class="fbox"><span class="rowlabel" data-i="fCodeL">Kodla katıl</span>
   <div class="join" id="joinrow">
     <input id="code" class="code" maxlength="4" placeholder="ABCD" autocomplete="off" spellcheck="false" aria-label="Oda kodu">
     <button class="btn" id="joinbtn" data-i="join">Katıl</button>
-  </div>
-  <div class="fsec">
+  </div><small class="shint" data-i="fOr">arkadaşının parti ya da oda kodu varsa</small></div>
+  <div class="fsec fbox">
     <div class="fhead"><span class="rowlabel" data-i="fList">Arkadaşların</span><button class="myid" id="myid1" title="Kopyala"><small data-i="myId">Senin ID'n</small> <b class="pidv">······</b> 📋</button></div>
     <form class="fadd" id="fadd" autocomplete="off"><input class="tin" id="faddin" maxlength="6" data-ph="fAddPh" placeholder="Arkadaşının ID'si" autocapitalize="characters" spellcheck="false"><button class="pbtn" data-i="fAdd">Ekle</button></form>
     <div class="flist" id="flist"></div>
@@ -644,15 +823,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
     <button class="btn alt" id="icopy">🔗 <span data-i="iCopy">Linki kopyala</span></button>
     <button class="btn alt hidden" id="ishare">📤 <span data-i="iShare">Paylaş</span></button>
   </div>
-  <button class="btn alt igm hidden" id="igm">🎮 <span data-i="iGame">Oynanacak oyunu seç</span></button>
-  <button class="btn iok" id="iok" data-close data-i="iOk">Tamam, oyuna dön</button>
+    <button class="btn iok" id="iok" data-close data-i="iOk">Tamam, oyuna dön</button>
 </div></div>
 
 <!-- OYUN İÇİ -->
 <div id="hud" class="hidden">
   <div class="names" id="names"></div>
   <div class="hudtop">
-    <div class="chip" id="roomchip"><span id="roomtxt"></span><button class="gm hidden" id="gmbtn" aria-label="Oyun seç"><span aria-hidden="true">🎮</span> <span class="tx" data-i="games">Oyun seç</span></button><button class="mute" id="mute" aria-label="Ses">🔊</button><button class="quitb" id="quitbtn" aria-label="Oyundan çık">✕</button></div>
+    <div class="chip" id="roomchip"><span id="roomtxt"></span><button class="mute" id="mute" aria-label="Ses">🔊</button><button class="quitb" id="quitbtn" aria-label="Oyundan çık">✕</button></div>
     <div class="timer" id="timer">1:30<small id="timersub"></small></div>
     <div class="board"><ol id="board"></ol></div>
   </div>
@@ -678,7 +856,6 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 <div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div><div class="cstat hidden" id="cstat"></div></div>
 <div id="endc" class="hidden"><div class="endcard"><h2 data-i="roundover">Tur bitti!</h2><div class="podium" id="podium"></div><div class="mine" id="mine"></div><div class="earn" id="earn"></div><button class="adx2 hidden" id="adx2">📺 <span data-i="x2">Reklam izle, yıldızları 2 katına çıkar</span></button><div class="nextmode" id="nextmode"></div><div class="next" id="next"></div></div></div>
 <div id="intro" class="hidden"><div class="introcard"><div class="ic" id="iic"></div><div class="kick" id="ikick"></div><h2 id="iname"></h2><p id="irule"></p><div class="ileg hidden" id="ileg"></div><div class="cd" id="icd"></div></div></div>
-<div id="modes" class="hidden" role="dialog" aria-modal="true"><div class="modesheet"><h2 data-i="pickgame">Oyun seç</h2><div class="hint" data-i="pickhint">Seçince yeni tur hemen başlar</div><div id="modelist"></div><button class="btn alt" id="modesclose" data-i="close">Kapat</button></div></div>
 <div id="conn" class="hidden"><div class="endcard"><h2 data-i="lost">Bağlantı koptu</h2><p data-i="lostp">İnternet bağlantını kontrol et ve tekrar dene.</p><button class="btn" id="retry" data-i="back">Ana ekrana dön</button></div></div>
 <div class="toast" id="toast"></div>
 <div class="pinv hidden" id="pinv" role="alert"><span class="pie">👫</span><span class="pit"><b id="pinvt"></b><small id="pinvs"></small></span><button class="pib" id="pinvok" data-i="pJoin">Katıl</button><button class="pix" id="pinvno" aria-label="Kapat">✕</button></div>
@@ -701,7 +878,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 40;   // R_ISL: Ada Kapı�
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { cTab:'Sohbet', cNoParty:'Parti sohbeti, bir partiye girince burada açılır.', cPh:'Mesaj yaz…', cNote:'İsme dokun: sessize al. Kaba sözler otomatik gizlenir.', cFirst:'İlk mesajı sen yaz 👋', cSlow:'Biraz yavaş, çok hızlı yazıyorsun', cMuted:'{a} sessize alındı', cUnmuted:'{a} artık duyuluyor', fAddBy:'ID ile arkadaş ekle', pu_life:'Ekstra can', pus_life:'Elenirsen bir kez daha doğarsın', lifeL:'1 kez geri doğ', gasL:'Zehirli sis: kalan 7:00\'de gelir, 4:00\'te durur. Dışında kalan erir.', gasGo:'Zehirli sis geliyor!', gasSub:'Sis 3 dakika boyunca daralacak. Dışında kalanın treni erir, merkeze yakın kal!', gasOut:'☠️ Zehirli sistesin! Merkeze dön', gasF:'{a} zehirli siste eridi', gasDead:'Siste eridin ☠️', lifeUsed:'Ekstra canın kullanıldı', lifeUsedS:'Bir kez daha doğuyorsun, dikkatli ol!', lifeF:'{a} ekstra canıyla geri döndü ❤️', norespSub2:'Artık yeniden doğma yok. Yerdeki ❤️ ekstra canı kapan, sona kalan kazanır!', party:'Parti', pCode:'Parti kodu', pInvite:'Davet et (link)', pLeave:'Partiden ayrıl', pJoin:'Katıl', fList:'Arkadaşların', myId:'Senin ID\'n', myIdL:'Oyuncu ID\'n', myIdS:'Arkadaşların seni bununla ekler · dokun, kopyala', fAddPh:'Arkadaşının ID\'si', fAdd:'Ekle', fEmpty:'Henüz arkadaşın yok. Arkadaşından ID\'sini iste, yukarıya yazıp ekle.', fInvite:'Davet et', fOnline:'Çevrimiçi', fOffline:'Çevrimdışı', fPlaying:'Oyunda', fInParty:'Partide', fAdded:'{a} arkadaşlarına eklendi 👫', fAddedOff:'ID kaydedildi. Arkadaşın çevrimiçi olunca adı görünür.', fYouT:'{a} seni arkadaş ekledi', fYouS:'Sen de onu ekle, birbirinizi görün', fBack:'Ekle', fBadId:'ID 6 harf/rakam olmalı', fSelf:'Bu senin kendi ID\'n 🙂', fHave:'Bu arkadaş zaten listende', pInvT:'{a} seni partisine çağırıyor', iInvT:'{a} seni odasına çağırıyor', pInvS:'Birlikte oynayalım!', pSent:'Davet gönderildi 📨', pOff:'Arkadaşın şu an çevrimdışı', pKicked:'Partiden çıkarıldın', pLeft:'Partiden ayrıldın', pMade:'Parti kuruldu 👑 Şimdi arkadaşlarını çağır', pIn:'Partiye katıldın 🎉', pFull:'Parti dolu (10 kişi)', pGone:'Bu parti artık yok', pWaitLead:'👑 Oyunu parti lideri seçip başlatacak', pWar4:'Pati Savaşı en fazla 4 kişiyle oynanır', pLeader:'lider', pHintL:'Oyna\'ya bas ve oyunu seç, partideki herkes seninle birlikte girer.', pHintM:'👑 {a} oyunu seçip başlatacak, sen burada bekle.', pTitle:'Partiye çağır', pHintI:'Linki gönder ya da kodu söyle. Gelen herkes ana menüde senin partine katılır.', pOk:'Tamam', pMsg:'Pofuduk\'ta partime gel! 🐾 Parti kodu: {c}. Katılmak için dokun:', idCopied:'ID kopyalandı 📋', fTitle:'Arkadaşla oyna', fInvited:'Seni oyuna çağırdılar!', fEnter:'Odaya gir', fS1:'Parti kur', fS2:'Arkadaşlarını link ya da ID ile çağır', fS3:'Oyunu sen seç, hep birlikte girin', fCreate:'Parti kur', fCreateS:'Ana menüde toplanın · en fazla 10 kişi', fOr:'arkadaşının parti ya da oda kodu varsa', fRow:'Oda kur, linki gönder, birlikte oynayın', iTitle:'Arkadaşlarını çağır', iHint:'Linki gönder ya da kodu söyle. Arkadaşın "Arkadaşla oyna" kısmına kodu yazıp bu odaya gelir.', iCode:'Oda kodu', iWa:'WhatsApp ile gönder', iCopy:'Linki kopyala', iShare:'Paylaş', iGame:'Oynanacak oyunu seç', iOk:'Tamam, oyuna dön', iMsg:'Pofuduk\'ta benimle oyna! 🐾 Oda kodu: {c}. Gelmek için dokun:', settings:'Ayarlar', sAcct:'Hesap', sSound:'Ses', sSfx:'Efektler', sMusic:'Müzik', sVib:'Titreşim', sGfx:'Görüntü', sQual:'Grafik kalitesi', qAuto:'Otomatik', qLow:'Düşük', qMid:'Orta', qHigh:'Yüksek', qHint:'Otomatik: oyun takılırsa kaliteyi kendisi düşürür.', sShake:'Ekran sarsıntısı', sFps:'FPS göster', sLang:'Dil', eOr:'veya e-posta ile', eIn:'Giriş yap', eUp:'Hesap aç', eMail:'E-posta adresin', ePw:'Şifre (en az 6)', eNewPw:'Yeni şifre (en az 6)', eSave:'Kaydet', eForgot:'Şifremi unuttum', eSetPw:'🔑 Şifre belirle', eChgPw:'🔑 Şifreyi değiştir', eBadMail:'E-posta adresi doğru görünmüyor', eNeedMail:'Önce e-posta adresini yaz', eWeak:'Şifre en az 6 karakter olmalı', eInUse:'Bu e-postayla hesap var, Giriş yap\'ı dene', eWrong:'E-posta ya da şifre yanlış', eMany:'Çok fazla deneme, biraz bekle', eOff:'E-posta girişi henüz açılmadı', eRecent:'Güvenlik için çıkış yapıp tekrar gir, sonra dene', eSent:'Şifre yenileme bağlantısı e-postana gönderildi 📬', ePwOk:'Şifren kaydedildi 🔑', shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { dTitle:'Danslar', dNote:'Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür. Karakterine dokununca da dans eder.', dLv:'Bu dans {n}. seviyede açılır', dNeed:'{n} ⭐ daha lazım', dGot:'{a} dansı senin! 💃', sTheme:'Tema', sThemeS:'Menü ve oyun içi görünüm birlikte değişir.', gSel:'Seçili oyun', gSelYou:'Partinin oyunu · sen seçiyorsun', gSelLead:'Lider seçti', gChange:'Değiştir', gSee:'Gör', gSolo:'Tek kişilik, partide oynanmaz', gOther:'Diğer oyunlar', pickT:'Oyun seç', pickS:'Bir oyuna dokun, seçilsin. Sonra Oyna\'ya bas.', mixIn:'Karışık\'ta gelenler', fShort:'Arkadaşlar', fHero:'Parti kur, oyunu seç, birlikte girin', fCodeL:'Kodla katıl', gs_timed:'10 dk · zehirli sis · sona kalan kazanır', gs_endless:'Süre yok, rahat oyna', gs_online:'Gerçek oyuncularla dev ada', gs_war:'Sıra tabanlı atış · 2-4 kişi', gs_zen:'Rahatlatıcı meyve kesme', cTab:'Sohbet', cNoParty:'Parti sohbeti, bir partiye girince burada açılır.', cPh:'Mesaj yaz…', cNote:'İsme dokun: sessize al. Kaba sözler otomatik gizlenir.', cFirst:'İlk mesajı sen yaz 👋', cSlow:'Biraz yavaş, çok hızlı yazıyorsun', cMuted:'{a} sessize alındı', cUnmuted:'{a} artık duyuluyor', fAddBy:'ID ile arkadaş ekle', pu_life:'Ekstra can', pus_life:'Elenirsen bir kez daha doğarsın', lifeL:'1 kez geri doğ', gasL:'Zehirli sis: kalan 7:00\'de gelir, 4:00\'te durur. Dışında kalan erir.', gasGo:'Zehirli sis geliyor!', gasSub:'Sis 3 dakika boyunca daralacak. Dışında kalanın treni erir, merkeze yakın kal!', gasOut:'☠️ Zehirli sistesin! Merkeze dön', gasF:'{a} zehirli siste eridi', gasDead:'Siste eridin ☠️', lifeUsed:'Ekstra canın kullanıldı', lifeUsedS:'Bir kez daha doğuyorsun, dikkatli ol!', lifeF:'{a} ekstra canıyla geri döndü ❤️', norespSub2:'Artık yeniden doğma yok. Yerdeki ❤️ ekstra canı kapan, sona kalan kazanır!', party:'Parti', pCode:'Parti kodu', pInvite:'Davet et (link)', pLeave:'Partiden ayrıl', pJoin:'Katıl', fList:'Arkadaşların', myId:'Senin ID\'n', myIdL:'Oyuncu ID\'n', myIdS:'Arkadaşların seni bununla ekler · dokun, kopyala', fAddPh:'Arkadaşının ID\'si', fAdd:'Ekle', fEmpty:'Henüz arkadaşın yok. Arkadaşından ID\'sini iste, yukarıya yazıp ekle.', fInvite:'Davet et', fOnline:'Çevrimiçi', fOffline:'Çevrimdışı', fPlaying:'Oyunda', fInParty:'Partide', fAdded:'{a} arkadaşlarına eklendi 👫', fAddedOff:'ID kaydedildi. Arkadaşın çevrimiçi olunca adı görünür.', fYouT:'{a} seni arkadaş ekledi', fYouS:'Sen de onu ekle, birbirinizi görün', fBack:'Ekle', fBadId:'ID 6 harf/rakam olmalı', fSelf:'Bu senin kendi ID\'n 🙂', fHave:'Bu arkadaş zaten listende', pInvT:'{a} seni partisine çağırıyor', iInvT:'{a} seni odasına çağırıyor', pInvS:'Birlikte oynayalım!', pSent:'Davet gönderildi 📨', pOff:'Arkadaşın şu an çevrimdışı', pKicked:'Partiden çıkarıldın', pLeft:'Partiden ayrıldın', pMade:'Parti kuruldu 👑 Şimdi arkadaşlarını çağır', pIn:'Partiye katıldın 🎉', pFull:'Parti dolu (10 kişi)', pGone:'Bu parti artık yok', pWaitLead:'👑 Oyunu parti lideri seçip başlatacak', pWar4:'Pati Savaşı en fazla 4 kişiyle oynanır', pLeader:'lider', pHintL:'Oyna\'ya bas ve oyunu seç, partideki herkes seninle birlikte girer.', pHintM:'👑 {a} oyunu seçip başlatacak, sen burada bekle.', pTitle:'Partiye çağır', pHintI:'Linki gönder ya da kodu söyle. Gelen herkes ana menüde senin partine katılır.', pOk:'Tamam', pMsg:'Pofuduk\'ta partime gel! 🐾 Parti kodu: {c}. Katılmak için dokun:', idCopied:'ID kopyalandı 📋', fTitle:'Arkadaşla oyna', fInvited:'Seni oyuna çağırdılar!', fEnter:'Odaya gir', fS1:'Parti kur', fS2:'Arkadaşlarını link ya da ID ile çağır', fS3:'Oyunu sen seç, hep birlikte girin', fCreate:'Parti kur', fCreateS:'Ana menüde toplanın · en fazla 10 kişi', fOr:'arkadaşının parti ya da oda kodu varsa', fRow:'Oda kur, linki gönder, birlikte oynayın', iTitle:'Arkadaşlarını çağır', iHint:'Linki gönder ya da kodu söyle. Arkadaşın "Arkadaşla oyna" kısmına kodu yazıp bu odaya gelir.', iCode:'Oda kodu', iWa:'WhatsApp ile gönder', iCopy:'Linki kopyala', iShare:'Paylaş', iGame:'Oynanacak oyunu seç', iOk:'Tamam, oyuna dön', iMsg:'Pofuduk\'ta benimle oyna! 🐾 Oda kodu: {c}. Gelmek için dokun:', settings:'Ayarlar', sAcct:'Hesap', sSound:'Ses', sSfx:'Efektler', sMusic:'Müzik', sVib:'Titreşim', sGfx:'Görüntü', sQual:'Grafik kalitesi', qAuto:'Otomatik', qLow:'Düşük', qMid:'Orta', qHigh:'Yüksek', qHint:'Otomatik: oyun takılırsa kaliteyi kendisi düşürür.', sShake:'Ekran sarsıntısı', sFps:'FPS göster', sLang:'Dil', eOr:'veya e-posta ile', eIn:'Giriş yap', eUp:'Hesap aç', eMail:'E-posta adresin', ePw:'Şifre (en az 6)', eNewPw:'Yeni şifre (en az 6)', eSave:'Kaydet', eForgot:'Şifremi unuttum', eSetPw:'🔑 Şifre belirle', eChgPw:'🔑 Şifreyi değiştir', eBadMail:'E-posta adresi doğru görünmüyor', eNeedMail:'Önce e-posta adresini yaz', eWeak:'Şifre en az 6 karakter olmalı', eInUse:'Bu e-postayla hesap var, Giriş yap\'ı dene', eWrong:'E-posta ya da şifre yanlış', eMany:'Çok fazla deneme, biraz bekle', eOff:'E-posta girişi henüz açılmadı', eRecent:'Güvenlik için çıkış yapıp tekrar gir, sonra dene', eSent:'Şifre yenileme bağlantısı e-postana gönderildi 📬', ePwOk:'Şifren kaydedildi 🔑', shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Adalar', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'patlatma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte patlatma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} patlatma 🔥', sec:'sn', feastL:'Şeker yağmuru: haritada ⭐ çıkınca oraya koş!', emoL:'Emoji tuşuyla (ya da 1-6) tepki at', islKick:'Dev ada', bestRec:' · 🏆 Rekorun: {n}', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -721,7 +898,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { cTab:'Chat', cNoParty:'Party chat opens here once you are in a party.', cPh:'Type a message…', cNote:'Tap a name to mute. Rude words are hidden automatically.', cFirst:'Say hi first 👋', cSlow:'Slow down a little', cMuted:'{a} muted', cUnmuted:'{a} unmuted', fAddBy:'Add a friend by ID', pu_life:'Extra life', pus_life:'If you get knocked out, you respawn once', lifeL:'Respawn once', gasL:'Toxic fog: arrives at 7:00 left, stops at 4:00. Outside it you melt.', gasGo:'Toxic fog incoming!', gasSub:'The fog closes in for 3 minutes. Outside it your train melts, stay near the center!', gasOut:'☠️ You are in the toxic fog! Head to the center', gasF:'{a} melted in the toxic fog', gasDead:'You melted in the fog ☠️', lifeUsed:'Extra life used', lifeUsedS:'You get one more go, be careful!', lifeF:'{a} came back with an extra life ❤️', norespSub2:'No more respawns. Grab a ❤️ extra life from the ground, last one standing wins!', party:'Party', pCode:'Party code', pInvite:'Invite (link)', pLeave:'Leave party', pJoin:'Join', fList:'Your friends', myId:'Your ID', myIdL:'Your player ID', myIdS:'Friends add you with this · tap to copy', fAddPh:'Friend\'s ID', fAdd:'Add', fEmpty:'No friends yet. Ask a friend for their ID and add it above.', fInvite:'Invite', fOnline:'Online', fOffline:'Offline', fPlaying:'Playing', fInParty:'In party', fAdded:'{a} added to friends 👫', fAddedOff:'ID saved. Their name shows up when they come online.', fYouT:'{a} added you as a friend', fYouS:'Add them back to see each other', fBack:'Add', fBadId:'An ID is 6 letters/digits', fSelf:'That is your own ID 🙂', fHave:'Already in your list', pInvT:'{a} invites you to their party', iInvT:'{a} invites you to their room', pInvS:'Let\'s play together!', pSent:'Invite sent 📨', pOff:'Your friend is offline right now', pKicked:'You were removed from the party', pLeft:'You left the party', pMade:'Party created 👑 Now invite your friends', pIn:'You joined the party 🎉', pFull:'Party is full (10 players)', pGone:'This party no longer exists', pWaitLead:'👑 The party leader picks and starts the game', pWar4:'Paw Battle is for up to 4 players', pLeader:'leader', pHintL:'Tap Play and pick a game, everyone in the party joins with you.', pHintM:'👑 {a} will pick and start the game, wait here.', pTitle:'Invite to party', pHintI:'Send the link or tell them the code. Everyone who joins lands in your party on the main menu.', pOk:'OK', pMsg:'Join my Pofuduk party! 🐾 Party code: {c}. Tap to join:', idCopied:'ID copied 📋', fTitle:'Play with friends', fInvited:'You are invited to play!', fEnter:'Join room', fS1:'Create a party', fS2:'Invite friends by link or ID', fS3:'You pick the game, everyone joins together', fCreate:'Create a party', fCreateS:'Gather on the main menu · up to 10 players', fOr:'got a party or room code?', fRow:'Create a room, send the link, play together', iTitle:'Invite your friends', iHint:'Send the link or tell them the code. They type it in "Play with friends" to join this room.', iCode:'Room code', iWa:'Send on WhatsApp', iCopy:'Copy link', iShare:'Share', iGame:'Pick the game to play', iOk:'OK, back to the game', iMsg:'Play Pofuduk with me! 🐾 Room code: {c}. Tap to join:', settings:'Settings', sAcct:'Account', sSound:'Sound', sSfx:'Effects', sMusic:'Music', sVib:'Vibration', sGfx:'Display', sQual:'Graphics quality', qAuto:'Auto', qLow:'Low', qMid:'Medium', qHigh:'High', qHint:'Auto: lowers quality by itself if the game stutters.', sShake:'Screen shake', sFps:'Show FPS', sLang:'Language', eOr:'or with email', eIn:'Sign in', eUp:'Create account', eMail:'Your email', ePw:'Password (6+ characters)', eNewPw:'New password (6+ characters)', eSave:'Save', eForgot:'Forgot password', eSetPw:'🔑 Set a password', eChgPw:'🔑 Change password', eBadMail:'That email does not look right', eNeedMail:'Type your email first', eWeak:'Password needs at least 6 characters', eInUse:'An account exists for this email, try Sign in', eWrong:'Wrong email or password', eMany:'Too many tries, wait a bit', eOff:'Email sign-in is not enabled yet', eRecent:'For safety, sign out and back in, then try again', eSent:'Password reset link sent to your email 📬', ePwOk:'Password saved 🔑', shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { dTitle:'Dances', dNote:'New dances unlock as you level up, buy them with stars. Your party sees you dance. Tap your character to dance too.', dLv:'Unlocks at level {n}', dNeed:'You need {n} more ⭐', dGot:'{a} is yours! 💃', sTheme:'Theme', sThemeS:'Changes the menus and the in-game look together.', gSel:'Selected game', gSelYou:'Party game · you pick', gSelLead:'Leader picked', gChange:'Change', gSee:'View', gSolo:'Single player, not for parties', gOther:'More games', pickT:'Pick a game', pickS:'Tap a game to select it. Then hit Play.', mixIn:'In the Mixed rotation', fShort:'Friends', fHero:'Make a party, pick a game, jump in together', fCodeL:'Join with a code', gs_timed:'10 min · toxic fog · last one standing', gs_endless:'No timer, play at your pace', gs_online:'Giant island with real players', gs_war:'Turn-based shooting · 2-4 players', gs_zen:'Relaxing fruit slicing', cTab:'Chat', cNoParty:'Party chat opens here once you are in a party.', cPh:'Type a message…', cNote:'Tap a name to mute. Rude words are hidden automatically.', cFirst:'Say hi first 👋', cSlow:'Slow down a little', cMuted:'{a} muted', cUnmuted:'{a} unmuted', fAddBy:'Add a friend by ID', pu_life:'Extra life', pus_life:'If you get knocked out, you respawn once', lifeL:'Respawn once', gasL:'Toxic fog: arrives at 7:00 left, stops at 4:00. Outside it you melt.', gasGo:'Toxic fog incoming!', gasSub:'The fog closes in for 3 minutes. Outside it your train melts, stay near the center!', gasOut:'☠️ You are in the toxic fog! Head to the center', gasF:'{a} melted in the toxic fog', gasDead:'You melted in the fog ☠️', lifeUsed:'Extra life used', lifeUsedS:'You get one more go, be careful!', lifeF:'{a} came back with an extra life ❤️', norespSub2:'No more respawns. Grab a ❤️ extra life from the ground, last one standing wins!', party:'Party', pCode:'Party code', pInvite:'Invite (link)', pLeave:'Leave party', pJoin:'Join', fList:'Your friends', myId:'Your ID', myIdL:'Your player ID', myIdS:'Friends add you with this · tap to copy', fAddPh:'Friend\'s ID', fAdd:'Add', fEmpty:'No friends yet. Ask a friend for their ID and add it above.', fInvite:'Invite', fOnline:'Online', fOffline:'Offline', fPlaying:'Playing', fInParty:'In party', fAdded:'{a} added to friends 👫', fAddedOff:'ID saved. Their name shows up when they come online.', fYouT:'{a} added you as a friend', fYouS:'Add them back to see each other', fBack:'Add', fBadId:'An ID is 6 letters/digits', fSelf:'That is your own ID 🙂', fHave:'Already in your list', pInvT:'{a} invites you to their party', iInvT:'{a} invites you to their room', pInvS:'Let\'s play together!', pSent:'Invite sent 📨', pOff:'Your friend is offline right now', pKicked:'You were removed from the party', pLeft:'You left the party', pMade:'Party created 👑 Now invite your friends', pIn:'You joined the party 🎉', pFull:'Party is full (10 players)', pGone:'This party no longer exists', pWaitLead:'👑 The party leader picks and starts the game', pWar4:'Paw Battle is for up to 4 players', pLeader:'leader', pHintL:'Tap Play and pick a game, everyone in the party joins with you.', pHintM:'👑 {a} will pick and start the game, wait here.', pTitle:'Invite to party', pHintI:'Send the link or tell them the code. Everyone who joins lands in your party on the main menu.', pOk:'OK', pMsg:'Join my Pofuduk party! 🐾 Party code: {c}. Tap to join:', idCopied:'ID copied 📋', fTitle:'Play with friends', fInvited:'You are invited to play!', fEnter:'Join room', fS1:'Create a party', fS2:'Invite friends by link or ID', fS3:'You pick the game, everyone joins together', fCreate:'Create a party', fCreateS:'Gather on the main menu · up to 10 players', fOr:'got a party or room code?', fRow:'Create a room, send the link, play together', iTitle:'Invite your friends', iHint:'Send the link or tell them the code. They type it in "Play with friends" to join this room.', iCode:'Room code', iWa:'Send on WhatsApp', iCopy:'Copy link', iShare:'Share', iGame:'Pick the game to play', iOk:'OK, back to the game', iMsg:'Play Pofuduk with me! 🐾 Room code: {c}. Tap to join:', settings:'Settings', sAcct:'Account', sSound:'Sound', sSfx:'Effects', sMusic:'Music', sVib:'Vibration', sGfx:'Display', sQual:'Graphics quality', qAuto:'Auto', qLow:'Low', qMid:'Medium', qHigh:'High', qHint:'Auto: lowers quality by itself if the game stutters.', sShake:'Screen shake', sFps:'Show FPS', sLang:'Language', eOr:'or with email', eIn:'Sign in', eUp:'Create account', eMail:'Your email', ePw:'Password (6+ characters)', eNewPw:'New password (6+ characters)', eSave:'Save', eForgot:'Forgot password', eSetPw:'🔑 Set a password', eChgPw:'🔑 Change password', eBadMail:'That email does not look right', eNeedMail:'Type your email first', eWeak:'Password needs at least 6 characters', eInUse:'An account exists for this email, try Sign in', eWrong:'Wrong email or password', eMany:'Too many tries, wait a bit', eOff:'Email sign-in is not enabled yet', eRecent:'For safety, sign out and back in, then try again', eSent:'Password reset link sent to your email 📬', ePwOk:'Password saved 🔑', shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Islands', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'pops', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double pop! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} pops 🔥', sec:'s', feastL:'Candy rain: when a ⭐ shows on the map, run there!', emoL:'React with the emoji button (or keys 1-6)', islKick:'Giant island', bestRec:' · 🏆 Your best: {n}', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -759,7 +936,7 @@ function applyLang(){
   document.title = lang === 'tr' ? 'Pofuduk Arena' : 'Puff Arena';
   if (!('ontouchstart' in window)) $('#stickhint').textContent = t('keyhint');
 }
-document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); });
+document.querySelectorAll('[data-lang]').forEach(b => b.onclick = () => { lang = b.dataset.lang; store.set('lang', lang); applyLang(); renderGcard(); applyTheme(theme); });
 
 /* =============================================================
    2) 3D SAHNE: gün batımı gökyüzü, bulutlar, ışık
@@ -787,7 +964,7 @@ const sky = new THREE.Mesh(new THREE.SphereGeometry(200, 32, 16), new THREE.Shad
 }));
 scene.add(sky);
 
-scene.add(new THREE.HemisphereLight('#fff4fb', '#a58ad8', 1.35));
+const hemi = new THREE.HemisphereLight('#fff4fb', '#a58ad8', 1.35); scene.add(hemi);
 const sunL = new THREE.DirectionalLight('#fff1dc', 2.0);
 sunL.position.set(-14, 26, 10); sunL.castShadow = true;
 sunL.shadow.mapSize.set(1024, 1024); sunL.shadow.bias = -0.0005; sunL.shadow.normalBias = 0.03;
@@ -818,12 +995,24 @@ for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++){
 }
 const tileGeo = new THREE.CylinderGeometry(HEX * .97, HEX * .9, 1.1, 6); tileGeo.translate(0, -0.55, 0); tileGeo.rotateY(PI / 6);
 const tileMat = new THREE.MeshStandardMaterial({ roughness: .72, metalness: 0 });
+const stoneTex = (() => {   // olgun temalar için taş dokusu (resim dosyası yok, burada çiziliyor)
+  const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+  x.fillStyle = '#d6d6d6'; x.fillRect(0, 0, 256, 256);
+  for (let i = 0; i < 46; i++){ const r = 14 + Math.random() * 46, g = x.createRadialGradient(0, 0, 0, 0, 0, r); const v = Math.random() > .5 ? 255 : 150;
+    g.addColorStop(0, `rgba(${v},${v},${v},.10)`); g.addColorStop(1, 'rgba(0,0,0,0)'); x.save(); x.translate(Math.random() * 256, Math.random() * 256); x.fillStyle = g; x.fillRect(-r, -r, r * 2, r * 2); x.restore(); }
+  for (let i = 0; i < 2600; i++){ const v = 120 + Math.random() * 135 | 0; x.fillStyle = `rgba(${v},${v},${v},${.12 + Math.random() * .2})`; x.fillRect(Math.random() * 256, Math.random() * 256, 1 + Math.random() * 1.6, 1 + Math.random() * 1.6); }
+  x.strokeStyle = 'rgba(90,90,90,.22)'; x.lineWidth = 1;
+  for (let i = 0; i < 5; i++){ x.beginPath(); let px = Math.random() * 256, py = Math.random() * 256; x.moveTo(px, py); for (let k = 0; k < 6; k++){ px += (Math.random() - .5) * 40; py += (Math.random() - .5) * 40; x.lineTo(px, py); } x.stroke(); }
+  const g = x.createRadialGradient(128, 128, 70, 128, 128, 132); g.addColorStop(0, 'rgba(0,0,0,0)'); g.addColorStop(1, 'rgba(40,40,40,.35)'); x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+  const t_ = new THREE.CanvasTexture(c); t_.colorSpace = THREE.SRGBColorSpace; t_.anisotropy = 4; return t_;
+})();
 const tileMesh = new THREE.InstancedMesh(tileGeo, tileMat, tiles.length);
 tileMesh.receiveShadow = true; tileMesh.castShadow = false;
 const RING_COLS = ['#fff3e2', '#ffe4ec', '#fff3e2', '#e9e2ff', '#fff3e2', '#dff5ec', '#fff3e2'].map(c => new THREE.Color(c));
 const WARN = new THREE.Color('#ff7a7a');
 tiles.forEach((tl, i) => { tl.base = RING_COLS[tl.ring % RING_COLS.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); tileMesh.setColorAt(i, tl.base); });
 const BIG_COLS = ['#fff3e2', '#e2f6ff', '#fff3e2', '#ffe9d6', '#fff3e2', '#e9ffe6', '#fff3e2', '#f3e6ff'].map(c => new THREE.Color(c));
+let bigCols = BIG_COLS;
 scene.add(tileMesh);
 // Adanın altı: ters koni kaya
 const rock = new THREE.Mesh(new THREE.ConeGeometry(R_START * .92, 12, 9, 3), new THREE.MeshStandardMaterial({ color: '#8a6fb0', roughness: 1, flatShading: true }));
@@ -860,7 +1049,7 @@ function updateOuter(dt, now){
   let ch = false, cc = false;
   for (let i = 0; i < tilesO.length; i++){
     const tl = tilesO[i];
-    if (!tl.base){ tl.base = BIG_COLS[tl.ring % BIG_COLS.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); }
+    if (!tl.base){ tl.base = bigCols[tl.ring % bigCols.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); }
     if (!tl.fall && tl.d > arenaR + .55){ tl.fall = 1; tl.vy = -1 - Math.random() * 2; tl.rx = (Math.random() - .5) * 2; tl.rz = (Math.random() - .5) * 2; }
     const warn = !tl.fall && arenaR < arenaR0 - .05 && tl.d > arenaR - .9;
     if (!tl.dirty && !warn && !tl.warn && (!tl.fall || tl.y < -60)) continue;
@@ -1767,7 +1956,6 @@ const openSheet = id => { audio(); $(id).classList.remove('hidden'); };
 document.querySelectorAll('.sheetwrap').forEach(w => w.addEventListener('click', e => { if (e.target === w || e.target.closest('[data-close]')) w.classList.add('hidden'); }));
 document.querySelectorAll('#tabs button').forEach(b => b.onclick = () => openSheet('#' + b.dataset.tab));
 $('#friends').onclick = () => openSheet('#friendsheet');
-$('#zen').onclick = () => { location.href = '/meyve.html'; };
 $('#nametag').onclick = () => { openSheet('#closet'); setTimeout(() => $('#nm').focus(), 250); };
 $('.sheet').addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b) return;
@@ -1789,13 +1977,12 @@ $('.sheet').addEventListener('click', e => {
   else return;
   buildPickers(); rebuildPreview(); audio(); sfx.eat(false); Social.touch();
 });
-let preview = null;
+let preview = null, camYaw = 0, camTouch = -1e9;
 function rebuildPreview(){
   if (preview){ scene.remove(preview); }
   preview = makePof(me); preview.scale.setScalar(1.15); scene.add(preview);
 }
 rebuildPreview();
-$('#pfr').onclick = () => { $('#playsheet').classList.add('hidden'); openSheet('#friendsheet'); };
 $('#code').oninput = () => { $('#code').value = $('#code').value.toUpperCase().replace(/[^A-Z]/g, ''); };
 const urlCode = new URLSearchParams(location.search).get('oda') || new URLSearchParams(location.search).get('room');
 let rj = null; try { rj = JSON.parse(sessionStorage.getItem('pof-rj')); } catch {}
@@ -1812,21 +1999,7 @@ const MODE_IC = { mix: '🔀', island: '🏝️', paint: '🎨', egg: '🥚', je
 let roomPick = 'mix', hostId = null, roomKind = 'mini', humansN = 1, aloneSaid = false;
 function setRoomTxt(){ const el = $('#roomtxt'); el.textContent = (roomKind === 'online' ? '🌐 ' + t('islOnline') : roomPublic ? t('pub') : t('room')) + ' ';
   const c = document.createElement('b'); c.className = 'rcode'; c.textContent = roomCode || '····'; el.append(c, ' 👥 ' + humansN); }
-function buildModes(){
-  const cur = roomKind === 'mini' ? roomPick : roomKind;
-  const nm = k => k === 'mix' ? t('mixN') + ' (' + mixPool.map(x => MODE_IC[x]).join(' ') + ')' : k === 'timed' ? t('m_island') + ' · ' + t('islTimed') : k === 'endless' ? t('m_island') + ' · ' + t('islEndless') : t('m_' + k);
-  const rl = k => k === 'mix' ? t('mixR') : k === 'timed' ? t('islTimedS') : k === 'endless' ? t('islEndlessS') : t('sr_' + k);
-  $('#modelist').innerHTML = ['timed', 'endless', 'paint', 'egg', 'jelly', 'balloon', 'mix'].map(k =>
-    `<button class="mo" data-mo="${k}" aria-pressed="${k === cur}"><span class="ic">${k === 'timed' ? '⏱️' : k === 'endless' ? '♾️' : MODE_IC[k]}</span><span><b>${nm(k)}</b><span>${rl(k)}</span></span></button>`).join('');
-  $('#modelist').style.cssText = 'display:flex;flex-direction:column;gap:7px';
-}
-$('#gmbtn').onclick = e => { e.stopPropagation(); buildModes(); $('#modes').classList.remove('hidden'); };
-$('#modesclose').onclick = () => $('#modes').classList.add('hidden');
-$('#modelist').onclick = e => {
-  const b = e.target.closest('[data-mo]'); if (!b || !ws || ws.readyState !== 1) return;
-  ws.send(JSON.stringify({ t: 'mode', m: b.dataset.mo, pool: mixPool })); $('#modes').classList.add('hidden');
-};
-function updateHostUi(){ $('#gmbtn').classList.toggle('hidden', roomPublic || hostId !== myId); }
+function updateHostUi(){}
 // Turun başında oyun tanıtım kartı (3-2-1)
 let introUntil = 0;
 function showIntro(md, secs){
@@ -1854,24 +2027,71 @@ function showStats(){
   document.querySelectorAll('[data-cnt]').forEach(el => { const n = stats[el.dataset.cnt] || 0; el.textContent = t('nOn', { n }); el.style.display = n ? '' : 'none'; });
 }
 setTimeout(loadStats, 0); setInterval(loadStats, 8000);
-function buildPlaySheet(){
-  $('#minilist').innerHTML = MINIS.map(k => `<div class="mrow"><button class="pg" data-mini="${k}"><span class="pi">${MODE_IC[k]}</span><span><b>${t('m_' + k)}</b><small>${t('sr_' + k)}</small></span></button><button class="mchk" data-mix="${k}" aria-pressed="${mixPool.includes(k)}" aria-label="${t('mixPlay')}: ${t('m_' + k)}">✓</button></div>`).join('');
-  $('#mixn').textContent = '(' + t('mixN', { n: mixPool.length }) + ')';
+/* OYUN SEÇİMİ: sadece ana menüde. Seçilen oyun alttaki kartta oyun içi görseliyle durur; partide lider seçer, herkes görür. */
+const GAMES = {
+  timed:   { cat: 'isl',   ic: '#i-island', n: () => t('islTimed'),   s: () => t('gs_timed'),   tag: '10:00' },
+  endless: { cat: 'isl',   ic: '#i-island', n: () => t('islEndless'), s: () => t('gs_endless'), tag: '∞' },
+  online:  { cat: 'isl',   ic: '#i-users',  n: () => t('islOnline'),  s: () => t('gs_online'),  tag: '22' },
+  paint:   { cat: 'mini',  ic: '#i-palette', n: () => t('m_paint'),   s: () => t('sr_paint') },
+  egg:     { cat: 'mini',  ic: '#i-target', n: () => t('m_egg'),      s: () => t('sr_egg') },
+  jelly:   { cat: 'mini',  ic: '#i-grid',   n: () => t('m_jelly'),    s: () => t('sr_jelly') },
+  balloon: { cat: 'mini',  ic: '#i-bolt',   n: () => t('m_balloon'),  s: () => t('sr_balloon') },
+  mix:     { cat: 'mini',  ic: '#i-grid',   n: () => t('mixN'),       s: () => t('mixR') },
+  war:     { cat: 'other', ic: '#i-paw',    n: () => t('war'),        s: () => t('gs_war'), tag: '2-4' },
+  zen:     { cat: 'other', ic: '#i-leaf',   n: () => t('zen'),        s: () => t('gs_zen'), tag: '1' },
+};
+const GKICK = { isl: 'm_island', mini: 'minigame', other: 'gOther' };
+let gsel = GAMES[store.get('sel', 'timed')] ? store.get('sel', 'timed') : 'timed';
+const curSel = () => { const p = Social.party(); return p ? (GAMES[p.sel] ? p.sel : 'timed') : gsel; };
+const gImg = k => k === 'mix' ? `<span class="gmix">${mixPool.map(x => `<i style="background-image:url(/img/g/${x}.jpg)"></i>`).join('')}</span>` : `<span class="gpic" style="background-image:url(/img/g/${k}.jpg)"></span>`;
+function renderGcard(){
+  const k = curSel(), g = GAMES[k], p = Social.party(), lead = Social.isLead();
+  $('#gcimg').innerHTML = gImg(k);
+  $('#gckick').textContent = p ? t(lead ? 'gSelYou' : 'gSelLead') : t(GKICK[g.cat]);
+  $('#gcname').textContent = g.cat === 'isl' ? t('m_island') + ' · ' + g.n() : g.n();
+  $('#gcsub').textContent = g.s();
+  $('#gcch').textContent = p && !lead ? t('gSee') : t('gChange');
 }
-$('#play').onclick = () => { if (Social.inParty() && !Social.isLead()) return toast(t('pWaitLead')); buildPlaySheet(); showStats(); loadStats(); { const bl = store.get('bestLen', 0); $('#islbest').textContent = bl > 20 ? t('bestRec', { n: bl }) : ''; } $('#playsheet').classList.remove('hidden'); };
+function buildPlaySheet(){
+  const k0 = curSel(), ro = Social.inParty() && !Social.isLead(), inP = Social.inParty();
+  document.querySelectorAll('#playsheet .ggrid').forEach(gr => {
+    gr.innerHTML = Object.entries(GAMES).filter(([, g]) => g.cat === gr.dataset.cat).map(([k, g]) => {
+      const off = inP && k === 'zen';
+      const cnt = k === 'timed' || k === 'endless' || k === 'online' ? `<em class="cnt" data-cnt="${k}"></em>` : k === 'mix' ? '<em class="cnt" data-cnt="mini"></em>' : '';
+      return `<button class="gc${off ? ' off' : ''}" data-g="${k}" aria-pressed="${k === k0}"${ro ? ' disabled' : ''}><span class="gcimg">${gImg(k)}${g.tag ? `<em class="gtag">${g.tag}</em>` : ''}<i class="gok"><svg class="ic"><use href="#i-check"/></svg></i></span><span class="gcb"><b>${g.n()}</b><small>${off ? t('gSolo') : g.s()}</small>${cnt}</span></button>`; }).join('');
+  });
+  $('#mixchips').innerHTML = MINIS.map(k => `<button class="mchk" data-mix="${k}" aria-pressed="${mixPool.includes(k)}"${ro ? ' disabled' : ''}>${t('m_' + k)}</button>`).join('');
+  $('#gphint').textContent = ro ? t('pWaitLead') : t('pickS');
+  showStats();
+}
+function pickGame(k){
+  if (!GAMES[k]) return;
+  if (Social.inParty()){ if (!Social.isLead()) return toast(t('pWaitLead')); if (k === 'zen') return toast(t('gSolo')); Social.sel(k); }
+  else { gsel = k; store.set('sel', k); }
+  renderGcard(); sfx.eat(false);
+}
+function openPicker(){ buildPlaySheet(); loadStats(); { const bl = store.get('bestLen', 0); $('#islbest').textContent = bl > 20 ? '· ' + t('bestRec', { n: bl }) : ''; } openSheet('#playsheet'); }
+$('#gcard').onclick = () => { audio(); openPicker(); };
 $('#playsheet').addEventListener('click', e => {
-  const k = e.target.closest('[data-kind]'), mi = e.target.closest('[data-mini]'), mx = e.target.closest('[data-mix]');
-  if (k){ $('#playsheet').classList.add('hidden'); launch({ kind: k.dataset.kind }); }
-  else if (mi){ $('#playsheet').classList.add('hidden'); launch({ kind: 'mini', pool: [mi.dataset.mini] }); }
-  else if (mx){
+  const g = e.target.closest('[data-g]'), mx = e.target.closest('[data-mix]');
+  if (g && !g.disabled){ if (g.classList.contains('off')) return toast(t('gSolo')); pickGame(g.dataset.g); buildPlaySheet(); setTimeout(() => $('#playsheet').classList.add('hidden'), 160); }
+  else if (mx && !mx.disabled){
     const id = mx.dataset.mix, on = mixPool.includes(id);
     if (on && mixPool.length === 1) return toast(t('mixNeed'));
     mixPool = on ? mixPool.filter(x => x !== id) : MINIS.filter(x => x === id || mixPool.includes(x));
-    store.set('mix', mixPool); buildPlaySheet();
+    store.set('mix', mixPool); buildPlaySheet(); renderGcard();
   }
 });
-$('#mixgo').onclick = () => { $('#playsheet').classList.add('hidden'); launch({ kind: 'mini', pool: mixPool }); };
-$('#war').onclick = () => { store.set('name', (me.name || '').trim() || $('#nm').placeholder); if (Social.inParty()){ if (!Social.isLead()) return toast(t('pWaitLead')); if (Social.size() > 4) return toast(t('pWar4')); return Social.go({ game: 'war' }); } location.href = '/savas.html'; };
+function playSel(){
+  const k = curSel();
+  if (Social.inParty() && !Social.isLead()) return toast(t('pWaitLead'));
+  if (k === 'war'){ store.set('name', (me.name || '').trim() || $('#nm').placeholder); if (Social.inParty()){ if (Social.size() > 4) return toast(t('pWar4')); return Social.go({ game: 'war' }); } location.href = '/savas.html'; return; }
+  if (k === 'zen'){ location.href = '/meyve.html'; return; }
+  if (k === 'mix') return launch({ kind: 'mini', pool: mixPool });
+  if (MINIS.includes(k)) return launch({ kind: 'mini', pool: [k] });
+  launch({ kind: k });
+}
+$('#play').onclick = () => { audio(); playSel(); };
 $('#pcreate').onclick = () => { audio(); Social.create(); };
 $('#pcleave').onclick = () => { audio(); Social.leave(); };
 $('#pcinv').onclick = () => { audio(); Social.share(); };
@@ -1900,6 +2120,90 @@ function start(opts){
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m, slow); };
   ws.onclose = () => { clearTimeout(slow); $('#loading').classList.add('hidden'); if (inGame) reconnect(); else if (!$('#err').textContent) showErr('lost'); inGame = false; };
 }
+/* LOBİ KARAKTERLERİ: parmakla çevir, dans et. Hem senin karakterin hem partidekiler. */
+const DANCES = [
+  { id: 'bounce',  lv: 1,  c: 0,   n: ['Zıpla', 'Bounce'] },
+  { id: 'spin',    lv: 1,  c: 0,   n: ['Fırıldak', 'Spin'] },
+  { id: 'sway',    lv: 2,  c: 15,  n: ['Salınım', 'Sway'] },
+  { id: 'wave',    lv: 3,  c: 25,  n: ['Dalga', 'Wave'] },
+  { id: 'robot',   lv: 5,  c: 40,  n: ['Robot', 'Robot'] },
+  { id: 'moon',    lv: 7,  c: 60,  n: ['Ay Yürüyüşü', 'Moonwalk'] },
+  { id: 'flip',    lv: 10, c: 90,  n: ['Takla', 'Backflip'] },
+  { id: 'tornado', lv: 14, c: 150, n: ['Kasırga', 'Tornado'] },
+];
+const DANCE_LEN = 6;
+const hasDance = d => d.c === 0 || owned.has('d:' + d.id);
+function animLobby(obj, now, ph){
+  const u = obj.userData; if (u.yaw == null) u.yaw = -.3; if (u.yv == null) u.yv = 0; if (u.last == null) u.last = now;
+  const dt = Math.min(.05, (now - u.last) / 1000); u.last = now;
+  if (!u.drag){ u.yaw += u.yv * dt; u.yv *= Math.exp(-3.2 * dt); }
+  const tt = now / 1000 + ph;
+  let yaw = u.yaw + (u.drag || Math.abs(u.yv) > .2 ? 0 : Math.sin(tt * .5) * .18), hy = Math.abs(Math.sin(tt * 2.4)) * .28, hx = 0, rz = 0, hr = 0, sy = 1 + Math.sin(tt * 4.8) * .05, sr = 0;
+  const D = u.dance, d = D ? (now - D.t0) / 1000 : 0;
+  if (D && d > DANCE_LEN) u.dance = null;
+  else if (D){
+    const b = d * 2, k = Math.min(1, d * 3, (DANCE_LEN - d) * 2);   // vuruş (120 bpm), giriş/çıkış yumuşatma
+    switch (D.id){
+      case 'bounce': hy = Math.abs(Math.sin(PI * b)) * .6; sy = 1 + Math.cos(TAU * b) * .12; break;
+      case 'spin': yaw += d * 6.5 * k; hy = Math.abs(Math.sin(PI * b)) * .3; break;
+      case 'sway': sr = Math.sin(PI * b) * .38 * k; hy = Math.abs(Math.sin(PI * b)) * .12; break;
+      case 'wave': sy = 1 + Math.sin(TAU * b) * .2 * k; hr = Math.sin(PI * b) * .22 * k; hy = .05; break;
+      case 'robot': yaw += [0, PI / 2, 0, -PI / 2][Math.floor(b) % 4] * k; hy = (b % 1) < .14 ? .16 : 0; sy = 1; break;
+      case 'moon': hx = -Math.sin(d * 1.3) * 1.1 * k; hy = Math.abs(Math.sin(TAU * b)) * .08; sr = .14 * k; break;
+      case 'flip': { const q = (d % 1.5) / 1.5, e = q < .5 ? 2 * q * q : 1 - Math.pow(-2 * q + 2, 2) / 2; hy = Math.sin(PI * q) * 1.6 * k; rz = -TAU * e * (k > .5 ? 1 : 0); sy = q < .08 || q > .92 ? .85 : 1.05; break; }
+      case 'tornado': yaw += d * d * 3.2 * k; hy = (.4 + Math.sin(d * 3) * .25) * k; sr = Math.sin(d * 8) * .22 * k; break;
+    }
+  }
+  obj.rotation.set(0, yaw, 0);
+  u.hop.position.set(hx, hy + (rz ? Math.sin(-rz / 2) ** 2 * 1 : 0), 0); u.hop.rotation.set(hr, 0, rz);
+  u.sq.scale.set(1 / Math.sqrt(sy), sy, 1 / Math.sqrt(sy)); u.sq.rotation.z = sr;
+  if (u.prop) u.prop.rotation.y += dt * 14;
+}
+let beatUntil = 0;
+function danceBeat(){ const now = performance.now(); if (now < beatUntil) return; beatUntil = now + DANCE_LEN * 1000;
+  for (let i = 0; i < DANCE_LEN * 2; i++){ tone(130, 45, .14, 'sine', .22, i * .5); tone(5200, 4200, .03, 'square', .025, i * .5 + .25); if (i % 4 === 2) tone(330, 330, .09, 'triangle', .05, i * .5); } }
+function startDance(id){
+  if (!preview) return; preview.userData.dance = { id, t0: performance.now() }; store.set('lastDance', id);
+  danceBeat(); Social.dance(id);
+}
+function renderDances(){
+  const L = levelOf(xp).lv; $('#dstars').textContent = '⭐ ' + stars;
+  $('#dlist').innerHTML = DANCES.map((d, i) => { const own = hasDance(d), lk = L < d.lv;
+    return `<button class="dn${own ? ' own' : lk ? ' lk' : ''}" data-dn="${d.id}"><span class="dni">${i + 1}</span><b>${d.n[lang === 'en' ? 1 : 0]}</b><em>${own ? `<svg class="ic"><use href="#i-play"/></svg>` : lk ? `<svg class="ic"><use href="#i-lock"/></svg> ${t('lvAt', { n: d.lv })}` : `${d.c} ⭐`}</em></button>`; }).join('');
+}
+$('#dbtn').onclick = () => { audio(); const on = $('#dpanel').classList.toggle('hidden'); $('#dbtn').setAttribute('aria-expanded', String(!on)); if (!on) renderDances(); };
+$('#dclose').onclick = () => { $('#dpanel').classList.add('hidden'); $('#dbtn').setAttribute('aria-expanded', 'false'); };
+$('#dlist').onclick = e => {
+  const b = e.target.closest('[data-dn]'); if (!b) return; const d = DANCES.find(x => x.id === b.dataset.dn); audio();
+  if (hasDance(d)){ startDance(d.id); $('#dclose').click(); return; }
+  if (levelOf(xp).lv < d.lv) return toast(t('dLv', { n: d.lv }));
+  if (stars < d.c) return toast(t('dNeed', { n: d.c - stars }));
+  stars -= d.c; owned.add('d:' + d.id); store.set('stars', stars); store.set('owned', [...owned]); showStars(); sfx.level(); toast(t('dGot', { a: d.n[lang === 'en' ? 1 : 0] })); renderDances();
+};
+// Parmakla çevirme: karaktere dokunup sağa sola kaydır; boş yere dokunursan kamera döner
+const LDrag = (() => {
+  let id = null, tgt = null, x0 = 0, lx = 0, lt = 0, moved = 0;
+  const v = new THREE.Vector3();
+  const live = () => !inGame && !$('#lobby').classList.contains('hidden') && !document.querySelector('.sheetwrap:not(.hidden)');
+  function pick(cx, cy){
+    let best = null, bd = 1e9;
+    for (const o of [preview, ...PartyLobby.objs()]){ if (!o || !o.visible) continue;
+      v.set(o.position.x, 1.1, o.position.z).project(camera); const sx = (v.x * .5 + .5) * innerWidth, sy = (-v.y * .5 + .5) * innerHeight;
+      const r = Math.max(60, innerHeight * .11) * (o === preview ? 1.15 : .95), dd = Math.hypot(cx - sx, (cy - sy) * .8);
+      if (dd < r && dd < bd){ bd = dd; best = o; } }
+    return best;
+  }
+  canvas.addEventListener('pointerdown', e => { if (!live() || id !== null) return; id = e.pointerId; tgt = pick(e.clientX, e.clientY); x0 = lx = e.clientX; lt = performance.now(); moved = 0;
+    if (tgt){ tgt.userData.drag = true; tgt.userData.yv = 0; } try { canvas.setPointerCapture(id); } catch {} });
+  canvas.addEventListener('pointermove', e => { if (e.pointerId !== id) return; const dx = e.clientX - lx, now = performance.now(), dts = Math.max(.008, (now - lt) / 1000); lx = e.clientX; lt = now; moved = Math.max(moved, Math.abs(e.clientX - x0));
+    if (tgt){ if (tgt.userData.yaw == null) tgt.userData.yaw = tgt.rotation.y; tgt.userData.yaw += dx * .013; tgt.userData.yv = dx * .013 / dts; }
+    else { camYaw = clamp(camYaw - dx * .005, -1.25, 1.25); camTouch = now; } });
+  const up = e => { if (e.pointerId !== id) return; id = null;
+    if (tgt){ tgt.userData.drag = false; tgt.userData.yv = clamp(tgt.userData.yv, -14, 14); if (moved < 6 && tgt === preview){ const ds = DANCES.filter(hasDance); startDance((ds.find(d => d.id === store.get('lastDance', '')) || ds[0]).id); } }
+    tgt = null; };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  return {};
+})();
 /* PARTİ LOBİSİ: partideki herkesin karakteri ana menüde yan yana (lider 👑), isimleri üstünde */
 const PartyLobby = (() => {
   let objs = [], sig = '', myPid = '';
@@ -1918,7 +2222,7 @@ const PartyLobby = (() => {
       obj.position.set(rx * side * 2.7 * rank + bx * 1.3 * rank, 0, rz * side * 2.7 * rank + bz * 1.3 * rank); obj.scale.setScalar(.92);
       scene.add(obj);
       const lab = document.createElement('div'); lab.className = 'plab' + (x.on ? '' : ' off'); lab.innerHTML = (pt.leader === x.pid ? '<i>👑</i>' : '') + '<b></b>'; lab.querySelector('b').textContent = x.name || '…'; labels.appendChild(lab);
-      objs.push({ obj, lab, ph: i * 1.7 + 1 });
+      obj.userData.yaw = -.3 + (side * .25); objs.push({ obj, lab, ph: i * 1.7 + 1, pid: x.pid });
     });
     if (pt && pt.leader === me_ && others.length){ const lab = document.createElement('div'); lab.className = 'plab me'; lab.innerHTML = '<i>👑</i>'; labels.appendChild(lab); objs.push({ obj: null, lab }); }
   }
@@ -1926,15 +2230,15 @@ const PartyLobby = (() => {
   function update(now, show){
     labels.style.display = show ? '' : 'none';
     for (const o of objs){
-      if (o.obj){ o.obj.visible = show; const u = o.obj.userData, tt = now / 1000 + o.ph;
-        o.obj.rotation.y = Math.sin(tt * .5) * .5 - .3; u.hop.position.y = Math.abs(Math.sin(tt * 2.2)) * .3; const sq = 1 + Math.sin(tt * 4.4) * .05; u.sq.scale.set(1 / Math.sqrt(sq), sq, 1 / Math.sqrt(sq)); if (u.prop) u.prop.rotation.y += .25; }
+      if (o.obj){ o.obj.visible = show; if (show) animLobby(o.obj, now, o.ph); }
       if (!show) continue;
       const src = o.obj ? o.obj.position : (preview ? preview.position : null); if (!src) continue;
       v.set(src.x, (o.obj ? 2.5 : 2.9), src.z).project(camera);
       o.lab.style.transform = `translate(${(v.x * .5 + .5) * innerWidth}px,${(-v.y * .5 + .5) * innerHeight}px) translate(-50%,-100%)`;
     }
   }
-  return { sync, update, count: () => objs.filter(o => o.obj).length };
+  function dance(pid, d){ const o = objs.find(x => x.pid === pid && x.obj); if (o && DANCES.some(x => x.id === d)) o.obj.userData.dance = { id: d, t0: performance.now() }; }
+  return { sync, update, dance, objs: () => objs.filter(o => o.obj).map(o => o.obj), count: () => objs.filter(o => o.obj).length };
 })();
 /* SAĞ PANEL: parti sohbeti + arkadaşlar */
 const Chat = (() => {
@@ -1998,7 +2302,8 @@ const Social = (() => {
     else if (m.t === 'party'){ const was = party; party = m.code ? m : null; if (m.kicked) toast(t('pKicked')); else if (!party && was) toast(t('pLeft'));
       if (party && !was){ toast(t(party.leader === pid ? 'pMade' : 'pIn')); try { sessionStorage.setItem('pof-party', party.code); } catch {} }
       if (!party) try { sessionStorage.removeItem('pof-party'); } catch {}
-      renderParty(); PartyLobby.sync(party, pid); if (!party) Chat.reset([]); }
+      renderParty(); PartyLobby.sync(party, pid); if (party && party.leader === pid && !party.sel && gsel !== 'zen') send({ t: 'psel', g: gsel }); renderGcard(); if (!party) Chat.reset([]); }
+    else if (m.t === 'pdn'){ if (m.pid !== pid) PartyLobby.dance(m.pid, m.d); }
     else if (m.t === 'pm'){ Chat.add(m, true); }
     else if (m.t === 'pmlog'){ Chat.reset(m.list); }
     else if (m.t === 'pmslow') toast(t('cSlow'));
@@ -2042,7 +2347,7 @@ const Social = (() => {
   function share(){ if (!party) return; showInvite(location.origin + location.pathname + '?parti=' + party.code, party.code); }
   function copyId(){ if (!pid) return; (navigator.clipboard ? navigator.clipboard.writeText(pid) : Promise.reject()).then(() => toast(t('idCopied'))).catch(() => toast(pid)); }
   connect();
-  return { me: () => pid, party: () => party, say: txt => send({ t: 'pm', txt }), touch: () => send({ t: 'at', name: myName(), look: look() }), inParty: () => !!party, isLead: () => !!party && party.leader === pid, size: () => party ? party.members.length : 0, go: o => send({ t: 'pgo', ...o }),
+  return { me: () => pid, party: () => party, say: txt => send({ t: 'pm', txt }), touch: () => send({ t: 'at', name: myName(), look: look() }), inParty: () => !!party, isLead: () => !!party && party.leader === pid, size: () => party ? party.members.length : 0, go: o => send({ t: 'pgo', ...o }), sel: g => send({ t: 'psel', g }), dance: d => { if (party) send({ t: 'pdn', d }); },
     create, join, leave: () => send({ t: 'pl' }), share, add, copyId, at: room => send({ t: 'at', room, name: myName(), look: look() }), render: renderParty };
 })();
 // Bağlantı koparsa: sunucu cevap verene kadar bekle, sonra aynı odaya otomatik dön (sunucu yeniden başladıysa benzer odaya)
@@ -2066,8 +2371,6 @@ function showInvite(u, party){
   $('#icopy').onclick = () => { audio(); (navigator.clipboard ? navigator.clipboard.writeText(u) : Promise.reject()).then(() => toast(t('copied'))).catch(() => toast(u)); };
   $('#ishare').classList.toggle('hidden', !navigator.share);
   $('#ishare').onclick = () => { audio(); navigator.share({ title: 'Pofuduk', text: t(party ? 'pMsg' : 'iMsg', { c: code }), url: u }).catch(() => {}); };
-  $('#igm').classList.toggle('hidden', !!party || hostId !== myId);
-  $('#igm').onclick = () => { $('#invite').classList.add('hidden'); $('#gmbtn').click(); };
   $('#invite').classList.remove('hidden');
 }
 let opts0 = {};
@@ -2085,7 +2388,7 @@ function onMsg(m, slow){
     { // her odanın kodu üstte görünür; dokununca davet kartı (link, WhatsApp, kopyala)
       const u = location.origin + location.pathname + '?oda=' + roomCode;
       history.replaceState(null, '', '?oda=' + roomCode);
-      $('#roomchip').onclick = e => { if (e.target.id === 'mute' || e.target.id === 'quitbtn' || e.target.closest('#gmbtn')) return; audio(); showInvite(u); };
+      $('#roomchip').onclick = e => { if (e.target.id === 'mute' || e.target.id === 'quitbtn') return; audio(); showInvite(u); };
       if (opts0.create && !opts0.want) setTimeout(() => showInvite(u), 400);
       Social.at(roomCode);
     }
@@ -2115,7 +2418,7 @@ function onMsg(m, slow){
   if (m.t === 'round'){
     phase = 'intro'; mode = m.mode || 'island'; roomPick = m.pick || roomPick; roomKind = m.kind || roomKind; setRoomTxt(); finalOn = false; music.fast = false; arenaR0 = arenaR = m.R0 || R_START; snaps.length = 0;
     resetTiles(); eggS = blS = null; syncJellies([], 0); syncPus([]); pred.ok = false; feastMark = null; life.start = 0; for (const q of players.values()) q.lk = 0;
-    $('#endc').classList.add('hidden'); $('#modes').classList.add('hidden'); showIntro(mode, m.intro || 3); return;
+    $('#endc').classList.add('hidden'); showIntro(mode, m.intro || 3); return;
   }
   if (m.t === 'end'){ phase = 'break'; introUntil = 0; $('#intro').classList.add('hidden'); syncJellies([], 0); showEnd(m.res, m.next); $('#nextmode').textContent = m.nm ? t('nexts', { m: MODE_IC[m.nm] + ' ' + t('m_' + m.nm) }) : ''; return; }
   if (m.t === 'pong'){ rtt = lerp(rtt, performance.now() - m.c, .3); return; }
@@ -2390,7 +2693,24 @@ const WORLDS = [
   { id: 'autumn', lv: 10, e: '🍂', n: ['Sonbahar Ormanı', 'Autumn Woods'], sky: ['#ff9f5e', '#ffd5a6', '#fff0d0', '#c58a6a'], tiles: ['#ffe2b8', '#ffcf96', '#ffefd8', '#f7c19a', '#ffe2b8'], rock: '#a0674a', edge: '#ff8a3d', isl: '#ffb36b' },
   { id: 'night', lv: 15, e: '🌙', n: ['Yıldız Bahçesi', 'Star Garden'], sky: ['#2b2a80', '#8a62d0', '#ffb8dc', '#1c1440'], tiles: ['#e0d8ff', '#cbbfff', '#efeaff', '#bff2ff', '#e0d8ff'], rock: '#5a48a8', edge: '#b4f0ff', isl: '#8a62d0' },
 ];
-const wName = w => w.n[lang === 'en' ? 1 : 0];
+// Olgun görünüm (Gece / Grafit / Kum temaları): doğal ışık, taş zemin, sade gökyüzü
+const WM = {
+  cotton: { n: ['Sessiz Çayır', 'Still Meadow'], sky: ['#3d5f86', '#b9c4cc', '#e6dccb', '#2a3140'], tiles: ['#d8d2c6', '#cbc4b6', '#d8d2c6', '#c2bcae', '#d8d2c6', '#bfc6b4'], rock: '#4b4744', edge: '#e0a84a', mote: '#fff2d0', isl: '#9fb08a' },
+  candy:  { n: ['Mercan Koyu', 'Coral Bay'], sky: ['#2f5873', '#d4a99b', '#efd9c6', '#2b2a3a'], tiles: ['#e1cfc3', '#d6bfb1', '#e8dccf', '#cdb3a4'], rock: '#5a4642', edge: '#e07a5f', mote: '#ffd8c8', isl: '#d49a86' },
+  snow:   { n: ['Buzul', 'Glacier'], sky: ['#3a5878', '#c4d2dc', '#eef2f4', '#33404f'], tiles: ['#eef1f3', '#dde3e8', '#e8ecef', '#d2dae1'], rock: '#56657a', edge: '#8fc7e8', mote: '#ffffff', isl: '#c9d6df' },
+  autumn: { n: ['Kızıl Orman', 'Crimson Woods'], sky: ['#5a4a6a', '#d49a6a', '#ecd2ad', '#3a2a2a'], tiles: ['#d9c3a3', '#cdb08a', '#e2d0b4', '#c4a27c'], rock: '#5a3e30', edge: '#d9733a', mote: '#e8a062', isl: '#b8794a' },
+  night:  { n: ['Gece Bahçesi', 'Night Garden'], sky: ['#0e1426', '#2a3556', '#6b5a78', '#080b14'], tiles: ['#9aa3b8', '#8a93a8', '#a6aec0', '#7f889c'], rock: '#2a2f40', edge: '#7fd0ff', mote: '#9fe0ff', isl: '#4a5578', light: ['#9fb2d8', '#20242e', .8, '#c8d6ff', 1.3] },
+};
+const THEMES = [
+  { id: 'gece',    n: ['Gece', 'Midnight'],  mt: 1, sw: ['#121822', '#1e2733', '#e8b04a'] },
+  { id: 'grafit',  n: ['Grafit', 'Graphite'], mt: 1, sw: ['#161718', '#26282b', '#c6f24e'] },
+  { id: 'kum',     n: ['Kum', 'Dune'],       mt: 1, sw: ['#f3eee6', '#e3d9c9', '#c4552d'] },
+  { id: 'pofuduk', n: ['Pofuduk', 'Puffy'],  mt: 0, sw: ['#ffd3e6', '#fffaf5', '#ff7aa8'] },
+];
+let theme = THEMES.some(x => x.id === store.get('theme', '')) ? store.get('theme', '') : 'gece';
+const mature = () => THEMES.find(x => x.id === theme).mt === 1;
+const wPal = w => mature() ? WM[w.id] : w;
+const wName = w => wPal(w).n[lang === 'en' ? 1 : 0];
 function levelOf(xp){ let lv = 1, need = 100; while (xp >= need){ xp -= need; lv++; need = 100 + (lv - 1) * 40; } return { lv, cur: xp, need }; }
 let xp = store.get('xp', 0), world = store.get('world', 'cotton');
 
@@ -2400,8 +2720,21 @@ const decoTex = {};
 function emojiTex(e){ if (decoTex[e]) return decoTex[e]; const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); x.font = '52px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
   if (e === '✦' || e === '✿'){ x.fillStyle = e === '✿' ? '#ffd6e8' : '#ffffff'; } x.fillText(e, 32, 36); const t_ = new THREE.CanvasTexture(c); t_.colorSpace = THREE.SRGBColorSpace; return decoTex[e] = t_; }
 const deco = new THREE.Group(); scene.add(deco);
+let moteTex = null;
 function buildDeco(id){
   deco.clear();
+  if (mature()){   // olgun görünüm: emoji yerine havada süzülen ince toz / ateş böceği ışıkları
+    if (!moteTex){ const c = document.createElement('canvas'); c.width = c.height = 64; const x = c.getContext('2d'); const g = x.createRadialGradient(32, 32, 0, 32, 32, 32); g.addColorStop(0, 'rgba(255,255,255,1)'); g.addColorStop(.25, 'rgba(255,255,255,.55)'); g.addColorStop(1, 'rgba(255,255,255,0)'); x.fillStyle = g; x.fillRect(0, 0, 64, 64); moteTex = new THREE.CanvasTexture(c); }
+    const P = WM[id] || WM.cotton, n = matchMedia('(pointer:coarse)').matches ? 50 : 90, add = id === 'night' || id === 'autumn';
+    for (let i = 0; i < n; i++){
+      const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: moteTex, color: P.mote, transparent: true, depthWrite: false, opacity: .35 + Math.random() * .45, blending: add ? THREE.AdditiveBlending : THREE.NormalBlending, fog: true }));
+      const a = Math.random() * TAU, d = 2.5 + Math.random() * 17, s_ = (id === 'snow' ? .1 : .06) + Math.random() * .1;
+      sp.position.set(Math.cos(a) * d, Math.random() * 10, Math.sin(a) * d); sp.scale.set(s_, s_, 1);
+      sp.userData = { v: (id === 'snow' ? .5 : .08) + Math.random() * .25, ph: Math.random() * TAU, sw: .3 + Math.random() * .6, rs: 0 };
+      deco.add(sp);
+    }
+    return;
+  }
   const list = DECO[id] || DECO.cotton, n = matchMedia('(pointer:coarse)').matches ? 40 : 70;
   for (let i = 0; i < n; i++){
     const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: emojiTex(list[i % list.length]), transparent: true, depthWrite: false, opacity: .9, fog: true }));
@@ -2415,12 +2748,19 @@ function updateDeco(dt, now){
   for (const sp of deco.children){ const u = sp.userData; sp.position.y -= u.v * dt; sp.position.x += Math.sin(now / 1000 * u.sw + u.ph) * dt * .4; sp.material.rotation += u.rs * dt; if (sp.position.y < -2) sp.position.y = 10; }
 }
 function applyWorld(id){
-  const w = WORLDS.find(q => q.id === id) || WORLDS[0]; world = w.id;
+  const w0 = WORLDS.find(q => q.id === id) || WORLDS[0]; world = w0.id; const w = wPal(w0), M_ = mature();
   const U = sky.material.uniforms; U.top.value.set(w.sky[0]); U.mid.value.set(w.sky[1]); U.low.value.set(w.sky[2]); U.bot.value.set(w.sky[3]);
   scene.background.set(w.sky[1]); scene.fog.color.set(w.sky[1]).lerp(new THREE.Color(w.sky[2]), .5);
-  tiles.forEach(tl => { tl.base = new THREE.Color(w.tiles[tl.ring % w.tiles.length]).offsetHSL(0, 0, (Math.random() - .5) * .03); tl.col = null; });
-  rock.material.color.set(w.rock); edge.material.color.set(w.edge); buildDeco(w.id);
-  document.querySelector('meta[name=theme-color]').content = w.sky[1]; document.documentElement.style.background = w.sky[1];
+  tiles.forEach(tl => { tl.base = new THREE.Color(w.tiles[tl.ring % w.tiles.length]).offsetHSL(0, 0, (Math.random() - .5) * (M_ ? .05 : .03)); tl.col = null; });
+  rock.material.color.set(w.rock); rock.material.flatShading = true; edge.material.color.set(w.edge); edge.material.opacity = M_ ? .6 : .9; buildDeco(w0.id);
+  bigCols = M_ ? w.tiles.map(c => new THREE.Color(c)) : BIG_COLS; if (typeof tilesO !== 'undefined') tilesO.forEach(tl => { tl.base = null; tl.col = null; tl.dirty = true; });
+  tileMat.map = M_ ? stoneTex : null; tileMat.roughness = M_ ? .9 : .72; tileMat.needsUpdate = true;
+  const L_ = M_ ? (w.light || ['#e6ecf2', '#4a4038', 1.05, '#ffe7c8', 2.3]) : ['#fff4fb', '#a58ad8', 1.35, '#fff1dc', 2.0];
+  hemi.color.set(L_[0]); hemi.groundColor.set(L_[1]); hemi.intensity = L_[2]; sunL.color.set(L_[3]); sunL.intensity = L_[4];
+  fill.color.set(M_ ? '#7d93b8' : '#b79cff'); fill.intensity = M_ ? .45 : .6; renderer.toneMappingExposure = M_ ? .98 : 1.05;
+  cloudMat.color.set(M_ ? (id === 'night' ? '#5a6278' : '#e6e2dc') : '#fff1ea'); cloudMat.emissive.set(M_ ? '#000000' : '#ff9e7a'); cloudMat.emissiveIntensity = M_ ? 0 : .12;
+  const bg = M_ ? getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || w.sky[1] : w.sky[1];
+  document.querySelector('meta[name=theme-color]').content = bg; document.documentElement.style.background = w.sky[1];
 }
 function showLevel(){
   const L = levelOf(xp);
@@ -2428,8 +2768,8 @@ function showLevel(){
   $('#lvbar').style.width = $('#mlvbar').style.width = (L.cur / L.need * 100) + '%';
   const nx = WORLDS.find(w => w.lv > L.lv);
   $('#mlvs').textContent = t('lvNext', { a: L.cur, b: L.need }) + ' · ' + (nx ? t('nextIsl', { n: nx.lv, a: nx.e + ' ' + wName(nx) }) : t('lvMax'));
-  $('#worlds').innerHTML = WORLDS.map(w => { const lk = w.lv > L.lv; return `<button class="wd ${lk ? 'locked' : ''}" data-w="${w.id}" aria-pressed="${w.id === world}" style="background:linear-gradient(180deg,${w.sky[0]},${w.sky[1]} 55%,${w.sky[2]})">
-    <span class="e">${w.e}</span><span class="isl" style="background:${w.isl}"></span>${lk ? `<span class="lk">🔒 ${t('lvAt', { n: w.lv })}</span>` : ''}<b>${wName(w)}</b><small>${lk ? t('lvAt', { n: w.lv }) : w.id === world ? '✓' : ''}</small></button>`; }).join('');
+  $('#worlds').innerHTML = WORLDS.map(w => { const lk = w.lv > L.lv; return `<button class="wd ${lk ? 'locked' : ''}" data-w="${w.id}" aria-pressed="${w.id === world}" style="background:linear-gradient(180deg,${wPal(w).sky[0]},${wPal(w).sky[1]} 55%,${wPal(w).sky[2]})">
+    <span class="e">${w.e}</span><span class="isl" style="background:${wPal(w).isl}"></span>${lk ? `<span class="lk">🔒 ${t('lvAt', { n: w.lv })}</span>` : ''}<b>${wName(w)}</b><small>${lk ? t('lvAt', { n: w.lv }) : w.id === world ? '✓' : ''}</small></button>`; }).join('');
 }
 $('#worlds').onclick = e => {
   const b = e.target.closest('.wd'); if (!b) return;
@@ -2475,7 +2815,14 @@ $('#qlist').onclick = e => {
   const D = daily(), q = D.m[+b.dataset.q]; if (q.c || q.n < q.g) return;
   q.c = 1; store.set('daily', D); stars += q.r; store.set('stars', stars); showStars(); showQuests(); audio(); sfx.crown(); toast('+' + q.r + ' ⭐');
 };
-applyWorld(world); showLevel(); showQuests();
+function applyTheme(id){
+  theme = id; store.set('theme', id); const th = THEMES.find(x => x.id === id);
+  document.documentElement.dataset.theme = id; document.documentElement.classList.toggle('mt', !!th.mt);
+  applyWorld(world); showLevel();
+  $('#themes').innerHTML = THEMES.map(x => `<button class="thm" data-th="${x.id}" aria-pressed="${x.id === id}"><span class="thp" style="background:${x.sw[0]}"><i style="background:${x.sw[1]}"></i><i style="background:${x.sw[2]}"></i></span><b>${x.n[lang === 'en' ? 1 : 0]}</b></button>`).join('');
+}
+$('#themes').onclick = e => { const b = e.target.closest('[data-th]'); if (!b) return; audio(); applyTheme(b.dataset.th); sfx.eat(false); };
+applyTheme(theme); showQuests(); renderGcard();
 addEventListener('pageshow', () => { stars = store.get('stars', 0); xp = store.get('xp', 0); showStars(); showLevel(); showQuests(); });
 
 /* ---------------- Reklam ve satın alma (mağaza sürümünde AdMob / uygulama içi satın alma bağlanır) ---------------- */
@@ -2741,15 +3088,10 @@ function frame(now){
   if (!inGame){
     // lobi: platformun ortasında önizleme, kamera yavaşça döner
     arenaR = arenaR0 = R_START; updateTiles(dt, now / 1000);
-    if (preview){
-      const u = preview.userData; const tt = now / 1000;
-      preview.rotation.y = Math.sin(tt * .6) * .7 - .3;
-      u.hop.position.y = Math.abs(Math.sin(tt * 2.6)) * .35;
-      const s = 1 + Math.sin(tt * 5.2) * .05; u.sq.scale.set(1 / Math.sqrt(s), s, 1 / Math.sqrt(s));
-      if (u.prop) u.prop.rotation.y += dt * 14;
-    }
+    if (preview) animLobby(preview, now, 0);
     const portrait = innerHeight > innerWidth, pn = PartyLobby.count();
-    const ca = .45 + Math.sin(now / 7000) * (pn ? .08 : .25), cd = (portrait ? 10.5 : innerHeight > 560 ? 11 : 7.6) * (pn ? (portrait ? (pn > 2 ? 2.1 : 1.7) : 1.25) : 1);
+    if (now - camTouch > 6000) camYaw *= Math.exp(-.4 * dt);
+    const ca = .45 + camYaw + (now - camTouch > 6000 ? Math.sin(now / 7000) * (pn ? .05 : .12) : 0), cd = (portrait ? 10.5 : innerHeight > 560 ? 11 : 7.6) * (pn ? (portrait ? (pn > 2 ? 2.1 : 1.7) : 1.25) : 1);
     camera.position.set(Math.cos(ca) * cd, portrait ? 2.6 : 1.9, Math.sin(ca) * cd);
     camera.lookAt(0, portrait ? .9 : 1.15, 0);
     PartyLobby.update(now, !$('#lobby').classList.contains('hidden'));
