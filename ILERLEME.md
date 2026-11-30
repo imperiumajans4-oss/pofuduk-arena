@@ -180,3 +180,11 @@ ibrahim: pofuduk/renkli tasarımcı işi tema, tüylü karakterler, amaç, deği
 - **Kostümler:** 4 yeni renk; şapkalar bere, kedi kulağı, tavşan kulağı, fiyonk, parti şapkası, aşçı, kovboy, korsan, büyücü, hale; yüzler kalp göz, gözlük, ışıltı, sersem; kaplamalar şeker, krom, neon, galaksi.
 - **Geliştirici modu:** sunucuda sadece özeti (sha256) duran özel bir promosyon kodu `pof-dev` açar → bütün kostüm, karakter, dans, ada, hayvan kilitsiz. Google hesabıyla senkron olduğu için sadece o hesapta açık. Kodun kendisi hiçbir dosyada yok.
 - **Ada Kapışması alanı:** ada yarıçapı 40 → 56 (2 kat alan), 14'ten kalabalık odada kişi başı alan aynı kalacak şekilde 66'ya kadar büyür. Botlar 20 → 14. Kamera %30 uzak, görüş alanı (sunucu VIEW 36) buna göre. Bot isimleri 24 farklı isim (artık "Pof Pof Pof" yok). Telefonda sıralama ilk 5, aynı bildirim üst üste çıkmaz, taç oku üstteki göstergelere binmez.
+
+## 2026-11-30 · Bitmiş oyun planı, Aşama 1 başlangıcı (dal: claude/project-thread-iw2mmo)
+Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: Ada Kapışması; kupa yolu, görev, sandık, sezon).
+- **Arena (yeni, varsayılan seçim):** 3 dakikalık süreli dev ada. Kurallar Süreli ile aynı, süreler kısa: 1:00'de sis başlar, 2:15'te durur, son 45 sn yeniden doğma yok. Sunucuda `kind: 'arena'` → oda `timed` gibi davranır, `room.arena` + `ARENA` ayarları (`AR_TIME`, `AR_GAS0`, `AR_NORESP` ortam değişkenleriyle test için kısaltılır). İstemciye `ar` ile gider.
+- **Kupa:** sadece Arena'da. 1. +10, 2. +8, 3. +6, ilk yarı +3, diğerleri +1 (500 kupadan sonra −3). Tek kişilik özel odada en fazla +2. Profil `{t,g,w,c,b}` sunucunun HMAC ile imzaladığı bilette (`pof-tok`) durur; her maç sonunda sunucu `t:'tr'` ile yeni bilet yollar. Sır: Render ortam değişkeni `TOKEN_SECRET` (yoksa deneme sırrı + uyarı).
+- **Pof Yolu:** 19 basamak (10-2000 kupa): yıldız, Dino/Mantar/Hayalet, şapka, kaplama, araç. Eşik geçilince ödül otomatik verilir (`pof-roadGot`). "Adalar" sekmesi "Pof Yolu" oldu; adalar aynı sayfanın altında.
+- **Ana ekran:** üstte 🏆 kupa, Oyna'nın üstünde "Sonraki ödül" çubuğu. Sonuç kartında "+N kupa" ve sayarak artan toplam, açılan ödül rozeti.
+- Google hesabı birleşmesinde bilet, kupası yüksek olan taraftan alınır.
