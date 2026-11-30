@@ -255,4 +255,5 @@ function attach(ws, m) {
 }
 function stepAll() { for (const r of rooms.values()) r.step(TICK); }
 function humanCount() { let n = 0; for (const r of rooms.values()) n += r.humans(); return n; }
-module.exports = { attach, stepAll, humanCount, _test: { makeTrack, RaceRoom, rooms, groundH } };
+function playerCount() { let n = 0; for (const r of rooms.values()) n += r.players.size; return n; }
+module.exports = { attach, stepAll, humanCount, playerCount, _test: { makeTrack, RaceRoom, rooms, groundH } };

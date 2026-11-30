@@ -42,7 +42,7 @@ const SL = { SPEED: 3.8, BOOST: 6.4, TURN: 3.3, START_LEN: 10, BOOST_MIN: 8, DRO
 // Büyük ada (Ada Kapışması'nın kendi modu): 20 oyuncu, geniş alan.
 //  timed   = Süreli: 10 dakika. İlk 5 dakika ada aynı kalır, sonra yavaş yavaş küçülür, 10. dakikada biter.
 //  endless = Süresiz: süre yok, ada hiç küçülmez.
-const ISL = { R: 56, R_TOP: 105, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 150, Z_MIN: 17, NORESPAWN: +process.env.ISL_NORESPAWN || 300, SAFE_SPAWN: 30, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 100, SOFT: 95, BOT_FILL: 14, BOT_FILL_END: +process.env.BOT_FILL_END || 30, DENS: 0.058, PELLET_MAX: 760, VIEW: 36 };
+const ISL = { R: 56, R_TOP: 105, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 150, Z_MIN: 17, NORESPAWN: +process.env.ISL_NORESPAWN || 300, SAFE_SPAWN: 30, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 100, SOFT: 95, BOT_FILL: 14, BOT_FILL_END: +process.env.BOT_FILL_END || 30, IDLE_BOTS: +process.env.IDLE_BOTS || 10, DENS: 0.058, PELLET_MAX: 760, VIEW: 36 };
 const MINI = ['paint', 'egg', 'jelly', 'balloon'];
 // Arena (ana oyun): 3 dk. 0:45'te sis başlar, 1:40'ta durur; son 80 sn yeniden doğma yok (2026-11-30 ibrahim: daha erken kapansın).
 const ARENA = { TIME: +process.env.AR_TIME || 180, GAS0: +process.env.AR_GAS0 || 45, NORESP: +process.env.AR_NORESP || 100 };
@@ -389,7 +389,8 @@ class Room {
     const bots = [...this.players.values()].filter(p => p.bot);
     // dev ada: botlar odayı 20'ye kadar doldurur, oda 22 kişilik; son 2 yer her zaman yeni gelen gerçek oyunculara açık
     // dev ada 100 kişilik: gerçek oyuncu geldikçe botlar yer açar (bot sayısı = doldurma hedefi - gerçek oyuncu)
-    const want = humans === 0 ? 0 : Math.max(0, (this.big ? (this.endless ? ISL.BOT_FILL_END : ISL.BOT_FILL) : MIN_FILL) - humans);
+    // hep açık odalar (keep): kimse yokken de az sayıda botla oynanmaya devam eder
+    const want = humans === 0 ? (this.keep ? ISL.IDLE_BOTS : 0) : Math.max(0, (this.big ? (this.endless ? ISL.BOT_FILL_END : ISL.BOT_FILL) : MIN_FILL) - humans);
     if (bots.length < want) {
       for (let i = bots.length; i < want; i++) {
         const used = new Set([...this.players.values()].map(p => p.name));
@@ -872,7 +873,7 @@ class Room {
     // baloncuklar: her mesajda tam liste yerine sadece eklenen/silinenler (ağ yükü ~%70 azalır);
     // tam liste 2 saniyede bir ve yeni biri katıldığında gider
     const row = x => x.pel ? [x.id, r2(x.x), r2(x.z), 2, x.own, Math.round(x.v * 10)] : [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0];
-    const msg = { t: 's', tk: this.tick, ph: this.phase, mo: this.mode, tm: this.endless ? -1 : r2(this.t), R: r2(this.R), R0: this.R0, Z: this.big && this.kind === 'timed' && this.Z < this.R0 ? r2(this.Z) : undefined, cr: this.crown, p, ev: events.length ? events : undefined };
+    const msg = { t: 's', tk: this.tick, ph: this.phase, mo: this.mode, tm: this.endless ? -1 : r2(this.t), R: r2(this.R), R0: r2(this.R0), Z: this.big && this.kind === 'timed' && this.Z < this.R0 ? r2(this.Z) : undefined, cr: this.crown, p, ev: events.length ? events : undefined };
     if (this.big && (this.puDirty || this.tick % 30 === 0)) { msg.pu = this.pus.map(q => [q.id, r2(q.x), r2(q.z), PU_ALL.indexOf(q.ty)]); this.puDirty = false; }
     if (this.big) return this.sendNear(msg, row);
     const ids = new Set();
@@ -1113,6 +1114,10 @@ function findPublicRoom(kind, pool) {
   const r = new Room(makeCode(), true, kind, pool); r.key = key; rooms.set(r.code, r); return r;
 }
 
+// 2026-11-30 ibrahim: Ada odaları hep açık dursun, giren direkt katılsın (boşken botlar oynar)
+for (const k of ['arena', 'timed', 'endless', 'online']) { const r = findPublicRoom(k, []); r.keep = true; }
+setTimeout(() => { for (const r of rooms.values()) if (r.keep) r.balanceBots(); }, 50);
+
 /* ------------------------------------------------------------------ */
 /* Web sunucusu: oyunun dosyalarını telefona gönderir                   */
 /* ------------------------------------------------------------------ */
@@ -1194,7 +1199,9 @@ const server = http.createServer((req, res) => {
   if (url === '/stats') {
     // şu an kaç gerçek kişi oynuyor (ana ekran ve oyun seçme ekranı için)
     const c = { arena: 0, timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount(), race: race.humanCount() };
-    for (const r of rooms.values()) { const k = r.arena ? 'arena' : r.kind; c[k] = (c[k] || 0) + r.humans(); }
+    const pl = {};
+    for (const r of rooms.values()) { const k = r.arena ? 'arena' : r.kind; c[k] = (c[k] || 0) + r.humans(); pl[k] = (pl[k] || 0) + r.players.size; }
+    pl.race = race.playerCount(); pl.war = c.war; c.pl = pl;
     c.total = c.arena + c.timed + c.endless + c.online + c.mini + c.war + c.race;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(c));
@@ -1398,7 +1405,7 @@ wss.on('connection', ws => {
     if (pres) { presClose(ws, pres); return; }
     if (me && room) {
       room.removePlayer(me.id); room.balanceBots();
-      if (room.humans() === 0) rooms.delete(room.code);
+      if (room.humans() === 0 && !room.keep) rooms.delete(room.code);
     }
   });
 });
@@ -1412,7 +1419,7 @@ setInterval(() => {
   if (acc > 0.25) acc = 0.25;
   while (acc >= TICK) {
     const t0 = process.hrtime.bigint();
-    for (const r of rooms.values()) r.step(TICK); war.stepAll(); race.stepAll(); acc -= TICK;
+    for (const r of rooms.values()) { if (r.keep && r.humans() === 0) { if ((r.idleK = (r.idleK || 0) + 1) % 2) continue; r.step(TICK * 2); } else r.step(TICK); } war.stepAll(); race.stepAll(); acc -= TICK;
     if (PROF) { PROF.n++; PROF.ms += Number(process.hrtime.bigint() - t0) / 1e6; if (PROF.n === 300) { console.log('tick ms avg', (PROF.ms / PROF.n).toFixed(2)); PROF.n = 0; PROF.ms = 0; } }
   }
 }, 1000 * TICK / 2);
