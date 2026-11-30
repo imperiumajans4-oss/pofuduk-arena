@@ -41,10 +41,10 @@ const SL = { SPEED: 3.8, BOOST: 6.4, TURN: 3.3, START_LEN: 10, BOOST_MIN: 8, DRO
 // Büyük ada (Ada Kapışması'nın kendi modu): 20 oyuncu, geniş alan.
 //  timed   = Süreli: 10 dakika. İlk 5 dakika ada aynı kalır, sonra yavaş yavaş küçülür, 10. dakikada biter.
 //  endless = Süresiz: süre yok, ada hiç küçülmez.
-const ISL = { R: 56, R_TOP: 66, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 180, Z_MIN: 17, NORESPAWN: +process.env.ISL_NORESPAWN || 360, SAFE_SPAWN: 30, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 22, BOT_FILL: 14, DENS: 0.058, PELLET_MAX: 760, VIEW: 36 };
+const ISL = { R: 56, R_TOP: 105, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 150, Z_MIN: 17, NORESPAWN: +process.env.ISL_NORESPAWN || 300, SAFE_SPAWN: 30, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 100, SOFT: 95, BOT_FILL: 14, BOT_FILL_END: +process.env.BOT_FILL_END || 30, DENS: 0.058, PELLET_MAX: 760, VIEW: 36 };
 const MINI = ['paint', 'egg', 'jelly', 'balloon'];
-// Arena (ana oyun): 3 dk. 1:00'de sis başlar, 2:15'te durur; son 45 sn yeniden doğma yok.
-const ARENA = { TIME: +process.env.AR_TIME || 180, GAS0: +process.env.AR_GAS0 || 60, NORESP: +process.env.AR_NORESP || 135 };
+// Arena (ana oyun): 3 dk. 0:45'te sis başlar, 1:40'ta durur; son 80 sn yeniden doğma yok (2026-11-30 ibrahim: daha erken kapansın).
+const ARENA = { TIME: +process.env.AR_TIME || 180, GAS0: +process.env.AR_GAS0 || 45, NORESP: +process.env.AR_NORESP || 100 };
 const KINDS = ['arena', 'timed', 'endless', 'online'];
 // Arena çeşitliliği: her maç farklı harita (kaya dizilimi), farklı ada görünümü ve maç ortasında 3 sürpriz olay
 const AR_LAYOUTS = ['open', 'rocks', 'ring', 'cross', 'rocks', 'ring'];
@@ -387,7 +387,8 @@ class Room {
     const humans = this.humans();
     const bots = [...this.players.values()].filter(p => p.bot);
     // dev ada: botlar odayı 20'ye kadar doldurur, oda 22 kişilik; son 2 yer her zaman yeni gelen gerçek oyunculara açık
-    const want = humans === 0 ? 0 : Math.max(0, (this.big ? ISL.BOT_FILL : MIN_FILL) - humans);
+    // dev ada 100 kişilik: gerçek oyuncu geldikçe botlar yer açar (bot sayısı = doldurma hedefi - gerçek oyuncu)
+    const want = humans === 0 ? 0 : Math.max(0, (this.big ? (this.endless ? ISL.BOT_FILL_END : ISL.BOT_FILL) : MIN_FILL) - humans);
     if (bots.length < want) {
       for (let i = bots.length; i < want; i++) {
         const used = new Set([...this.players.values()].map(p => p.name));
@@ -465,6 +466,8 @@ class Room {
     }
     const playing = this.phase === 'play';
     const list = [...this.players.values()];
+    // kalabalıklaştıkça ada yavaşça büyür (kişi başı alan aynı kalsın); arena %80 boyda
+    if (this.big) { const want = Math.round(islandR(list.length) * (this.arena ? 0.8 : 1)); if (want > this.R0 && this.R >= this.R0 - 0.01) { this.R0 = Math.min(want, this.R0 + dt * 2.5); this.R = this.R0; if (this.Z >= this.R0 - 3) this.Z = this.R0; } }
     for (const p of list) if (p.bot) botThink(this, p, dt);
     const E = this.egg, B = this.bl;
 
@@ -1104,7 +1107,7 @@ function findPublicRoom(kind, pool) {
   const key = kind + ':' + pool.join(',');   // kind 'arena' kendi odalarında buluşur
   // gerçek oyuncular bir araya gelsin: uygun odalardan en kalabalık olanı seç
   let best = null;
-  for (const r of rooms.values()) if (r.isPublic && r.key === key && r.humans() < r.maxPlayers() - (r.big ? 0 : 2) && (!best || r.humans() > best.humans())) best = r;
+  for (const r of rooms.values()) if (r.isPublic && r.key === key && r.humans() < (r.big ? ISL.SOFT : r.maxPlayers() - 2) && (!best || r.humans() > best.humans())) best = r;
   if (best) return best;
   const r = new Room(makeCode(), true, kind, pool); r.key = key; rooms.set(r.code, r); return r;
 }
@@ -1292,7 +1295,7 @@ function partyGo(pt, m) {
     const kind = KINDS.includes(m.kind) ? m.kind : 'mini';
     let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice(); if (!pool.length) pool = MINI.slice();
     let room = null;
-    if (kind === 'online') { for (const r of rooms.values()) if (r.isPublic && r.kind === 'online' && r.humans() + n <= r.maxPlayers() && (!room || r.humans() > room.humans())) room = r;
+    if (kind === 'online') { for (const r of rooms.values()) if (r.isPublic && r.kind === 'online' && r.humans() + n <= ISL.SOFT && (!room || r.humans() > room.humans())) room = r;
       if (!room) { room = new Room(makeCode(), true, 'online', []); room.key = 'online:'; rooms.set(room.code, room); } }
     else { room = new Room(makeCode(), false, kind, kind === 'mini' ? pool : MINI); rooms.set(room.code, room); room.partyHold = Date.now(); }
     code = room.code;
