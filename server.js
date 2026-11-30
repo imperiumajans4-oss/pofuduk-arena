@@ -46,10 +46,24 @@ const MINI = ['paint', 'egg', 'jelly', 'balloon'];
 // Arena (ana oyun): 3 dk. 1:00'de sis başlar, 2:15'te durur; son 45 sn yeniden doğma yok.
 const ARENA = { TIME: +process.env.AR_TIME || 180, GAS0: +process.env.AR_GAS0 || 60, NORESP: +process.env.AR_NORESP || 135 };
 const KINDS = ['arena', 'timed', 'endless', 'online'];
+// Arena çeşitliliği: her maç farklı harita (kaya dizilimi), farklı ada görünümü ve maç ortasında 3 sürpriz olay
+const AR_LAYOUTS = ['open', 'rocks', 'ring', 'cross', 'rocks', 'ring'];
+const AR_EVENTS = ['meteor', 'golden', 'frenzy', 'giant'];
+const AR_EV_AT = [0.17, 0.42, 0.67];           // olayların maç süresine oranla zamanı (3 dk'da 0:30, 1:15, 2:00)
+const MET = { WARN: 1.6, R: 2.6, N: 12 };       // meteor: uyarı süresi, etki yarıçapı, kaç tane
+function makeRocks(lay, R) {
+  const out = [], free = (x, z, r) => Math.hypot(x, z) < R - r - 4 && out.every(q => Math.hypot(q[0] - x, q[1] - z) > q[2] + r + 3.2);
+  const add = (x, z, r) => { if (free(x, z, r)) out.push([Math.round(x * 100) / 100, Math.round(z * 100) / 100, Math.round(r * 100) / 100]); };
+  const a0 = Math.random() * Math.PI * 2;
+  if (lay === 'rocks') for (let k = 0; k < 80 && out.length < 11; k++) { const a = Math.random() * Math.PI * 2, d = 7 + Math.random() * (R - 12); add(Math.cos(a) * d, Math.sin(a) * d, 1.3 + Math.random() * 1.9); }
+  else if (lay === 'ring') { add(0, 0, 2.8); const n = 8, d = R * 0.42; for (let i = 0; i < n; i++) { const a = a0 + i / n * Math.PI * 2; add(Math.cos(a) * d, Math.sin(a) * d, 1.7); } }
+  else if (lay === 'cross') for (let i = 0; i < 4; i++) { const a = a0 + i * Math.PI / 2; for (const d of [9, 14.5, 20, 25.5]) add(Math.cos(a) * d, Math.sin(a) * d, d > 22 ? 1.5 : 2); }
+  return out;
+}
 // GÜÇLENDİRMELER (dev ada): yerden alınır, süreleri vardır
 //  speed  = Enerji içeceği: %35 daha hızlı     shield = Kalkan: bir çarpmada ölmezsin
 //  double = 2 kat yem: yem ve puan iki kat      magnet = Mıknatıs: yakındaki yemleri çeker
-const PU_TYPES = ['speed', 'shield', 'double', 'magnet'], PU_ALL = [...PU_TYPES, 'life', 'gift'];
+const PU_TYPES = ['speed', 'shield', 'double', 'magnet'], PU_ALL = [...PU_TYPES, 'life', 'gift', 'gold'];
 const PU_DUR = { speed: 25, shield: 25, double: 25, magnet: 25 };
 const PU_BIT = { speed: 1, shield: 2, double: 4, magnet: 8 };
 // sınırsız büyüme: 150 boya kadar doğrusal, sonra kök ile yavaşlayarak artar (sınır yok, ama kasma da yok)
@@ -146,6 +160,15 @@ class Room {
   startRound() {
     this.mode = this.nextMode; this.time = this.big ? this.cfg.TIME : roundTime(this.mode);
     this.phase = 'intro'; this.t = INTRO; this.R0 = this.R = this.big ? islandR(this.players.size) : R_START;
+    this.rocks = null; this.mets = []; this.metN = 0; this.fzT = 0; this.aev = null;
+    if (this.arena) {
+      // arena biraz daha sıkı: karşılaşma çok, boş dolaşma az
+      this.R0 = this.R = Math.round(this.R0 * 0.8);
+      this.lay = pick(AR_LAYOUTS.filter(l => l !== this.lay)); this.rocks = makeRocks(this.lay, this.R0);
+      this.wd = (Math.random() * 1000) | 0;
+      const evs = process.env.AR_EVS ? process.env.AR_EVS.split(',') : [...AR_EVENTS].sort(() => Math.random() - 0.5).slice(0, 3);
+      this.aev = { list: evs, at: AR_EV_AT.map(f => f * this.cfg.TIME + rnd(-4, 4)), i: 0 };
+    }
     this.tv = new Array(TILES.length).fill(0); this.tc = []; this.paint = new Map();
     this.egg = { x: 0, z: 0, vx: 0, vz: 0, holder: null, acc: 0 };
     this.bl = { holder: null, fuse: 1, fuse0: 1, wait: 1.2, cd: 0 };
@@ -156,12 +179,13 @@ class Room {
     this.crown = null; this.shrinkSaid = false; this.noRespSaid = false; this.Z = this.R0; this.lifeT = 8; this.giftT = null;
     for (const p of this.players.values()) p.lives = 0;
     this.pus = []; this.puId = 1; this.puT = 2; this.puDirty = true;
-    this.broadcast({ t: 'round', mode: this.mode, time: this.endless ? -1 : this.time, intro: INTRO, pick: this.pick, kind: this.kind, ar: this.arena ? ARENA : undefined, R0: this.R0 });
+    this.broadcast({ t: 'round', mode: this.mode, time: this.endless ? -1 : this.time, intro: INTRO, pick: this.pick, kind: this.kind, ar: this.arena ? ARENA : undefined, R0: this.R0, rk: this.rocks || undefined, wd: this.arena ? this.wd : undefined });
   }
   tileOk(x, z) {
-    if (this.big) return Math.hypot(x, z) < this.R - 0.3;   // büyük adada taş kırılmaz, sadece kenar var
+    if (this.big) return Math.hypot(x, z) < this.R - 0.3 && this.rockFree(x, z, 0.7);   // büyük adada taş kırılmaz, sadece kenar (ve arenada kayalar) var
     const i = tileAt(x, z); return i >= 0 && this.tv[i] !== -1;
   }
+  rockFree(x, z, m) { if (this.rocks) for (const r of this.rocks) if (Math.hypot(x - r[0], z - r[1]) < r[2] + m) return false; return true; }
   // Süreli dev adada 3. dakikadan sonra yeniden doğma yok: ölen elenir, sona kalan kazanır
   noRespawn() { return this.kind === 'timed' && this.phase === 'play' && this.time - this.t >= this.cfg.NORESP; }
   markOut(p) {
@@ -174,7 +198,7 @@ class Room {
     const lim = Math.min(this.R, this.Z || this.R) * 0.85;
     for (let k = 0; k < 10; k++) {
       const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * lim, x = Math.cos(a) * d, z = Math.sin(a) * d;
-      let ok = true; for (const q of this.pus) if (Math.hypot(q.x - x, q.z - z) < 8) { ok = false; break; }
+      let ok = this.rockFree(x, z, 1.5); for (const q of this.pus) if (Math.hypot(q.x - x, q.z - z) < 8) { ok = false; break; }
       if (ok || k === 9) { this.pus.push({ id: this.puId++, x, z, ty: ty || pick(PU_TYPES) }); this.puDirty = true; return; }
     }
   }
@@ -206,7 +230,7 @@ class Room {
     }
     const B = p.buf || (p.buf = {});
     for (const k in B) if (B[k] > 0) B[k] = Math.max(0, B[k] - dt);
-    const sp = playing ? (p.boost ? SL.BOOST : SL.SPEED) * (B.speed > 0 ? 1.35 : 1) : 0;
+    const sp = playing ? (p.boost ? SL.BOOST : SL.SPEED) * (B.speed > 0 ? 1.35 : 1) * (this.fzT > 0 ? 1.4 : 1) : 0;
     const kd = Math.exp(-6 * dt); p.kx = (p.kx || 0) * kd; p.kz = (p.kz || 0) * kd;
     p.vx = Math.cos(p.h) * sp + p.kx; p.vz = Math.sin(p.h) * sp + p.kz;
     p.x += p.vx * dt; p.z += p.vz * dt;
@@ -327,7 +351,7 @@ class Room {
       if (this.big && bestD >= ISL.SAFE_SPAWN && k > 12) break;
       const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (Math.min(this.R, (this.Z || this.R) - 2) * (this.big ? 0.86 : 0.7));
       const x = Math.cos(a) * d, z = Math.sin(a) * d;
-      if (!this.tileOk(x, z)) continue;
+      if (!this.tileOk(x, z) || !this.rockFree(x, z, 4.5)) continue;
       let near = 99;
       for (const o of this.players.values()) if (o !== p && o.alive) {
         near = Math.min(near, Math.hypot(o.x - x, o.z - z));
@@ -548,6 +572,10 @@ class Room {
               if (Math.hypot(x, z) < lim) this.bubbles.push({ id: this.bubbleId++, x, z, big: false, pel: true, fe: true, v: 1.4, own: null, ot: 0, life: 30 }); }
             events.push({ k: 'gift', id: p.id, x: r2(q.x), z: r2(q.z) }); continue;
           }
+          if (q.ty === 'gold') {   // ⭐ Altın Pof yakalandı: büyük ödül
+            p.len += 30; p.m = lenMass(p.len); const n = this.award(p, 250);
+            events.push({ k: 'goldgot', id: p.id, n, x: r2(q.x), z: r2(q.z) }); continue;
+          }
           if (q.ty === 'life') p.lives = 1; else { p.buf = PB; PB[q.ty] = PU_DUR[q.ty]; }
           events.push({ k: 'pu', id: p.id, ty: q.ty, x: r2(q.x), z: r2(q.z) });
         }
@@ -563,6 +591,20 @@ class Room {
           const n = mode === 'island' ? (b.pel ? (b.fe ? this.award(p, dbl) : 0) : this.award(p, (b.big ? PTS.big : PTS.bubble) * dbl)) : 0;
           events.push({ k: 'eat', id: p.id, big: b.big, pel: b.pel ? 1 : undefined, n });
           if (stageOf(p.m) > st0) events.push({ k: 'stage', id: p.id, s: stageOf(p.m) });
+        }
+      }
+      if (this.rocks && mode === 'island') {
+        let rk = null; for (const r of this.rocks) if (Math.hypot(p.x - r[0], p.z - r[1]) < r[2] + pr * 0.55) { rk = r; break; }
+        if (rk) {
+          const dx = p.x - rk[0], dz = p.z - rk[1], d = Math.hypot(dx, dz) || 1;
+          if (!playing || p.spawnT > 0 || p.safeT > 0 || this.useShield(p, events)) {
+            // korunuyorsa kayadan dışarı itilir, kayayı teğet geçecek yöne döner
+            p.x = rk[0] + dx / d * (rk[2] + pr * 0.6 + 0.05); p.z = rk[1] + dz / d * (rk[2] + pr * 0.6 + 0.05);
+            if (Math.cos(p.h) * dx + Math.sin(p.h) * dz < 0) { const a = Math.atan2(dz, dx); p.h = p.ta = wrapA(a + (wrapA(p.h - a) > 0 ? Math.PI / 2 : -Math.PI / 2)); }
+          } else {
+            const wasKing = this.crown === p.id; this.burst(p, 0.6);
+            events.push({ k: 'rko', who: p.id, king: wasKing, x: r2(p.x), z: r2(p.z) }); this.kill(p); continue;
+          }
         }
       }
       let fell = Math.hypot(p.x, p.z) > this.R + pr * 0.15;
@@ -616,6 +658,7 @@ class Room {
           events.push({ k: 'feastgo', x: r2(F.x), z: r2(F.z) });
         }
       }
+      if (this.arena) this.arStep(list, events, dt);
       // zehirli sis: dışında kalanın treni (canı) yavaş yavaş erir, biterse patlar
       if (this.kind === 'timed' && this.Z < this.R0 - 0.01) {
         for (const p of list) {
@@ -760,6 +803,65 @@ class Room {
     if (this.tick % SEND_EVERY === 0 || events.length) this.sendState(events);
   }
 
+  /* ---------------- Arena sürpriz olayları ---------------- */
+  arStep(list, events, dt) {
+    const el = this.time - this.t, A = this.aev, lim = Math.min(this.R, this.Z || this.R);
+    if (A && A.i < A.list.length && el >= A.at[A.i]) {
+      const e = A.list[A.i++];
+      events.push({ k: 'aev', e });
+      if (e === 'meteor') { this.metN = MET.N; this.metT = 1.2; }
+      else if (e === 'frenzy') this.fzT = 15;
+      else if (e === 'giant') {
+        for (let k = 0; k < 40; k++) { const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (lim - 3), x = Math.cos(a) * d, z = Math.sin(a) * d; if (this.rockFree(x, z, 0.8)) this.bubbles.push({ id: this.bubbleId++, x, z, big: true }); }
+      } else if (e === 'golden') {
+        this.spawnPu('gold'); const g = this.pus[this.pus.length - 1]; if (g && g.ty === 'gold') { g.t = 28; g.h = rnd(0, Math.PI * 2); }
+      }
+    }
+    // ☄️ meteorlar: önce yerde kırmızı uyarı halkası, sonra çarpar; altında kalan patlar
+    if (this.metN > 0) {
+      this.metT -= dt;
+      if (this.metT <= 0) {
+        this.metN--; this.metT = rnd(0.3, 0.65);
+        const alive = list.filter(p => p.alive && !p.out && p.spawnT <= 0);
+        let x, z;
+        if (alive.length && Math.random() < 0.6) { const p = pick(alive); x = p.x + Math.cos(p.h) * rnd(2, 5) + rnd(-1.5, 1.5); z = p.z + Math.sin(p.h) * rnd(2, 5) + rnd(-1.5, 1.5); }
+        else { const a = rnd(0, Math.PI * 2), d = Math.sqrt(Math.random()) * (lim - 3); x = Math.cos(a) * d; z = Math.sin(a) * d; }
+        if (Math.hypot(x, z) < lim - 1) { this.mets.push({ x, z, t: MET.WARN }); events.push({ k: 'met', x: r2(x), z: r2(z), w: MET.WARN }); }
+      }
+    }
+    for (let i = this.mets.length - 1; i >= 0; i--) {
+      const M = this.mets[i]; M.t -= dt; if (M.t > 0) continue;
+      this.mets.splice(i, 1);
+      events.push({ k: 'mhit', x: r2(M.x), z: r2(M.z) });
+      for (const p of list) {
+        if (!p.alive || p.spawnT > 0) continue;
+        if (Math.hypot(p.x - M.x, p.z - M.z) < MET.R + radiusOf(p.m) * 0.4) {
+          if (this.useShield(p, events)) continue;
+          const wasKing = this.crown === p.id; this.burst(p, 0.6);
+          events.push({ k: 'mko', who: p.id, king: wasKing, x: r2(p.x), z: r2(p.z) }); this.kill(p);
+        }
+      }
+      for (let k = 0; k < 10; k++) { const a = rnd(0, Math.PI * 2), d = rnd(0.5, MET.R + 1), x = M.x + Math.cos(a) * d, z = M.z + Math.sin(a) * d; if (Math.hypot(x, z) < this.R - 0.6) this.bubbles.push({ id: this.bubbleId++, x, z, big: false, pel: true, fe: true, v: 1.5, own: -1, ot: 0, life: 25 }); }
+    }
+    // ⚡ hız çılgınlığı
+    if (this.fzT > 0) { this.fzT -= dt; if (this.fzT <= 0) events.push({ k: 'aevend', e: 'frenzy' }); }
+    // ⭐ Altın Pof: en yakın oyuncudan kaçar, normal hızdan biraz hızlı (turboyla yakalanır)
+    const g = this.pus.find(q => q.ty === 'gold');
+    if (g) {
+      g.t -= dt;
+      if (g.t <= 0) { this.pus.splice(this.pus.indexOf(g), 1); this.puDirty = true; events.push({ k: 'goldgone', x: r2(g.x), z: r2(g.z) }); }
+      else {
+        let near = null, nd = 11;
+        for (const p of list) if (p.alive && p.spawnT <= 0) { const d = Math.hypot(p.x - g.x, p.z - g.z); if (d < nd) { nd = d; near = p; } }
+        let ta = near ? Math.atan2(g.z - near.z, g.x - near.x) : g.h + Math.sin(el * 1.3) * 0.6;
+        const d0 = Math.hypot(g.x, g.z); if (d0 > lim - 6) ta = Math.atan2(-g.z, -g.x) + rnd(-0.5, 0.5);   // kenara sıkışmasın
+        g.h = wrapA(g.h + clamp(wrapA(ta - g.h), -3.2 * dt, 3.2 * dt));
+        const sp = near ? 4.5 : 2.2; g.x += Math.cos(g.h) * sp * dt; g.z += Math.sin(g.h) * sp * dt;
+        if (this.rocks) for (const r of this.rocks) { const dx = g.x - r[0], dz = g.z - r[1], d = Math.hypot(dx, dz) || 1; if (d < r[2] + 0.9) { g.x = r[0] + dx / d * (r[2] + 0.9); g.z = r[1] + dz / d * (r[2] + 0.9); g.h = wrapA(g.h + 0.8); } }
+        if (this.tick % 3 === 0) this.puDirty = true;
+      }
+    }
+  }
   sendState(events) {
     const p = [];
     for (const q of this.players.values()) p.push([q.id, r2(q.x), r2(q.z), r2(q.alive ? 0 : Math.max(-80, q.y)), r2(q.m), r2(q.vx), r2(q.vz), q.ko, q.alive ? (q.spawnT > 0 ? 2 : 1) : 0, r2(q.cd), q.score, q.out ? 1 : 0, q.boost ? 1 : 0, r2(q.en ?? 1), q.alive && this.mode === 'island' ? q.segs.length : 0, r2(q.h || 0), this.mode === 'island' ? Math.round(q.len || 0) : 0, q.alive && q.buf ? PU_TYPES.reduce((m, k) => m | (q.buf[k] > 0 ? PU_BIT[k] : 0), 0) : 0]);
@@ -865,6 +967,7 @@ function slBot(room, p) {
     for (const sg of o.segs) obs.push([sg[0], sg[1], o.sr + rh * 0.7 + 0.25]);
     obs.push([o.x, o.z, radiusOf(o.m) + rh + 0.3]);
   }
+  if (room.rocks) for (const r of room.rocks) if (Math.hypot(r[0] - p.x, r[1] - p.z) < r[2] + 8) obs.push([r[0], r[1], r[2] + rh + 0.5]);
   for (const b of room.bubbles) {
     const d = Math.hypot(b.x - p.x, b.z - p.z);
     if (d > 8 || (b.pel && b.own === p.id)) continue;
@@ -1275,7 +1378,7 @@ wss.on('connection', ws => {
       }
       me = newPlayer(m, ws);
       if (!room.isPublic && room.host == null) room.host = me.id;
-      ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase, time: room.endless ? -1 : room.t, mode: room.mode, host: room.host, pick: room.pick, tv: room.tv, kind: room.kind, ar: room.arena ? ARENA : undefined, R0: room.R0 }));
+      ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase, time: room.endless ? -1 : room.t, mode: room.mode, host: room.host, pick: room.pick, tv: room.tv, kind: room.kind, ar: room.arena ? ARENA : undefined, R0: room.R0, rk: room.rocks || undefined, wd: room.arena ? room.wd : undefined }));
       room.addPlayer(me); room.balanceBots();
     } else if (m.t === 'in' && me) {
       me.in.x = clamp(+m.x || 0, -1, 1); me.in.z = clamp(+m.z || 0, -1, 1);

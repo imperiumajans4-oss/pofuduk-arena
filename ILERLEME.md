@@ -189,3 +189,11 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - **Ana ekran:** üstte 🏆 kupa, Oyna'nın üstünde "Sonraki ödül" çubuğu. Sonuç kartında "+N kupa" ve sayarak artan toplam, açılan ödül rozeti.
 - Google hesabı birleşmesinde bilet, kupası yüksek olan taraftan alınır.
 - **Ana oyun kararı (ibrahim, 2026-11-30): Ada Kapışması.** Oyun seçme ekranında sadece Ada (Arena, Süreli, Süresiz, Online) görünür. Mini oyunlar, Pati Savaşı, Meyve Bahçesi gizli ama silinmedi: `index.html` içinde `SHOW_CATS = ['isl']` listesine `'mini'` / `'other'` eklenince geri gelir. Eski seçimi gizli bir oyunda kalan oyuncu Arena'ya düşer. Meyve görevi günlük görev havuzundan çıktı.
+
+## 2026-11-30 · "Hep aynı" geri bildirimi: Arena çeşitliliği + eski oyunlar geri
+- **Eski oyunlar geri (ibrahim):** `SHOW_CATS = ['isl', 'mini', 'other']`. Mini oyunlar ve Pati Savaşı seçilebilir. **Meyve Bahçesi gizli kalıyor** (ibrahim: "getirme"): `HIDE_GAMES = ['zen']`; meyve görevi havuzda yok.
+- **Sürpriz olaylar (sadece Arena):** her maçta 4 olaydan rastgele 3'ü, sürenin %17, %42, %67'sinde (3 dk'da ~0:30, 1:15, 2:00): ☄️ Meteor yağmuru (12 meteor, 1.6 sn kırmızı uyarı halkası, r 2.6 içinde kalan patlar, kalkan korur), ⭐ Altın Pof (en yakın oyuncudan 4.5 hızla kaçan altın Pof, 28 sn; yakalayan +30 boy +250 puan), ⚡ Hız çılgınlığı (15 sn herkes ×1.4), 🍩 Dev yem yağmuru (40 büyük yem). Test için `AR_EVS=golden,frenzy,giant`.
+- **Harita:** her maç farklı dizilim `open / rocks / ring / cross` (aynısı üst üste gelmez). Kayaya kafayla çarpan patlar (`rko`), doğarken/kalkanla itilip teğet geçer. Botlar kayadan kaçar, yem/güçlendirme/doğma noktası kayadan uzak.
+- **Görünüm:** her Arena maçında 5 adadan rastgele biri (gökyüzü, zemin, kaya rengi). Diğer modlarda oyuncunun seçtiği ada.
+- **Alan:** Arena adası %20 küçük (56 → 45), karşılaşma daha sık.
+- Mini haritada kayalar, meteor uyarıları ve ⭐ görünür. Giriş ekranında olay ve kaya açıklaması.
