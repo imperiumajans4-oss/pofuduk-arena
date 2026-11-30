@@ -1837,10 +1837,14 @@ const GAMES = {
   zen:     { cat: 'other', ic: '#i-leaf',   n: () => t('zen'),        s: () => t('gs_zen'), tag: '1' },
 };
 const GKICK = { isl: 'm_island', mini: 'minigame', other: 'gOther' };
+// 2026-11-30: ana oyun Ada Kapışması. Mini oyunlar, Pati Savaşı ve Meyve Bahçesi menüden gizli; kodları duruyor.
+// Geri açmak için kategoriyi bu listeye eklemek yeter.
+const SHOW_CATS = ['isl'];
+const gOn = k => GAMES[k] && SHOW_CATS.includes(GAMES[k].cat);
 // 2026-11-30: Arena ana oyun oldu; eski seçimi bir kez Arena'ya çevir
 if (!store.get('selv2', false)){ store.set('selv2', true); store.set('sel', 'arena'); }
-let gsel = GAMES[store.get('sel', 'arena')] ? store.get('sel', 'arena') : 'arena';
-const curSel = () => { const p = Social.party(); return p ? (GAMES[p.sel] ? p.sel : 'arena') : gsel; };
+let gsel = gOn(store.get('sel', 'arena')) ? store.get('sel', 'arena') : 'arena';
+const curSel = () => { const p = Social.party(); return p ? (gOn(p.sel) ? p.sel : 'arena') : gsel; };
 const gImg = k => k === 'mix' ? `<span class="gmix">${mixPool.map(x => `<i style="background-image:url(/img/g/${x}.jpg)"></i>`).join('')}</span>` : `<span class="gpic" style="background-image:url(/img/g/${k}.jpg)"></span>`;
 function renderGcard(){
   const k = curSel(), g = GAMES[k], p = Social.party(), lead = Social.isLead();
@@ -1852,6 +1856,7 @@ function renderGcard(){
 }
 function buildPlaySheet(){
   const k0 = curSel(), ro = Social.inParty() && !Social.isLead(), inP = Social.inParty();
+  document.querySelectorAll('#playsheet .ggrid').forEach(gr => gr.closest('.gsec').classList.toggle('hidden', !SHOW_CATS.includes(gr.dataset.cat)));
   document.querySelectorAll('#playsheet .ggrid').forEach(gr => {
     gr.innerHTML = Object.entries(GAMES).filter(([, g]) => g.cat === gr.dataset.cat).map(([k, g]) => {
       const off = inP && k === 'zen';
@@ -1863,7 +1868,7 @@ function buildPlaySheet(){
   showStats();
 }
 function pickGame(k){
-  if (!GAMES[k]) return;
+  if (!gOn(k)) return;
   if (Social.inParty()){ if (!Social.isLead()) return toast(t('pWaitLead')); if (k === 'zen') return toast(t('gSolo')); Social.sel(k); }
   else { gsel = k; store.set('sel', k); }
   renderGcard(); sfx.eat(false);
@@ -2647,7 +2652,7 @@ $('#nxr').onclick = $('#trTop').onclick = () => { audio(); showLevel(); renderRo
 document.querySelector('[data-tab=map]').addEventListener('click', renderRoad);
 claimRoad(); showTrophy();
 // günlük görevler: her gün aynı 3 görev (tarihten seçilir)
-const QPOOL = [ { k: 'rounds', g: 3, r: 3, i: '🎮' }, { k: 'top3', g: 2, r: 3, i: '🥉' }, { k: 'win', g: 1, r: 5, i: '👑' }, { k: 'score', g: 150, r: 4, i: '🫧' }, { k: 'ko', g: 3, r: 4, i: '💥' }, { k: 'fruit', g: 60, r: 3, i: '🍉' } ];
+const QPOOL = [ { k: 'rounds', g: 3, r: 3, i: '🎮' }, { k: 'top3', g: 2, r: 3, i: '🥉' }, { k: 'win', g: 1, r: 5, i: '👑' }, { k: 'score', g: 150, r: 4, i: '🫧' }, { k: 'ko', g: 3, r: 4, i: '💥' } ];   // meyve görevi Meyve Bahçesi gizliyken çıkarıldı
 const QTXT = { rounds: 'qRounds', top3: 'qTop3', win: 'qWin', score: 'qScore', ko: 'qKo', fruit: 'qFruit' };
 function today(){ const d = new Date(); return d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate(); }
 function daily(){

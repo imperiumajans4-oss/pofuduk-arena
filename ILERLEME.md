@@ -188,3 +188,4 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - **Pof Yolu:** 19 basamak (10-2000 kupa): yıldız, Dino/Mantar/Hayalet, şapka, kaplama, araç. Eşik geçilince ödül otomatik verilir (`pof-roadGot`). "Adalar" sekmesi "Pof Yolu" oldu; adalar aynı sayfanın altında.
 - **Ana ekran:** üstte 🏆 kupa, Oyna'nın üstünde "Sonraki ödül" çubuğu. Sonuç kartında "+N kupa" ve sayarak artan toplam, açılan ödül rozeti.
 - Google hesabı birleşmesinde bilet, kupası yüksek olan taraftan alınır.
+- **Ana oyun kararı (ibrahim, 2026-11-30): Ada Kapışması.** Oyun seçme ekranında sadece Ada (Arena, Süreli, Süresiz, Online) görünür. Mini oyunlar, Pati Savaşı, Meyve Bahçesi gizli ama silinmedi: `index.html` içinde `SHOW_CATS = ['isl']` listesine `'mini'` / `'other'` eklenince geri gelir. Eski seçimi gizli bir oyunda kalan oyuncu Arena'ya düşer. Meyve görevi günlük görev havuzundan çıktı.
