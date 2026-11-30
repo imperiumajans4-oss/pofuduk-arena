@@ -197,3 +197,9 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - **Görünüm:** her Arena maçında 5 adadan rastgele biri (gökyüzü, zemin, kaya rengi). Diğer modlarda oyuncunun seçtiği ada.
 - **Alan:** Arena adası %20 küçük (56 → 45), karşılaşma daha sık.
 - Mini haritada kayalar, meteor uyarıları ve ⭐ görünür. Giriş ekranında olay ve kaya açıklaması.
+
+## 2026-11-30 akşam · ibrahim: erken kapanan doğma, 100 kişilik ada, maç sonu ana menü, Pof Parkur
+- **Yeniden doğma daha erken kapanır:** Arena 0:45'te sis, 1:40'ta durur, son 80 sn doğma yok (`ARENA`). Süreli (10 dk): sis 7:30 kala, doğma 5:00 kala kapanır (`ISL.GAS0 150`, `ISL.NORESPAWN 300`).
+- **Dev ada 100 kişilik:** `ISL.MAX 100`, eşleştirme en fazla 95 gerçek oyuncu koyar (`ISL.SOFT`, yeni gelene hep 5 yer). Botlar doldurma hedefine kadar (Süreli/Arena 14, Süresiz/Online `BOT_FILL_END` 30); gerçek oyuncu geldikçe bot çıkar. Ada kalabalıklaştıkça maç sırasında yavaşça büyür (en fazla R 105). İstemcide `R_ISL 105`. Yük testi: ~95 oyuncu bu makinede 8-16 ms/adım; Render Free için ağır, 100 gerçek oyuncu ücretli sunucu ister.
+- **Maç sonu:** sonuç kartında "Ana menü (12)" sayacı, bitince ana menüye döner (her modda: Arena, Süreli, mini oyunlar). Ödüllü reklama basılırsa sayaç durur.
+- **Pof Parkur (yeni oyun, `race.js` + `public/parkur.html` + `parkur.js`):** 10-20 kişilik engelli yarış. Sunucu fiziği parkur uzayında (s ileri, u yan, y yukarı); virajlar sadece görünüş. Her yarış rastgele 6 bölüm: çitler, boşluklar, dönen kol (tek/çift), iten bloklar, mantar tamponlar, dar köprü, ters bant, basamaklar. Kontrol noktaları, düşen son noktadan devam eder. Botlar 10'a kadar doldurur, gelen gerçek oyuncu bir botun yerini alır. Çoğunluk bitirince 15 sn, herkes bitirince hemen biter; 2:30 sınır. Sonuçta yıldız (+1..+5), 12 sn sonra ana menü. Menüde "Diğer oyunlar" altında. Test: `RACE_WAIT`, `RACE_TIME`, `?pal=0-3` (renk).
