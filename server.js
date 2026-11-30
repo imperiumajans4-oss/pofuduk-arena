@@ -8,6 +8,7 @@ const fs = require('fs');
 const path = require('path');
 const { WebSocketServer } = require('ws');
 const war = require('./war'), war_ = war;   // Ada Savaşı (ayrı oyun)
+const race = require('./race');   // Pof Parkur (engelli yarış)   // Ada Savaşı (ayrı oyun)
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC = path.join(__dirname, 'public');
@@ -1192,9 +1193,9 @@ const server = http.createServer((req, res) => {
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
   if (url === '/stats') {
     // şu an kaç gerçek kişi oynuyor (ana ekran ve oyun seçme ekranı için)
-    const c = { arena: 0, timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount() };
+    const c = { arena: 0, timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount(), race: race.humanCount() };
     for (const r of rooms.values()) { const k = r.arena ? 'arena' : r.kind; c[k] = (c[k] || 0) + r.humans(); }
-    c.total = c.arena + c.timed + c.endless + c.online + c.mini + c.war;
+    c.total = c.arena + c.timed + c.endless + c.online + c.mini + c.war + c.race;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(c));
   }
@@ -1359,6 +1360,7 @@ wss.on('connection', ws => {
     if (warS) return warS.onMessage(m);
     if (pres || (m.t === 'hi' && !me)) { if (!pres) pres = {}; return presMsg(ws, pres, m); }
     if (m.t === 'join' && !me && m.game === 'war') { warS = war.attach(ws, m); return; }
+    if (m.t === 'join' && !me && m.game === 'race') { warS = race.attach(ws, m); return; }
     if (m.t === 'join' && !me) {
       let code = String(m.room || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
       if (m.create) {
@@ -1410,7 +1412,7 @@ setInterval(() => {
   if (acc > 0.25) acc = 0.25;
   while (acc >= TICK) {
     const t0 = process.hrtime.bigint();
-    for (const r of rooms.values()) r.step(TICK); war.stepAll(); acc -= TICK;
+    for (const r of rooms.values()) r.step(TICK); war.stepAll(); race.stepAll(); acc -= TICK;
     if (PROF) { PROF.n++; PROF.ms += Number(process.hrtime.bigint() - t0) / 1e6; if (PROF.n === 300) { console.log('tick ms avg', (PROF.ms / PROF.n).toFixed(2)); PROF.n = 0; PROF.ms = 0; } }
   }
 }, 1000 * TICK / 2);
