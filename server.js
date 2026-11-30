@@ -43,6 +43,9 @@ const SL = { SPEED: 3.8, BOOST: 6.4, TURN: 3.3, START_LEN: 10, BOOST_MIN: 8, DRO
 //  endless = Süresiz: süre yok, ada hiç küçülmez.
 const ISL = { R: 56, R_TOP: 66, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 180, Z_MIN: 17, NORESPAWN: +process.env.ISL_NORESPAWN || 360, SAFE_SPAWN: 30, TIME: +process.env.ISL_TIME || 600, HOLD_FRAC: 0.5, MAX: 22, BOT_FILL: 14, DENS: 0.058, PELLET_MAX: 760, VIEW: 36 };
 const MINI = ['paint', 'egg', 'jelly', 'balloon'];
+// Arena (ana oyun): 3 dk. 1:00'de sis başlar, 2:15'te durur; son 45 sn yeniden doğma yok.
+const ARENA = { TIME: +process.env.AR_TIME || 180, GAS0: +process.env.AR_GAS0 || 60, NORESP: +process.env.AR_NORESP || 135 };
+const KINDS = ['arena', 'timed', 'endless', 'online'];
 // GÜÇLENDİRMELER (dev ada): yerden alınır, süreleri vardır
 //  speed  = Enerji içeceği: %35 daha hızlı     shield = Kalkan: bir çarpmada ölmezsin
 //  double = 2 kat yem: yem ve puan iki kat      magnet = Mıknatıs: yakındaki yemleri çeker
@@ -116,6 +119,9 @@ function makeCode() {
 
 class Room {
   constructor(code, isPublic, kind = 'mini', pool = MINI) {
+    // Arena: 3 dakikalık süreli dev ada (ana oyun). Kurallar 'timed' ile aynı, süreler kısa; kupa kazandırır.
+    this.arena = kind === 'arena'; if (this.arena) kind = 'timed';
+    this.cfg = this.arena ? ARENA : { TIME: ISL.TIME, GAS0: ISL.GAS0, NORESP: ISL.NORESPAWN };
     // kind: 'timed' / 'endless' (büyük ada) ya da 'mini' (mini oyunlar; pool = sırayla dönen oyunlar)
     this.code = code; this.isPublic = isPublic; this.kind = kind; this.pool = pool;
     // online = Süresiz dev ada, gerçek oyuncular öncelikli (botlar 🤖 işaretli)
@@ -138,7 +144,7 @@ class Room {
   bubbleWant() { return this.mode !== 'island' ? BUBBLES : this.big ? Math.round(ISL.DENS * this.R * this.R) : SL.BUBBLES; }
 
   startRound() {
-    this.mode = this.nextMode; this.time = this.big ? ISL.TIME : roundTime(this.mode);
+    this.mode = this.nextMode; this.time = this.big ? this.cfg.TIME : roundTime(this.mode);
     this.phase = 'intro'; this.t = INTRO; this.R0 = this.R = this.big ? islandR(this.players.size) : R_START;
     this.tv = new Array(TILES.length).fill(0); this.tc = []; this.paint = new Map();
     this.egg = { x: 0, z: 0, vx: 0, vz: 0, holder: null, acc: 0 };
@@ -150,14 +156,14 @@ class Room {
     this.crown = null; this.shrinkSaid = false; this.noRespSaid = false; this.Z = this.R0; this.lifeT = 8; this.giftT = null;
     for (const p of this.players.values()) p.lives = 0;
     this.pus = []; this.puId = 1; this.puT = 2; this.puDirty = true;
-    this.broadcast({ t: 'round', mode: this.mode, time: this.endless ? -1 : this.time, intro: INTRO, pick: this.pick, kind: this.kind, R0: this.R0 });
+    this.broadcast({ t: 'round', mode: this.mode, time: this.endless ? -1 : this.time, intro: INTRO, pick: this.pick, kind: this.kind, ar: this.arena ? ARENA : undefined, R0: this.R0 });
   }
   tileOk(x, z) {
     if (this.big) return Math.hypot(x, z) < this.R - 0.3;   // büyük adada taş kırılmaz, sadece kenar var
     const i = tileAt(x, z); return i >= 0 && this.tv[i] !== -1;
   }
   // Süreli dev adada 3. dakikadan sonra yeniden doğma yok: ölen elenir, sona kalan kazanır
-  noRespawn() { return this.kind === 'timed' && this.phase === 'play' && this.time - this.t >= ISL.NORESPAWN; }
+  noRespawn() { return this.kind === 'timed' && this.phase === 'play' && this.time - this.t >= this.cfg.NORESP; }
   markOut(p) {
     if (!this.noRespawn() || p.out) return;
     // ❤️ ekstra can: bir kez daha doğar
@@ -418,7 +424,7 @@ class Room {
         // Süreli büyük ada: ilk yarı aynı kalır, sonra süre bitene kadar yavaşça küçülür
         // Süreli dev ada: ada küçülmez; kalan 7:00'de zehirli sis gelmeye başlar, 4:00'te durur (sonra yeniden doğma yok)
         if (this.big && this.kind === 'timed') {
-          const el = this.time - this.t, k = clamp((el - ISL.GAS0) / (ISL.NORESPAWN - ISL.GAS0), 0, 1);
+          const el = this.time - this.t, k = clamp((el - this.cfg.GAS0) / (this.cfg.NORESP - this.cfg.GAS0), 0, 1);
           this.Z = this.R0 - (this.R0 - ISL.Z_MIN) * k;
           if (k > 0 && !this.shrinkSaid) { this.shrinkSaid = true; events.push({ k: 'gas' }); }
         } else if (this.big) {
@@ -818,6 +824,20 @@ class Room {
     this.nextMode = this.computeNext();
     this.jellies = [];
     this.broadcast({ t: 'end', res, next: BREAK_TIME, mode: this.mode, nm: this.nextMode });
+    if (this.arena) {
+      // Kupa: sıraya göre. İlk 500 kupada kaybedilmez. Kupalar imzalı bilette (sunucu sırrı ile) tutulur, oyuncu elle değiştiremez.
+      const n = res.length;
+      res.forEach((r, i) => {
+        const p = this.players.get(r.id); if (!p || p.bot || !p.ws || p.ws.readyState !== 1) return;
+        const pr = p.prof || newProf();
+        let d = i === 0 ? 10 : i === 1 ? 8 : i === 2 ? 6 : i < n / 2 ? 3 : pr.t < 500 ? 1 : -3;
+        if (!this.isPublic && this.humans() < 2) d = Math.min(d, 2);   // tek başına özel odada kupa kasılmasın
+        pr.t = Math.max(0, pr.t + d); pr.g++; if (i === 0) pr.w++; if (i < 3) pr.c = (pr.c || 0) + 1;
+        pr.b = Math.max(pr.b || 0, pr.t);
+        p.prof = pr;
+        p.ws.send(JSON.stringify({ t: 'tr', d, rank: i + 1, prof: pr, tok: signProf(pr) }));
+      });
+    }
   }
 }
 
@@ -973,11 +993,12 @@ function newPlayer(o, ws, bot = false) {
     ride: RIDES.includes(o.ride) ? o.ride : 'none',
     char: CHARS.includes(o.char) ? o.char : 'pof',
     in: { x: 0, z: 0, pof: false, b: false }, en: 1, ko: 0, falls: 0, score: 0,
+    prof: bot ? null : readProf(o.tok),
   };
 }
 // aynı oyunu (aynı mod + aynı mini oyun listesi) seçenler aynı odada buluşur
 function findPublicRoom(kind, pool) {
-  const key = kind + ':' + pool.join(',');
+  const key = kind + ':' + pool.join(',');   // kind 'arena' kendi odalarında buluşur
   // gerçek oyuncular bir araya gelsin: uygun odalardan en kalabalık olanı seç
   let best = null;
   for (const r of rooms.values()) if (r.isPublic && r.key === key && r.humans() < r.maxPlayers() - (r.big ? 0 : 2) && (!best || r.humans() > best.humans())) best = r;
@@ -1003,6 +1024,23 @@ function serveFile(res, file) {
    yani KOD:YILDIZ ya da KOD:YILDIZ:SON-GÜN (yıl-ay-gün), virgülle ayrılır. Büyük/küçük harf fark etmez.
    Bir cihaz aynı kodu bir kez kullanabilir (cihazda tutulur). Tahmin denemelerine karşı kişi başı deneme sınırı var. */
 const crypto = require('crypto');
+/* Oyuncu profili (kupa vb.): imzalı bilet. Sunucu bir sonuçtan sonra yeni bilet verir; oyuncu elle kupa ekleyemez.
+   TOKEN_SECRET Render ortam değişkeninde durmalı (repo herkese açık). */
+const TOK_KEY = process.env.TOKEN_SECRET || 'yerel-deneme-sirri';
+if (!process.env.TOKEN_SECRET) console.warn('UYARI: TOKEN_SECRET yok, kupalar deneme sırrıyla imzalanıyor');
+const newProf = () => ({ t: 0, g: 0, w: 0, c: 0, b: 0 });
+const b64u = b => Buffer.from(b).toString('base64url');
+function signProf(pr) { const body = b64u(JSON.stringify(pr)); return body + '.' + crypto.createHmac('sha256', TOK_KEY).update(body).digest('base64url').slice(0, 32); }
+function readProf(tok) {
+  try {
+    const [body, sig] = String(tok || '').split('.'); if (!body || !sig || body.length > 400) return newProf();
+    const good = crypto.createHmac('sha256', TOK_KEY).update(body).digest('base64url').slice(0, 32);
+    if (sig.length !== good.length || !crypto.timingSafeEqual(Buffer.from(sig), Buffer.from(good))) return newProf();
+    const o = JSON.parse(Buffer.from(body, 'base64url').toString()), pr = newProf();
+    for (const k in pr) pr[k] = Math.max(0, Math.min(1e6, Math.floor(+o[k] || 0)));
+    return pr;
+  } catch { return newProf(); }
+}
 const TRMAP = { 'Ğ': 'G', 'Ü': 'U', 'Ş': 'S', 'İ': 'I', 'Ö': 'O', 'Ç': 'C' };
 const normCode = c => String(c || '').toUpperCase().replace(/[ĞÜŞİÖÇ]/g, x => TRMAP[x]).replace(/[^A-Z0-9]/g, '').slice(0, 24);
 // başlangıç kodu (POFUDUK7Q, 100 ⭐): depoda sadece özeti durur
@@ -1048,9 +1086,9 @@ const server = http.createServer((req, res) => {
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
   if (url === '/stats') {
     // şu an kaç gerçek kişi oynuyor (ana ekran ve oyun seçme ekranı için)
-    const c = { timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount() };
-    for (const r of rooms.values()) c[r.kind] = (c[r.kind] || 0) + r.humans();
-    c.total = c.timed + c.endless + c.online + c.mini + c.war;
+    const c = { arena: 0, timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount() };
+    for (const r of rooms.values()) { const k = r.arena ? 'arena' : r.kind; c[k] = (c[k] || 0) + r.humans(); }
+    c.total = c.arena + c.timed + c.endless + c.online + c.mini + c.war;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(c));
   }
@@ -1127,7 +1165,7 @@ function presMsg(ws, st, m) {
   }
 }
 /* Parti: ana menüde kurulan arkadaş grubu (en fazla 10). Lider oyunu seçer, herkes aynı odaya birlikte girer. */
-const PSEL = ['timed', 'endless', 'online', 'paint', 'egg', 'jelly', 'balloon', 'mix', 'war', 'zen'];
+const PSEL = ['arena', 'timed', 'endless', 'online', 'paint', 'egg', 'jelly', 'balloon', 'mix', 'war', 'zen'];
 const PARTY_MAX = 10, PARTIES = new Map(), PGONE = new Map();
 function partyCode() { const A = 'ABCDEFGHJKLMNPRSTUVYZ'; let c; do { c = Array.from({ length: 4 }, () => pick(A)).join(''); } while (PARTIES.has(c) || rooms.has(c)); return c; }
 function partySend(pt, msg) { const j = JSON.stringify(msg); for (const pid of pt.members) { const e = PRES.get(pid); if (e) for (const x of e.socks) if (x.readyState === 1) x.send(j); } }
@@ -1148,7 +1186,7 @@ function partyGo(pt, m) {
   const n = pt.members.length; let code, war = false;
   if (m.game === 'war') { code = war_.createPrivate(); war = true; }
   else {
-    const kind = ['timed', 'endless', 'online'].includes(m.kind) ? m.kind : 'mini';
+    const kind = KINDS.includes(m.kind) ? m.kind : 'mini';
     let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice(); if (!pool.length) pool = MINI.slice();
     let room = null;
     if (kind === 'online') { for (const r of rooms.values()) if (r.isPublic && r.kind === 'online' && r.humans() + n <= r.maxPlayers() && (!room || r.humans() > room.humans())) room = r;
@@ -1220,7 +1258,7 @@ wss.on('connection', ws => {
       if (m.create) {
         // yeniden bağlanma: sunucu yeniden başladıysa özel oda aynı kodla yeniden kurulur (davet linkleri bozulmasın)
         const want = String(m.want || '').toUpperCase(); const c = /^[A-Z]{4}$/.test(want) && !rooms.has(want) ? want : makeCode();
-        const kind = ['timed', 'endless', 'online'].includes(m.kind) ? m.kind : 'mini';
+        const kind = KINDS.includes(m.kind) ? m.kind : 'mini';
         let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice(); if (!pool.length) pool = MINI.slice();
         room = new Room(c, false, kind === 'online' ? 'endless' : kind, kind === 'mini' ? pool : MINI);
         rooms.set(room.code, room);
@@ -1230,14 +1268,14 @@ wss.on('connection', ws => {
         if (!room) { ws.send(JSON.stringify({ t: 'err', e: 'noroom' })); return; }
         if (room.humans() >= room.maxPlayers()) { ws.send(JSON.stringify({ t: 'err', e: 'full' })); return; }
       } else {
-        const kind = ['timed', 'endless', 'online'].includes(m.kind) ? m.kind : 'mini';
+        const kind = KINDS.includes(m.kind) ? m.kind : 'mini';
         let pool = Array.isArray(m.pool) ? MINI.filter(k => m.pool.includes(k)) : MINI.slice();
         if (!pool.length) pool = MINI.slice();
         room = findPublicRoom(kind, kind === 'mini' ? pool : []);
       }
       me = newPlayer(m, ws);
       if (!room.isPublic && room.host == null) room.host = me.id;
-      ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase, time: room.endless ? -1 : room.t, mode: room.mode, host: room.host, pick: room.pick, tv: room.tv, kind: room.kind, R0: room.R0 }));
+      ws.send(JSON.stringify({ t: 'welcome', id: me.id, code: room.code, pub: room.isPublic, phase: room.phase, time: room.endless ? -1 : room.t, mode: room.mode, host: room.host, pick: room.pick, tv: room.tv, kind: room.kind, ar: room.arena ? ARENA : undefined, R0: room.R0 }));
       room.addPlayer(me); room.balanceBots();
     } else if (m.t === 'in' && me) {
       me.in.x = clamp(+m.x || 0, -1, 1); me.in.z = clamp(+m.z || 0, -1, 1);
