@@ -239,3 +239,10 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - Arkadaşlarla (parti/özel oda) girince bütün gerçek oyuncular aynı takımda, botlar karşı takımı doldurur. Açık odada az olan takıma girilir.
 - Trenler takım renginde, isimlerde 🔴/🔵, üstte canlı takım skoru çubuğu, maç sonunda kazanan takım kartı. Kazanan takım daha çok yıldız alır.
 - Hep açık odalara eklendi; oyuncu sayısı seçme ekranında görünür.
+
+## 2026-12-01 · Görsel yenileme (ortam ve atmosfer)
+- Taş zemin: her altıgenin kenarında ince koyu derz ve pah ışığı, yan yüzler koyu (ekran kartında çiziliyor, ek dosya yok).
+- Olgun temalarda her ada kendi doğal lekelerini alır: Çayır yosun, Mercan Koyu kum, Buzul buz, Kızıl Orman yaprak, Gece Bahçesi mavi-yeşil yosun.
+- Adanın çok altında dalgalı, güneşi yansıtan uzak deniz ve sisli kaya adacıklar.
+- Ekran kenarlarında hafif karartma (sinematik odak, karakterler öne çıkar).
+- Turun başında "X artık taçlı" haberleri art arda yığılmıyor (8 sn'de en fazla bir).

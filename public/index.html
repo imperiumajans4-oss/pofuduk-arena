@@ -24,6 +24,7 @@
 html,body{height:100%;background:#ffd3e6;color:var(--ink);font-family:var(--body);overflow:hidden;overscroll-behavior:none;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+#vig{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 95% at 50% 45%,transparent 58%,rgba(8,10,18,.34) 100%)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 .hidden{display:none!important}
@@ -711,6 +712,7 @@ html.mt .srow.col .seg{background:var(--bg)}
 </head>
 <body>
 <canvas id="gl" aria-label="Oyun alanı"></canvas>
+<div id="vig"></div>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.7 8.2 4.5v13.1L3 19.8zM9.8 4.5l4.4 1.9v13.2l-4.4-1.9zM15.8 6.4 21 4.2v13.1l-5.2 2.2z"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3.6a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8zm0 3.2a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/></symbol>
@@ -1055,6 +1057,26 @@ Object.assign(sunL.shadow.camera, { left:-19, right:19, top:19, bottom:-19, near
 scene.add(sunL, sunL.target);
 const fill = new THREE.DirectionalLight('#b79cff', 0.6); fill.position.set(12, 8, -10); scene.add(fill);
 
+// Adanın çok altında uzak deniz: ada gökyüzünde süzülüyor hissi + ufka derinlik
+const sea = new THREE.Mesh(new THREE.CircleGeometry(420, 48), new THREE.ShaderMaterial({
+  depthWrite: false, fog: false, transparent: true,
+  uniforms: { deep: { value: new THREE.Color('#1d3a52') }, shal: { value: new THREE.Color('#3f7f8f') }, haze: { value: new THREE.Color('#c9d2d6') }, sun: { value: new THREE.Vector3(-0.55, 0.12, -0.83).normalize() }, t: { value: 0 } },
+  vertexShader: 'varying vec3 vW; void main(){ vec4 w = modelMatrix*vec4(position,1.); vW = w.xyz; gl_Position = projectionMatrix*viewMatrix*w; }',
+  fragmentShader: `uniform vec3 deep,shal,haze,sun; uniform float t; varying vec3 vW;
+    void main(){ vec3 v = normalize(vW - cameraPosition); float d = length(vW.xz);
+      float w = sin(vW.x*.09 + t*.6)*sin(vW.z*.11 - t*.5) + .5*sin((vW.x+vW.z)*.21 + t*1.1);
+      vec3 c = mix(shal, deep, smoothstep(40., 260., d)) * (1. + w*.06);
+      vec3 r = reflect(v, vec3(0.,1.,0.)); float g = pow(max(dot(r, sun), 0.), 60.) * (.6 + .4*w);
+      c += vec3(1., .85, .6) * g * .9;
+      float f = smoothstep(120., 400., d) + pow(1. - abs(v.y), 6.) * .5; c = mix(c, haze, clamp(f, 0., 1.));
+      gl_FragColor = vec4(c, 1.); }`,
+}));
+sea.rotation.x = -PI / 2; sea.position.y = -46; sea.renderOrder = -1; scene.add(sea);
+// Uzakta, denizin içinde sessiz kaya adacıklar (oyunu etkilemez, sadece manzara)
+const isles = new THREE.Group(); scene.add(isles);
+{ const g = new THREE.ConeGeometry(1, 1, 7, 2); const m = new THREE.MeshStandardMaterial({ color: '#4b5560', roughness: 1, flatShading: true, fog: false }); isles.userData.m = m;
+  for (let i = 0; i < 9; i++){ const a = i / 9 * TAU + Math.random() * .4, d = 150 + Math.random() * 90, me = new THREE.Mesh(g, m), h = 10 + Math.random() * 26, r = 10 + Math.random() * 22;
+    me.scale.set(r, h, r * (.7 + Math.random() * .5)); me.position.set(Math.cos(a) * d, -46 + h / 2 - 2, Math.sin(a) * d); me.rotation.y = Math.random() * TAU; isles.add(me); } }
 // Uzaktaki bulutlar
 const cloudMat = new THREE.MeshStandardMaterial({ color:'#fff1ea', roughness:1, emissive:'#ff9e7a', emissiveIntensity:.12 });
 const cloudGeo = new THREE.IcosahedronGeometry(1, 2);
@@ -1071,6 +1093,24 @@ for (let i = 0; i < 26; i++){
    3) PLATFORM: altıgen taşlardan yüzen ada (kenardan kırılır)
    ============================================================= */
 const HEX = 0.95;                       // altıgen yarıçapı
+// Doğal görünüm için yumuşak gürültü: adanın üstünde rastgele ama düzgün geçişli lekeler (yosun, kum, buz, yaprak...)
+const hsh = (x, z) => { const h = Math.sin(x * 127.1 + z * 311.7) * 43758.5453; return h - Math.floor(h); };
+function vnoise(x, z){ const ix = Math.floor(x), iz = Math.floor(z), fx = x - ix, fz = z - iz, ux = fx * fx * (3 - 2 * fx), uz = fz * fz * (3 - 2 * fz);
+  const a = hsh(ix, iz), b = hsh(ix + 1, iz), c = hsh(ix, iz + 1), d = hsh(ix + 1, iz + 1); return a + (b - a) * ux + (c - a) * uz + (a - b - c + d) * ux * uz; }
+const fbm = (x, z) => vnoise(x, z) * .65 + vnoise(x * 2.3 + 17, z * 2.3 - 9) * .35;
+const _tc = new THREE.Color(), _tp = new THREE.Color(), _td = new THREE.Color();
+let biome = null;   // olgun temada her adanın lekesi: { patch, dark }
+function tileBase(tl, list){
+  const c = new THREE.Color(list[tl.ring % list.length]);
+  if (biome){
+    c.lerp(_tc.set(list[0]), .55);   // halka şeridi sadece hafif kalsın
+    const n = fbm(tl.x * .07 + 3.1, tl.z * .07 - 5.3), m = fbm(tl.x * .13 - 11, tl.z * .13 + 7);
+    c.lerp(_tp.set(biome.patch), Math.min(1, Math.max(0, (n - .54) * 4)) * .7);
+    c.lerp(_td.set(biome.dark), Math.min(1, Math.max(0, (m - .62) * 5)) * .5);
+    c.offsetHSL(0, 0, (hsh(tl.x, tl.z) - .5) * .06);
+  } else c.offsetHSL(0, 0, (Math.random() - .5) * .03);
+  return c;
+}
 const tiles = [];                       // {x,z,d,ring,fall,vy,rot}
 for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++){
   const x = HEX * 1.5 * q, z = HEX * Math.sqrt(3) * (r + q / 2), d = Math.hypot(x, z);
@@ -1078,6 +1118,16 @@ for (let q = -20; q <= 20; q++) for (let r = -20; r <= 20; r++){
 }
 const tileGeo = new THREE.CylinderGeometry(HEX * .97, HEX * .9, 1.1, 6); tileGeo.translate(0, -0.55, 0); tileGeo.rotateY(PI / 6);
 const tileMat = new THREE.MeshStandardMaterial({ roughness: .72, metalness: 0 });
+// Taş kenarı: her altıgenin üst yüzünde ince koyu derz + hafif pah ışığı, yan yüzler daha koyu (doku dosyası yok, ekran kartında çiziliyor)
+tileMat.onBeforeCompile = sh => {
+  sh.uniforms.hexA = { value: HEX * .97 * .866 };
+  sh.vertexShader = sh.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp;').replace('#include <begin_vertex>', '#include <begin_vertex>\nvLp = position;');
+  sh.fragmentShader = sh.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vLp; uniform float hexA;').replace('#include <color_fragment>', `#include <color_fragment>
+    { vec2 q = vLp.xz; float hd = max(abs(q.y), max(abs(.866*q.x + .5*q.y), abs(.866*q.x - .5*q.y))) / hexA;
+      if (vLp.y > -.02) { diffuseColor.rgb *= mix(1., .62, smoothstep(.84, .99, hd)); diffuseColor.rgb *= 1. + .07 * smoothstep(.6, .84, hd) * (1. - smoothstep(.84, .9, hd)); }
+      else diffuseColor.rgb *= .5 + .3 * smoothstep(-1.1, 0., vLp.y); }`);
+};
+tileMat.customProgramCacheKey = () => 'hexrim';
 const stoneTex = (() => {   // olgun temalar için taş dokusu (resim dosyası yok, burada çiziliyor)
   const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
   x.fillStyle = '#d6d6d6'; x.fillRect(0, 0, 256, 256);
@@ -1095,7 +1145,7 @@ const RING_COLS = ['#fff3e2', '#ffe4ec', '#fff3e2', '#e9e2ff', '#fff3e2', '#dff5
 const WARN = new THREE.Color('#ff7a7a');
 tiles.forEach((tl, i) => { tl.base = RING_COLS[tl.ring % RING_COLS.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); tileMesh.setColorAt(i, tl.base); });
 const BIG_COLS = ['#fff3e2', '#e2f6ff', '#fff3e2', '#ffe9d6', '#fff3e2', '#e9ffe6', '#fff3e2', '#f3e6ff'].map(c => new THREE.Color(c));
-let bigCols = BIG_COLS;
+let bigCols = BIG_COLS, bigLst = null;
 scene.add(tileMesh);
 // Adanın altı: ters koni kaya
 const rock = new THREE.Mesh(new THREE.ConeGeometry(R_START * .92, 12, 9, 3), new THREE.MeshStandardMaterial({ color: '#8a6fb0', roughness: 1, flatShading: true }));
@@ -1133,7 +1183,7 @@ function updateOuter(dt, now){
   let ch = false, cc = false;
   for (let i = 0; i < tilesO.length; i++){
     const tl = tilesO[i];
-    if (!tl.base){ tl.base = bigCols[tl.ring % bigCols.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); }
+    if (!tl.base){ tl.base = biome ? tileBase(tl, bigLst) : bigCols[tl.ring % bigCols.length].clone().offsetHSL(0, 0, (Math.random() - .5) * .03); }
     // bu turun adasının dışındaki taşlar hiç görünmez (düşme animasyonu olmadan)
     if (tl.d >= arenaR0 + .6){ if (!tl.hid){ dummy.scale.setScalar(0); dummy.position.set(tl.x, -80, tl.z); dummy.rotation.set(0, 0, 0); dummy.updateMatrix(); outerMesh.setMatrixAt(i, dummy.matrix); ch = true; tl.hid = 1; } continue; }
     if (tl.hid){ tl.hid = 0; tl.dirty = true; tl.fall = 0; tl.y = 0; tl.vy = 0; }
@@ -2349,7 +2399,7 @@ function onEvent(e){
     if (e.id === myId){ sfx.level(); flash(t('st' + e.s), mode === 'island' ? t('tailSub') : t('stSub')); }
   }
   else if (e.k === 'crown' && p){
-    feed(t('newking', { a: p.info.name }));
+    { const n_ = performance.now(); if (e.id === myId || n_ - (window.__ckT || 0) > 8000){ window.__ckT = n_; feed(t('newking', { a: p.info.name })); } }   // taç el değiştirince akış dolmasın: 8 sn'de en fazla bir haber
     if (e.id === myId){ sfx.crown(); flash(t('youking'), t('youkingSub')); }
   }
   else if (e.k === 'pof' && p){
@@ -2658,11 +2708,11 @@ const WORLDS = [
 ];
 // Olgun görünüm (Gece / Grafit / Kum temaları): doğal ışık, taş zemin, sade gökyüzü
 const WM = {
-  cotton: { n: ['Sessiz Çayır', 'Still Meadow'], sky: ['#3d5f86', '#b9c4cc', '#e6dccb', '#2a3140'], tiles: ['#d8d2c6', '#cbc4b6', '#d8d2c6', '#c2bcae', '#d8d2c6', '#bfc6b4'], rock: '#4b4744', edge: '#e0a84a', mote: '#fff2d0', isl: '#9fb08a' },
-  candy:  { n: ['Mercan Koyu', 'Coral Bay'], sky: ['#2f5873', '#d4a99b', '#efd9c6', '#2b2a3a'], tiles: ['#e1cfc3', '#d6bfb1', '#e8dccf', '#cdb3a4'], rock: '#5a4642', edge: '#e07a5f', mote: '#ffd8c8', isl: '#d49a86' },
-  snow:   { n: ['Buzul', 'Glacier'], sky: ['#3a5878', '#c4d2dc', '#eef2f4', '#33404f'], tiles: ['#eef1f3', '#dde3e8', '#e8ecef', '#d2dae1'], rock: '#56657a', edge: '#8fc7e8', mote: '#ffffff', isl: '#c9d6df' },
-  autumn: { n: ['Kızıl Orman', 'Crimson Woods'], sky: ['#5a4a6a', '#d49a6a', '#ecd2ad', '#3a2a2a'], tiles: ['#d9c3a3', '#cdb08a', '#e2d0b4', '#c4a27c'], rock: '#5a3e30', edge: '#d9733a', mote: '#e8a062', isl: '#b8794a' },
-  night:  { n: ['Gece Bahçesi', 'Night Garden'], sky: ['#0e1426', '#2a3556', '#6b5a78', '#080b14'], tiles: ['#9aa3b8', '#8a93a8', '#a6aec0', '#7f889c'], rock: '#2a2f40', edge: '#7fd0ff', mote: '#9fe0ff', isl: '#4a5578', light: ['#9fb2d8', '#20242e', .8, '#c8d6ff', 1.3] },
+  cotton: { n: ['Sessiz Çayır', 'Still Meadow'], sky: ['#3d5f86', '#b9c4cc', '#e6dccb', '#2a3140'], tiles: ['#d8d2c6', '#cbc4b6', '#d8d2c6', '#c2bcae', '#d8d2c6', '#bfc6b4'], rock: '#4b4744', edge: '#e0a84a', mote: '#fff2d0', patch: '#7f9468', dark: '#8f8a80', sea: ['#1f3d4f', '#4d8a8a'], isl: '#9fb08a' },
+  candy:  { n: ['Mercan Koyu', 'Coral Bay'], sky: ['#2f5873', '#d4a99b', '#efd9c6', '#2b2a3a'], tiles: ['#e1cfc3', '#d6bfb1', '#e8dccf', '#cdb3a4'], rock: '#5a4642', edge: '#e07a5f', mote: '#ffd8c8', patch: '#e6cfa4', dark: '#9c7f74', sea: ['#183f55', '#3a9aa3'], isl: '#d49a86' },
+  snow:   { n: ['Buzul', 'Glacier'], sky: ['#3a5878', '#c4d2dc', '#eef2f4', '#33404f'], tiles: ['#eef1f3', '#dde3e8', '#e8ecef', '#d2dae1'], rock: '#56657a', edge: '#8fc7e8', mote: '#ffffff', patch: '#b9d3e3', dark: '#9aa6b2', sea: ['#1e3550', '#5e8eaa'], isl: '#c9d6df' },
+  autumn: { n: ['Kızıl Orman', 'Crimson Woods'], sky: ['#5a4a6a', '#d49a6a', '#ecd2ad', '#3a2a2a'], tiles: ['#d9c3a3', '#cdb08a', '#e2d0b4', '#c4a27c'], rock: '#5a3e30', edge: '#d9733a', mote: '#e8a062', patch: '#a8704a', dark: '#7d6a55', sea: ['#2a2f3a', '#4f5f5a'], isl: '#b8794a' },
+  night:  { n: ['Gece Bahçesi', 'Night Garden'], sky: ['#0e1426', '#2a3556', '#6b5a78', '#080b14'], tiles: ['#9aa3b8', '#8a93a8', '#a6aec0', '#7f889c'], rock: '#2a2f40', edge: '#7fd0ff', mote: '#9fe0ff', patch: '#4f7f8a', dark: '#5c6478', sea: ['#060a16', '#16253c'], isl: '#4a5578', light: ['#9fb2d8', '#20242e', .8, '#c8d6ff', 1.3] },
 };
 const THEMES = [
   { id: 'gece',    n: ['Gece', 'Midnight'],  mt: 1, sw: ['#121822', '#1e2733', '#e8b04a'] },
@@ -2714,7 +2764,8 @@ function applyWorld(id){
   const w0 = WORLDS.find(q => q.id === id) || WORLDS[0]; world = w0.id; const w = wPal(w0), M_ = mature();
   const U = sky.material.uniforms; U.top.value.set(w.sky[0]); U.mid.value.set(w.sky[1]); U.low.value.set(w.sky[2]); U.bot.value.set(w.sky[3]);
   scene.background.set(w.sky[1]); scene.fog.color.set(w.sky[1]).lerp(new THREE.Color(w.sky[2]), .5);
-  tiles.forEach(tl => { tl.base = new THREE.Color(w.tiles[tl.ring % w.tiles.length]).offsetHSL(0, 0, (Math.random() - .5) * (M_ ? .05 : .03)); tl.col = null; });
+  biome = M_ && w.patch ? { patch: w.patch, dark: w.dark } : null; bigLst = w.tiles;
+  tiles.forEach(tl => { tl.base = tileBase(tl, w.tiles); tl.col = null; });
   rock.material.color.set(w.rock); rock.material.flatShading = true; edge.material.color.set(w.edge); edge.material.opacity = M_ ? .6 : .9; buildDeco(w0.id);
   bigCols = M_ ? w.tiles.map(c => new THREE.Color(c)) : BIG_COLS; if (typeof tilesO !== 'undefined') tilesO.forEach(tl => { tl.base = null; tl.col = null; tl.dirty = true; });
   tileMat.map = M_ ? stoneTex : null; tileMat.roughness = M_ ? .9 : .72; tileMat.needsUpdate = true;
@@ -2722,6 +2773,8 @@ function applyWorld(id){
   hemi.color.set(L_[0]); hemi.groundColor.set(L_[1]); hemi.intensity = L_[2]; sunL.color.set(L_[3]); sunL.intensity = L_[4];
   fill.color.set(M_ ? '#7d93b8' : '#b79cff'); fill.intensity = M_ ? .45 : .6; renderer.toneMappingExposure = M_ ? .98 : 1.05;
   cloudMat.color.set(M_ ? (id === 'night' ? '#5a6278' : '#e6e2dc') : '#fff1ea'); cloudMat.emissive.set(M_ ? '#000000' : '#ff9e7a'); cloudMat.emissiveIntensity = M_ ? 0 : .12;
+  { const S = sea.material.uniforms, sc = M_ ? (w.sea || ['#1f3d4f', '#4d8a8a']) : ['#6aa8e8', '#9fe3f0']; S.deep.value.set(sc[0]); S.shal.value.set(sc[1]); S.haze.value.copy(scene.fog.color);
+    isles.userData.m.color.set(M_ ? w.rock : w.rock).lerp(scene.fog.color, id === 'night' ? .55 : .62); }
   const bg = M_ ? getComputedStyle(document.documentElement).getPropertyValue('--bg').trim() || w.sky[1] : w.sky[1];
   document.querySelector('meta[name=theme-color]').content = bg; document.documentElement.style.background = w.sky[1];
 }
@@ -3184,7 +3237,7 @@ function frame(now){
   const dt = Math.min(.05, rawDt); prev = now;
   clouds.children.forEach(c => { c.rotation.y += c.userData.sp * dt; });
   if (typeof updateDeco === 'function') updateDeco(dt, now);
-  clouds.rotation.y += dt * .004;
+  clouds.rotation.y += dt * .004; sea.material.uniforms.t.value = now / 1000;
 
   if (!inGame){
     // lobi: platformun ortasında önizleme, kamera yavaşça döner
