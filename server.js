@@ -33,6 +33,8 @@ const POF_MIN = STAGES[1];      // Pof! için en az 2. aşama gerekir
 const FINAL_TIME = 20;          // son 20 saniye: puanlar 2 kat
 const PTS = { bubble: 1, big: 5, ko: 100, crownKo: 300, koMini: 30 };
 const POF_COOLDOWN = 1.2;
+// Karakter yetenekleri (Ada Kapışması): her karakterin kendine özgü bir hamlesi var, bekleme süresi (sn)
+const ABIL = { pof: { cd: 16 }, robo: { cd: 16 }, dino: { cd: 15 }, ghost: { cd: 18 }, shroom: { cd: 9 } };
 const RESPAWN = 3;
 const radiusOf = m => 0.55 * Math.sqrt(m) + 0.15;
 // Ada Kapışması (yılan tarzı): Pof hep ileri gider, parmağını takip eder. Yedikçe arkasına tüy yavrular
@@ -298,6 +300,17 @@ class Room {
       events.push({ k: 'bump', x: r2((a.x + b.x) / 2), z: r2((a.z + b.z) / 2), s: 0.5 });
     }
   }
+  // KARAKTER YETENEĞİ: Pof kalkan, Robo mıknatıs, Dino hücum (hız), Hayalet trenlerin içinden geçer, Mantar ileri atılır
+  ability(p, events) {
+    const c = ABIL[p.char] ? p.char : 'pof', B = p.buf || (p.buf = {});
+    p.cd = ABIL[c].cd;
+    if (c === 'pof') B.shield = Math.max(B.shield || 0, 6);
+    else if (c === 'robo') B.magnet = Math.max(B.magnet || 0, 8);
+    else if (c === 'dino') B.speed = Math.max(B.speed || 0, 4);
+    else if (c === 'ghost') p.spawnT = Math.max(p.spawnT, 2.5);
+    else if (c === 'shroom') { p.kx = (p.kx || 0) + Math.cos(p.h) * 30; p.kz = (p.kz || 0) + Math.sin(p.h) * 30; p.safeT = Math.max(p.safeT || 0, 0.35); }
+    events.push({ k: 'abil', id: p.id, a: c, x: r2(p.x), z: r2(p.z), h: r2(p.h || 0) });
+  }
   // kalkan: ölümcül bir çarpmayı bir kez affeder; Pof geri döner ve kısa süre korunur
   useShield(p, events) {
     if (!p.buf || !(p.buf.shield > 0)) return false;
@@ -369,6 +382,8 @@ class Room {
     } else { p.path = null; p.len = 0; }
   }
   addPlayer(p) {
+    // hep açık oda boşken donmuştu: ilk gerçek oyuncu gelince taze bir tur başlar (sisin ortasına düşmesin)
+    if (this.keep && !p.bot && this.humans() === 0 && this.phase === 'play') this.startRound();
     this.players.set(p.id, p); this.fullB = true; p.vb = null;
     if (this.noRespawn()) { this.respawn(p); Object.assign(p, { out: true, outAt: 0, alive: false, fallT: 0, vy: 0, y: -80, segs: [] }); }
     else if (this.phase === 'play' && this.mode === 'jelly') { p.out = true; p.alive = false; p.fallT = 0; p.vy = 0; p.y = -80; p.x = p.z = p.vx = p.vz = 0; p.m = M_START; p.cd = 0; p.spawnT = 0; }
@@ -483,6 +498,7 @@ class Room {
       }
       p.cd = Math.max(0, p.cd - dt); p.spawnT = Math.max(0, p.spawnT - dt); p.safeT = Math.max(0, (p.safeT || 0) - dt); p.eggCd = Math.max(0, (p.eggCd || 0) - dt);
       if (mode === 'island') {
+        if (p.in.pof && playing && p.cd <= 0 && p.spawnT <= 0) this.ability(p, events);
         this.slMove(p, playing, dt);
         p.in.pof = false;
         if (p.lastHitT > 0) { p.lastHitT -= dt; if (p.lastHitT <= 0) p.lastHit = null; }
@@ -1007,6 +1023,8 @@ function slBot(room, p) {
   }
   p.in.x = Math.cos(best); p.in.z = Math.sin(best);
   p.in.b = p.len > 14 && ((threat && threat.d < 3) || (prey && prey.d < 3) || (p.hunt && Math.random() < 0.6));
+  // yetenek: tehlikede ya da avın yakınında kullanır, bazen rastgele
+  if (p.cd <= 0 && ((threat && threat.d < 2.5 && Math.random() < 0.25) || (prey && prey.d < 3 && Math.random() < 0.08) || Math.random() < 0.004)) p.in.pof = true;
   p.hunt = false;
 }
 function botThink(room, p, dt) {
