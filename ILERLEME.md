@@ -230,3 +230,6 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 ## 2026-12-01: Vuruş hissi ve ilk maçlar
 - Birini düşürünce ekranda büyük "KO!" (seride "KO ×3" + Üçleme/Durdurulamaz yazısı ve puan), ekran kenarı renkli parlar, seri arttıkça ses incelir, telefon titrer.
 - İlk 3 maçta alt tarafta sırayla kısa ipuçları: nasıl yön verilir, Turbo, yem yeme, yetenek düğmesi, rakibin önünü kesme.
+
+## 2026-12-01: Günlük giriş ödülü
+- Her gün ilk açılışta 7 günlük seri kartı: 10⭐, 15⭐, Tahta sandık, 25⭐, Gümüş sandık, 40⭐, Altın sandık. Bir gün kaçarsa baştan başlar.
