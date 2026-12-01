@@ -24,6 +24,11 @@
 html,body{height:100%;background:#ffd3e6;color:var(--ink);font-family:var(--body);overflow:hidden;overscroll-behavior:none;
   -webkit-tap-highlight-color:transparent;-webkit-user-select:none;user-select:none;touch-action:none}
 canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block}
+html.portal [data-buy],html.portal #promo,html.portal #acct,html.portal #iwa,html.portal .noportal{display:none!important}
+#revbtn{position:fixed;left:50%;top:60%;transform:translate(-50%,-50%);z-index:40;display:flex;align-items:center;gap:10px;padding:12px 20px 12px 14px;border-radius:18px;border:0;font:800 16px/1.2 var(--display);color:#1b1408;background:linear-gradient(180deg,#ffd36a,#f2a93b);box-shadow:0 6px 0 #b8741c,0 14px 30px rgba(0,0,0,.35);pointer-events:auto;cursor:pointer;animation:revIn .35s cubic-bezier(.2,1.6,.4,1)}
+#revbtn .ri{font-size:26px}#revbtn small{display:block;font:700 12px var(--display);opacity:.75}
+#revbtn .rt{position:absolute;left:12px;right:12px;bottom:5px;height:3px;border-radius:2px;background:rgba(0,0,0,.25);transform-origin:left;animation:revT linear forwards}
+@keyframes revIn{from{transform:translate(-50%,-50%) scale(.6);opacity:0}}@keyframes revT{to{transform:scaleX(0)}}
 #vig{position:fixed;inset:0;pointer-events:none;z-index:0;background:radial-gradient(120% 95% at 50% 45%,transparent 58%,rgba(8,10,18,.34) 100%)}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -707,12 +712,13 @@ html.mt .srow.col .seg{background:var(--bg)}
 @media (orientation:landscape) and (max-height:560px){ html.mt .logo{transform:none;left:max(18px,var(--safe-l));font-size:40px;text-align:left} }
 </style>
 <script type="importmap">
-{"imports":{"three":"/vendor/three/build/three.module.js"}}
+{"imports":{"three":"./vendor/three/build/three.module.js"}}
 </script>
 </head>
 <body>
 <canvas id="gl" aria-label="Oyun alanı"></canvas>
 <div id="vig"></div>
+<button id="revbtn" class="hidden" type="button"><span class="ri">📺</span><span><b id="revt"></b><small id="revs"></small></span><i class="rt" id="revbar"></i></button>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs>
 <symbol id="i-map" viewBox="0 0 24 24"><path d="M3 6.7 8.2 4.5v13.1L3 19.8zM9.8 4.5l4.4 1.9v13.2l-4.4-1.9zM15.8 6.4 21 4.2v13.1l-5.2 2.2z"/></symbol>
 <symbol id="i-target" viewBox="0 0 24 24"><path fill-rule="evenodd" d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zm0 3.6a6.4 6.4 0 1 0 0 12.8 6.4 6.4 0 0 0 0-12.8zm0 3.2a3.2 3.2 0 1 1 0 6.4 3.2 3.2 0 0 1 0-6.4z"/></symbol>
@@ -947,7 +953,7 @@ html.mt .srow.col .seg{background:var(--bg)}
 <div class="carrow hidden" id="carrow" aria-hidden="true"><b></b><i></i><span>👑</span></div>
 <div class="loading hidden" id="loading"></div>
 
-<script src="/quit.js"></script>
+<script src="./quit.js"></script>
 <script type="module">
 import * as THREE from 'three';
 'use strict';
@@ -963,7 +969,7 @@ const POF_MIN = 1.6, M_MAX = 5, R_START = 15, R_ISL = 105;   // R_ISL: Ada Kapı
    1) DİL (Türkçe / İngilizce)
    ============================================================= */
 const T = {
-  tr: { race:'Pof Parkur', gs_race:'Engelli yarış · zıpla, kaç, ilk sen bitir', ev_meteor:'☄️ Meteor yağmuru!', evs_meteor:'Yerde kırmızı halka çıkan yere meteor düşer. Uzak dur!', ev_golden:'⭐ Altın Pof geldi!', evs_golden:'Kaçıyor! Turboyla yakala: +30 boy, +250 puan', ev_frenzy:'⚡ Hız çılgınlığı!', evs_frenzy:'15 saniye boyunca herkes çok hızlı', ev_giant:'🍩 Dev yem yağmuru!', evs_giant:'Ada dev yemle doldu, kap kap!', fzEnd:'Hız normale döndü', metF:'{a} meteorun altında kaldı ☄️', metDead:'Meteor çarptı! ☄️', rockF:'{a} kayaya çarptı 🪨', rockDead:'Kayaya çarptın! 🪨', goldMe:'Altın Pof senin!', goldMeS:'+30 boy, +{n} puan', goldF:'{a} Altın Pof\'u yakaladı! ⭐', goldGone:'Altın Pof kaçtı gitti 💨', evL:'Her maçta 3 sürpriz: ☄️ meteor, ⭐ Altın Pof, ⚡ hız, 🍩 dev yem', rockL:'Kayalar: kafayla çarpan patlar', pu_gold:'Altın Pof', goBack:'Geri', fSimple:'Linki arkadaşına gönder. Dokununca senin yanına gelir, sonra oyunu seçip birlikte girersiniz.', fCall:'Arkadaşını çağır', fCallS:'WhatsApp ya da link ile · en fazla 10 kişi', devOn:'🛠️ Geliştirici modu açık: her şey kilitsiz', devTag:'Geliştirici', pu_gift:'Hediye kutusu', pus_gift:'Kutu patladı, etrafa yem saçıldı! Hızlı topla', giftL:'Patlar, etrafa bol yem saçar', giftF:'🎁 {a} hediye kutusunu patlattı!', giftIn:'🎁 Adaya bir hediye kutusu düştü!', dTitle:'Danslar', dNote:'Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür. Karakterine dokununca da dans eder.', dLv:'Bu dans {n}. seviyede açılır', dNeed:'{n} ⭐ daha lazım', dGot:'{a} dansı senin! 💃', sTheme:'Tema', sThemeS:'Menü ve oyun içi görünüm birlikte değişir.', gSel:'Seçili oyun', gSelYou:'Partinin oyunu · sen seçiyorsun', gSelLead:'Lider seçti', gChange:'Değiştir', gSee:'Gör', gSolo:'Tek kişilik, partide oynanmaz', gOther:'Diğer oyunlar', pickT:'Oyun seç', pickS:'Bir oyuna dokun, seçilsin. Sonra Oyna\'ya bas.', mixIn:'Karışık\'ta gelenler', fShort:'Arkadaşlar', fHero:'Arkadaşını çağır, oyunu seç, birlikte girin', fCodeL:'Kodla katıl', gs_timed:'10 dk · zehirli sis · sona kalan kazanır', gs_endless:'Süre yok, rahat oyna', gs_online:'Gerçek oyuncularla dev ada', gs_war:'Sıra tabanlı atış · 2-4 kişi', gs_zen:'Rahatlatıcı meyve kesme', cTab:'Sohbet', cNoParty:'Parti sohbeti, bir partiye girince burada açılır.', cPh:'Mesaj yaz…', cNote:'İsme dokun: sessize al. Kaba sözler otomatik gizlenir.', cFirst:'İlk mesajı sen yaz 👋', cSlow:'Biraz yavaş, çok hızlı yazıyorsun', cMuted:'{a} sessize alındı', cUnmuted:'{a} artık duyuluyor', fAddBy:'ID ile arkadaş ekle', pu_life:'Ekstra can', pus_life:'Elenirsen bir kez daha doğarsın', lifeL:'1 kez geri doğ', gasL:'Zehirli sis: kalan 7:30\'da gelir, 5:00\'te durur. Sonra yeniden doğma yok.', gasGo:'Zehirli sis geliyor!', gasSub:'Sis 2,5 dakika boyunca daralacak. Dışında kalanın treni erir, merkeze yakın kal!', gasOut:'☠️ Zehirli sistesin! Merkeze dön', gasF:'{a} zehirli siste eridi', gasDead:'Siste eridin ☠️', lifeUsed:'Ekstra canın kullanıldı', lifeUsedS:'Bir kez daha doğuyorsun, dikkatli ol!', lifeF:'{a} ekstra canıyla geri döndü ❤️', norespSub2:'Artık yeniden doğma yok. Yerdeki ❤️ ekstra canı kapan, sona kalan kazanır!', party:'Parti', pCode:'Parti kodu', pInvite:'Davet et (link)', pLeave:'Partiden ayrıl', pJoin:'Katıl', fList:'Arkadaşların', myId:'Senin ID\'n', myIdL:'Oyuncu ID\'n', myIdS:'Arkadaşların seni bununla ekler · dokun, kopyala', fAddPh:'Arkadaşının ID\'si', fAdd:'Ekle', fEmpty:'Henüz arkadaşın yok. Arkadaşından ID\'sini iste, yukarıya yazıp ekle.', fInvite:'Davet et', fOnline:'Çevrimiçi', fOffline:'Çevrimdışı', fPlaying:'Oyunda', fInParty:'Partide', fAdded:'{a} arkadaşlarına eklendi 👫', fAddedOff:'ID kaydedildi. Arkadaşın çevrimiçi olunca adı görünür.', fYouT:'{a} seni arkadaş ekledi', fYouS:'Sen de onu ekle, birbirinizi görün', fBack:'Ekle', fBadId:'ID 6 harf/rakam olmalı', fSelf:'Bu senin kendi ID\'n 🙂', fHave:'Bu arkadaş zaten listende', pInvT:'{a} seni partisine çağırıyor', iInvT:'{a} seni odasına çağırıyor', pInvS:'Birlikte oynayalım!', pSent:'Davet gönderildi 📨', pOff:'Arkadaşın şu an çevrimdışı', pKicked:'Partiden çıkarıldın', pLeft:'Partiden ayrıldın', pMade:'Parti kuruldu 👑', pIn:'Partiye katıldın 🎉', pFull:'Parti dolu (10 kişi)', pGone:'Bu parti artık yok', pWaitLead:'👑 Oyunu parti lideri seçip başlatacak', pWar4:'Pati Savaşı en fazla 4 kişiyle oynanır', pLeader:'lider', pHintL:'Oyna\'ya bas ve oyunu seç, partideki herkes seninle birlikte girer.', pHintM:'👑 {a} oyunu seçip başlatacak, sen burada bekle.', pTitle:'Partiye çağır', pHintI:'Linki gönder ya da kodu söyle. Gelen herkes ana menüde senin partine katılır.', pOk:'Tamam', pMsg:'Pofuduk\'ta partime gel! 🐾 Parti kodu: {c}. Katılmak için dokun:', idCopied:'ID kopyalandı 📋', fTitle:'Arkadaşla oyna', fInvited:'Seni oyuna çağırdılar!', fEnter:'Odaya gir', fS1:'Parti kur', fS2:'Arkadaşlarını link ya da ID ile çağır', fS3:'Oyunu sen seç, hep birlikte girin', fCreate:'Parti kur', fCreateS:'Ana menüde toplanın · en fazla 10 kişi', fOr:'arkadaşının parti ya da oda kodu varsa', fRow:'Oda kur, linki gönder, birlikte oynayın', iTitle:'Arkadaşlarını çağır', iHint:'Linki gönder ya da kodu söyle. Arkadaşın "Arkadaşla oyna" kısmına kodu yazıp bu odaya gelir.', iCode:'Oda kodu', iWa:'WhatsApp ile gönder', iCopy:'Linki kopyala', iShare:'Paylaş', iGame:'Oynanacak oyunu seç', iOk:'Tamam, oyuna dön', iMsg:'Pofuduk\'ta benimle oyna! 🐾 Oda kodu: {c}. Gelmek için dokun:', settings:'Ayarlar', sAcct:'Hesap', sSound:'Ses', sSfx:'Efektler', sMusic:'Müzik', sVib:'Titreşim', sGfx:'Görüntü', sQual:'Grafik kalitesi', qAuto:'Otomatik', qLow:'Düşük', qMid:'Orta', qHigh:'Yüksek', qHint:'Otomatik: oyun takılırsa kaliteyi kendisi düşürür.', sShake:'Ekran sarsıntısı', sFps:'FPS göster', sLang:'Dil', eOr:'veya e-posta ile', eIn:'Giriş yap', eUp:'Hesap aç', eMail:'E-posta adresin', ePw:'Şifre (en az 6)', eNewPw:'Yeni şifre (en az 6)', eSave:'Kaydet', eForgot:'Şifremi unuttum', eSetPw:'🔑 Şifre belirle', eChgPw:'🔑 Şifreyi değiştir', eBadMail:'E-posta adresi doğru görünmüyor', eNeedMail:'Önce e-posta adresini yaz', eWeak:'Şifre en az 6 karakter olmalı', eInUse:'Bu e-postayla hesap var, Giriş yap\'ı dene', eWrong:'E-posta ya da şifre yanlış', eMany:'Çok fazla deneme, biraz bekle', eOff:'E-posta girişi henüz açılmadı', eRecent:'Güvenlik için çıkış yapıp tekrar gir, sonra dene', eSent:'Şifre yenileme bağlantısı e-postana gönderildi 📬', ePwOk:'Şifren kaydedildi 🔑', shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Pof Yolu', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
+  tr: { revOut:'Reklam izle, oyuna geri dön', revOutS:'Elendin ama bitmedi! Turda 1 hak', revLen:'Reklam izle, treninle dön', revLenS:'{n} yavrulu trenin geri gelsin', revOk:'Geri döndün! 💪', revNo:'Geri dönüş süresi geçti', adNoFill:'Şu an reklam yok, biraz sonra tekrar dene', adBlock:'Reklam engelleyici açık görünüyor. Ödül için kapatıp tekrar dene.', race:'Pof Parkur', gs_race:'Engelli yarış · zıpla, kaç, ilk sen bitir', ev_meteor:'☄️ Meteor yağmuru!', evs_meteor:'Yerde kırmızı halka çıkan yere meteor düşer. Uzak dur!', ev_golden:'⭐ Altın Pof geldi!', evs_golden:'Kaçıyor! Turboyla yakala: +30 boy, +250 puan', ev_frenzy:'⚡ Hız çılgınlığı!', evs_frenzy:'15 saniye boyunca herkes çok hızlı', ev_giant:'🍩 Dev yem yağmuru!', evs_giant:'Ada dev yemle doldu, kap kap!', fzEnd:'Hız normale döndü', metF:'{a} meteorun altında kaldı ☄️', metDead:'Meteor çarptı! ☄️', rockF:'{a} kayaya çarptı 🪨', rockDead:'Kayaya çarptın! 🪨', goldMe:'Altın Pof senin!', goldMeS:'+30 boy, +{n} puan', goldF:'{a} Altın Pof\'u yakaladı! ⭐', goldGone:'Altın Pof kaçtı gitti 💨', evL:'Her maçta 3 sürpriz: ☄️ meteor, ⭐ Altın Pof, ⚡ hız, 🍩 dev yem', rockL:'Kayalar: kafayla çarpan patlar', pu_gold:'Altın Pof', goBack:'Geri', fSimple:'Linki arkadaşına gönder. Dokununca senin yanına gelir, sonra oyunu seçip birlikte girersiniz.', fCall:'Arkadaşını çağır', fCallS:'WhatsApp ya da link ile · en fazla 10 kişi', devOn:'🛠️ Geliştirici modu açık: her şey kilitsiz', devTag:'Geliştirici', pu_gift:'Hediye kutusu', pus_gift:'Kutu patladı, etrafa yem saçıldı! Hızlı topla', giftL:'Patlar, etrafa bol yem saçar', giftF:'🎁 {a} hediye kutusunu patlattı!', giftIn:'🎁 Adaya bir hediye kutusu düştü!', dTitle:'Danslar', dNote:'Seviye atladıkça yeni danslar açılır, yıldızla alırsın. Partidekiler dansını görür. Karakterine dokununca da dans eder.', dLv:'Bu dans {n}. seviyede açılır', dNeed:'{n} ⭐ daha lazım', dGot:'{a} dansı senin! 💃', sTheme:'Tema', sThemeS:'Menü ve oyun içi görünüm birlikte değişir.', gSel:'Seçili oyun', gSelYou:'Partinin oyunu · sen seçiyorsun', gSelLead:'Lider seçti', gChange:'Değiştir', gSee:'Gör', gSolo:'Tek kişilik, partide oynanmaz', gOther:'Diğer oyunlar', pickT:'Oyun seç', pickS:'Bir oyuna dokun, seçilsin. Sonra Oyna\'ya bas.', mixIn:'Karışık\'ta gelenler', fShort:'Arkadaşlar', fHero:'Arkadaşını çağır, oyunu seç, birlikte girin', fCodeL:'Kodla katıl', gs_timed:'10 dk · zehirli sis · sona kalan kazanır', gs_endless:'Süre yok, rahat oyna', gs_online:'Gerçek oyuncularla dev ada', gs_war:'Sıra tabanlı atış · 2-4 kişi', gs_zen:'Rahatlatıcı meyve kesme', cTab:'Sohbet', cNoParty:'Parti sohbeti, bir partiye girince burada açılır.', cPh:'Mesaj yaz…', cNote:'İsme dokun: sessize al. Kaba sözler otomatik gizlenir.', cFirst:'İlk mesajı sen yaz 👋', cSlow:'Biraz yavaş, çok hızlı yazıyorsun', cMuted:'{a} sessize alındı', cUnmuted:'{a} artık duyuluyor', fAddBy:'ID ile arkadaş ekle', pu_life:'Ekstra can', pus_life:'Elenirsen bir kez daha doğarsın', lifeL:'1 kez geri doğ', gasL:'Zehirli sis: kalan 7:30\'da gelir, 5:00\'te durur. Sonra yeniden doğma yok.', gasGo:'Zehirli sis geliyor!', gasSub:'Sis 2,5 dakika boyunca daralacak. Dışında kalanın treni erir, merkeze yakın kal!', gasOut:'☠️ Zehirli sistesin! Merkeze dön', gasF:'{a} zehirli siste eridi', gasDead:'Siste eridin ☠️', lifeUsed:'Ekstra canın kullanıldı', lifeUsedS:'Bir kez daha doğuyorsun, dikkatli ol!', lifeF:'{a} ekstra canıyla geri döndü ❤️', norespSub2:'Artık yeniden doğma yok. Yerdeki ❤️ ekstra canı kapan, sona kalan kazanır!', party:'Parti', pCode:'Parti kodu', pInvite:'Davet et (link)', pLeave:'Partiden ayrıl', pJoin:'Katıl', fList:'Arkadaşların', myId:'Senin ID\'n', myIdL:'Oyuncu ID\'n', myIdS:'Arkadaşların seni bununla ekler · dokun, kopyala', fAddPh:'Arkadaşının ID\'si', fAdd:'Ekle', fEmpty:'Henüz arkadaşın yok. Arkadaşından ID\'sini iste, yukarıya yazıp ekle.', fInvite:'Davet et', fOnline:'Çevrimiçi', fOffline:'Çevrimdışı', fPlaying:'Oyunda', fInParty:'Partide', fAdded:'{a} arkadaşlarına eklendi 👫', fAddedOff:'ID kaydedildi. Arkadaşın çevrimiçi olunca adı görünür.', fYouT:'{a} seni arkadaş ekledi', fYouS:'Sen de onu ekle, birbirinizi görün', fBack:'Ekle', fBadId:'ID 6 harf/rakam olmalı', fSelf:'Bu senin kendi ID\'n 🙂', fHave:'Bu arkadaş zaten listende', pInvT:'{a} seni partisine çağırıyor', iInvT:'{a} seni odasına çağırıyor', pInvS:'Birlikte oynayalım!', pSent:'Davet gönderildi 📨', pOff:'Arkadaşın şu an çevrimdışı', pKicked:'Partiden çıkarıldın', pLeft:'Partiden ayrıldın', pMade:'Parti kuruldu 👑', pIn:'Partiye katıldın 🎉', pFull:'Parti dolu (10 kişi)', pGone:'Bu parti artık yok', pWaitLead:'👑 Oyunu parti lideri seçip başlatacak', pWar4:'Pati Savaşı en fazla 4 kişiyle oynanır', pLeader:'lider', pHintL:'Oyna\'ya bas ve oyunu seç, partideki herkes seninle birlikte girer.', pHintM:'👑 {a} oyunu seçip başlatacak, sen burada bekle.', pTitle:'Partiye çağır', pHintI:'Linki gönder ya da kodu söyle. Gelen herkes ana menüde senin partine katılır.', pOk:'Tamam', pMsg:'Pofuduk\'ta partime gel! 🐾 Parti kodu: {c}. Katılmak için dokun:', idCopied:'ID kopyalandı 📋', fTitle:'Arkadaşla oyna', fInvited:'Seni oyuna çağırdılar!', fEnter:'Odaya gir', fS1:'Parti kur', fS2:'Arkadaşlarını link ya da ID ile çağır', fS3:'Oyunu sen seç, hep birlikte girin', fCreate:'Parti kur', fCreateS:'Ana menüde toplanın · en fazla 10 kişi', fOr:'arkadaşının parti ya da oda kodu varsa', fRow:'Oda kur, linki gönder, birlikte oynayın', iTitle:'Arkadaşlarını çağır', iHint:'Linki gönder ya da kodu söyle. Arkadaşın "Arkadaşla oyna" kısmına kodu yazıp bu odaya gelir.', iCode:'Oda kodu', iWa:'WhatsApp ile gönder', iCopy:'Linki kopyala', iShare:'Paylaş', iGame:'Oynanacak oyunu seç', iOk:'Tamam, oyuna dön', iMsg:'Pofuduk\'ta benimle oyna! 🐾 Oda kodu: {c}. Gelmek için dokun:', settings:'Ayarlar', sAcct:'Hesap', sSound:'Ses', sSfx:'Efektler', sMusic:'Müzik', sVib:'Titreşim', sGfx:'Görüntü', sQual:'Grafik kalitesi', qAuto:'Otomatik', qLow:'Düşük', qMid:'Orta', qHigh:'Yüksek', qHint:'Otomatik: oyun takılırsa kaliteyi kendisi düşürür.', sShake:'Ekran sarsıntısı', sFps:'FPS göster', sLang:'Dil', eOr:'veya e-posta ile', eIn:'Giriş yap', eUp:'Hesap aç', eMail:'E-posta adresin', ePw:'Şifre (en az 6)', eNewPw:'Yeni şifre (en az 6)', eSave:'Kaydet', eForgot:'Şifremi unuttum', eSetPw:'🔑 Şifre belirle', eChgPw:'🔑 Şifreyi değiştir', eBadMail:'E-posta adresi doğru görünmüyor', eNeedMail:'Önce e-posta adresini yaz', eWeak:'Şifre en az 6 karakter olmalı', eInUse:'Bu e-postayla hesap var, Giriş yap\'ı dene', eWrong:'E-posta ya da şifre yanlış', eMany:'Çok fazla deneme, biraz bekle', eOff:'E-posta girişi henüz açılmadı', eRecent:'Güvenlik için çıkış yapıp tekrar gir, sonra dene', eSent:'Şifre yenileme bağlantısı e-postana gönderildi 📬', ePwOk:'Şifren kaydedildi 🔑', shop:'Mağaza', freeStars:'Ücretsiz yıldız', adLeft:'Reklam izle · bugün {n} hak kaldı', adNone:'Bugünlük bitti, yarın yine gel', pack1:'Yıldız Kesesi', pack2:'Yıldız Sepeti', best:'en avantajlı', noads:'Reklamsız Pofuduk', noadsS:'Reklamlar kalkar, ödüllü reklam isteğe bağlı kalır', shopNote:'Satın alınanlar sadece görünüş içindir, oyunda avantaj vermez.', gLogin:'Google ile bağlan', gLoginS:'Yıldızların ve kostümlerin hiç kaybolmasın', gSaved:'☁️ Kayıtlı', gLogout:'Çıkış', gHi:'Hoş geldin {a}! Kayıtların bulutta 🎉', gErr:'Giriş yapılamadı, tekrar dene', gBye:'Çıkış yapıldı', promoPh:'Promosyon kodu', promoUse:'Kullan', promoOk:'🎁 +{n} ⭐ hediye!', promoBad:'Bu kod geçerli değil', promoOld:'Bu kodun süresi bitmiş', promoUsed:'Bu kodu zaten kullandın', promoMany:'Çok fazla deneme, biraz sonra tekrar dene', promoNet:'Bağlantı yok, tekrar dene', adDemo:'deneme reklamı', adTitle:'Pofuduk Adaları seni bekliyor!', x2:'Reklam izle, yıldızları 2 katına çıkar', storeSoon:'Satın alma, uygulama mağazası sürümünde açılacak', owned:'Sende var', zen:'Meyve Bahçesi', qFruit:'{n} meyve kes', map:'Pof Yolu', quests:'Görevler', islands:'Pofuduk Adaları', whint:'Seviye atladıkça yeni adalar açılır. Bir adaya dokun, orada oyna.', qhint:'Her gün yeni görevler. Tamamla, yıldızları topla!', lvNext:'Sonraki seviye: {a}/{b} XP', lvMax:'Bütün adalar açık!', lvAt:'Sv {n}', nextIsl:'{n}. seviyede: {a}', claim:'Al', xpEarn:'+{n} XP', lvUp:'Seviye {n}! 🎉', newIsl:'Yeni ada açıldı: {a}!', qRounds:'{n} tur oyna', qTop3:'{n} kez ilk 3\'e gir', qWin:'1 tur kazan', qScore:'Toplam {n} puan topla', qKo:'{n} rakibi düşür', closet:'Dolap', friends:'Arkadaşlar', lvl:'Seviye {n}', tag:'Şiş · it · patlat', name:'Adın', color:'Renk', hat:'Şapka', eyes:'Yüz', skin:'Kaplama', ride:'Araç', char:'Karakter', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Hayalet', ch_shroom:'Mantar', play:'Oyna', create:'Oda kur', withcode:'Kodla katıl', join:'Katıl',
     howto:'<b>Baloncuk ye</b> (+1), büyü ve dikenli ol. Adada yem yedikçe arkana <b>tüy yavru treni</b> dizilir. Rakibin önünü kes, trenine çarparsa patlar (+100). <b>⚡ Turbo</b> hızlandırır. <b>Taçlıyı</b> yut ya da düşür (+300). Turun sonunda en çok puan kazanır, yıldızlarla yeni şapka aç!',
     stickhint:'Sol tarafta sürükle: hareket et', keyhint:'WASD / oklar: hareket · Boşluk: Pof! · Z: Turbo', turbo:'Turbo', eaten:'Yutuldun!', stLen:'boy', stKo:'patlatma', stTime:'süre', stBest:'rekor', newBest:'🏆 Yeni rekor!', feast:'🍬 Şeker yağmuru!', feastSub:'Haritadaki ⭐ noktaya koş, 5 sn sonra yağıyor!', feastF:'Şeker yağmuru başladı! 🍬', strk2:'Çifte patlatma! 🔥', strk3:'Üçleme! 🔥🔥', strk5:'Durdurulamaz! ⚡', strk8:'Efsane! 👑', strkF:'{a} durdurulamıyor! {n} patlatma 🔥', sec:'sn', feastL:'Şeker yağmuru: haritada ⭐ çıkınca oraya koş!', emoL:'Emoji tuşuyla (ya da 1-6) tepki at', islKick:'Dev ada', bestRec:' · 🏆 Rekorun: {n}', emoHint:'1-6: emoji', crashed:'Trene çarptın!', crash:'{b}, {a} adlı oyuncunun trenine çarptı! 💥', tailSub:'Trenin uzuyor, kafana dikkat et!', mousehint:'Fare: yön · Tıkla ya da Z: Turbo', gulp:'{a}, {b} adlı oyuncuyu yuttu! 😋', gulpme:'Yum! +{n}', danger:'Kaç! Z / ⚡ Turbo', room:'Oda', pub:'Açık oda', share:'Linki kopyala', copied:'Link kopyalandı',
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
@@ -983,7 +989,7 @@ const T = {
     m_jelly:'Jöle Yağmuru', r_jelly:'Gölgelerden kaç! Düşen jöle taşları kırar. Düşen elenir, son kalan kazanır.',
     m_balloon:'Sıcak Balon', r_balloon:'Balon patlamadan dokunup başkasına ver. Patlarken sendeyse −30!',
     s_paint:'taş', egot:'{a} yumurtayı kaptı!', youegg:'Yumurta sende!', youeggSub:'Kaç ve tut, her an puan!', edrop:'{a} yumurtayı düşürdü', bgot:'Balon {a} oyuncusunda!', youbl:'Balon sende!', youblSub:'Birine dokun, ver!', pop:'PATLADI! {a} −30', last:'{a} son kalan! 🏆', out:'Elendin!', outSub:'Tur bitince yeniden oynayacaksın', jelly:'Jöle geliyor!' },
-  en: { race:'Pof Parkour', gs_race:'Obstacle race · jump, dodge, finish first', ev_meteor:'☄️ Meteor shower!', evs_meteor:'Meteors land where red rings appear. Stay clear!', ev_golden:'⭐ Golden Pof is here!', evs_golden:'It runs! Catch it with Turbo: +30 length, +250 points', ev_frenzy:'⚡ Speed frenzy!', evs_frenzy:'Everyone is super fast for 15 seconds', ev_giant:'🍩 Giant food rain!', evs_giant:'The island is full of big food, grab it!', fzEnd:'Speed back to normal', metF:'{a} got hit by a meteor ☄️', metDead:'Meteor hit! ☄️', rockF:'{a} crashed into a rock 🪨', rockDead:'You hit a rock! 🪨', goldMe:'The Golden Pof is yours!', goldMeS:'+30 length, +{n} points', goldF:'{a} caught the Golden Pof! ⭐', goldGone:'The Golden Pof got away 💨', evL:'3 surprises every match: ☄️ meteors, ⭐ Golden Pof, ⚡ speed, 🍩 giant food', rockL:'Rocks: hit one head-first and you pop', pu_gold:'Golden Pof', goBack:'Back', fSimple:'Send the link to a friend. One tap and they join you, then you pick a game and go in together.', fCall:'Invite a friend', fCallS:'By WhatsApp or link · up to 10 players', devOn:'🛠️ Developer mode on: everything unlocked', devTag:'Developer', pu_gift:'Gift box', pus_gift:'It burst, food everywhere! Grab it fast', giftL:'Bursts and scatters lots of food', giftF:'🎁 {a} popped the gift box!', giftIn:'🎁 A gift box landed on the island!', dTitle:'Dances', dNote:'New dances unlock as you level up, buy them with stars. Your party sees you dance. Tap your character to dance too.', dLv:'Unlocks at level {n}', dNeed:'You need {n} more ⭐', dGot:'{a} is yours! 💃', sTheme:'Theme', sThemeS:'Changes the menus and the in-game look together.', gSel:'Selected game', gSelYou:'Party game · you pick', gSelLead:'Leader picked', gChange:'Change', gSee:'View', gSolo:'Single player, not for parties', gOther:'More games', pickT:'Pick a game', pickS:'Tap a game to select it. Then hit Play.', mixIn:'In the Mixed rotation', fShort:'Friends', fHero:'Invite friends, pick a game, jump in together', fCodeL:'Join with a code', gs_timed:'10 min · toxic fog · last one standing', gs_endless:'No timer, play at your pace', gs_online:'Giant island with real players', gs_war:'Turn-based shooting · 2-4 players', gs_zen:'Relaxing fruit slicing', cTab:'Chat', cNoParty:'Party chat opens here once you are in a party.', cPh:'Type a message…', cNote:'Tap a name to mute. Rude words are hidden automatically.', cFirst:'Say hi first 👋', cSlow:'Slow down a little', cMuted:'{a} muted', cUnmuted:'{a} unmuted', fAddBy:'Add a friend by ID', pu_life:'Extra life', pus_life:'If you get knocked out, you respawn once', lifeL:'Respawn once', gasL:'Toxic fog: arrives at 7:30 left, stops at 5:00. No respawns after that.', gasGo:'Toxic fog incoming!', gasSub:'The fog closes in for 2.5 minutes. Outside it your train melts, stay near the center!', gasOut:'☠️ You are in the toxic fog! Head to the center', gasF:'{a} melted in the toxic fog', gasDead:'You melted in the fog ☠️', lifeUsed:'Extra life used', lifeUsedS:'You get one more go, be careful!', lifeF:'{a} came back with an extra life ❤️', norespSub2:'No more respawns. Grab a ❤️ extra life from the ground, last one standing wins!', party:'Party', pCode:'Party code', pInvite:'Invite (link)', pLeave:'Leave party', pJoin:'Join', fList:'Your friends', myId:'Your ID', myIdL:'Your player ID', myIdS:'Friends add you with this · tap to copy', fAddPh:'Friend\'s ID', fAdd:'Add', fEmpty:'No friends yet. Ask a friend for their ID and add it above.', fInvite:'Invite', fOnline:'Online', fOffline:'Offline', fPlaying:'Playing', fInParty:'In party', fAdded:'{a} added to friends 👫', fAddedOff:'ID saved. Their name shows up when they come online.', fYouT:'{a} added you as a friend', fYouS:'Add them back to see each other', fBack:'Add', fBadId:'An ID is 6 letters/digits', fSelf:'That is your own ID 🙂', fHave:'Already in your list', pInvT:'{a} invites you to their party', iInvT:'{a} invites you to their room', pInvS:'Let\'s play together!', pSent:'Invite sent 📨', pOff:'Your friend is offline right now', pKicked:'You were removed from the party', pLeft:'You left the party', pMade:'Party created 👑 Now invite your friends', pIn:'You joined the party 🎉', pFull:'Party is full (10 players)', pGone:'This party no longer exists', pWaitLead:'👑 The party leader picks and starts the game', pWar4:'Paw Battle is for up to 4 players', pLeader:'leader', pHintL:'Tap Play and pick a game, everyone in the party joins with you.', pHintM:'👑 {a} will pick and start the game, wait here.', pTitle:'Invite to party', pHintI:'Send the link or tell them the code. Everyone who joins lands in your party on the main menu.', pOk:'OK', pMsg:'Join my Pofuduk party! 🐾 Party code: {c}. Tap to join:', idCopied:'ID copied 📋', fTitle:'Play with friends', fInvited:'You are invited to play!', fEnter:'Join room', fS1:'Create a party', fS2:'Invite friends by link or ID', fS3:'You pick the game, everyone joins together', fCreate:'Create a party', fCreateS:'Gather on the main menu · up to 10 players', fOr:'got a party or room code?', fRow:'Create a room, send the link, play together', iTitle:'Invite your friends', iHint:'Send the link or tell them the code. They type it in "Play with friends" to join this room.', iCode:'Room code', iWa:'Send on WhatsApp', iCopy:'Copy link', iShare:'Share', iGame:'Pick the game to play', iOk:'OK, back to the game', iMsg:'Play Pofuduk with me! 🐾 Room code: {c}. Tap to join:', settings:'Settings', sAcct:'Account', sSound:'Sound', sSfx:'Effects', sMusic:'Music', sVib:'Vibration', sGfx:'Display', sQual:'Graphics quality', qAuto:'Auto', qLow:'Low', qMid:'Medium', qHigh:'High', qHint:'Auto: lowers quality by itself if the game stutters.', sShake:'Screen shake', sFps:'Show FPS', sLang:'Language', eOr:'or with email', eIn:'Sign in', eUp:'Create account', eMail:'Your email', ePw:'Password (6+ characters)', eNewPw:'New password (6+ characters)', eSave:'Save', eForgot:'Forgot password', eSetPw:'🔑 Set a password', eChgPw:'🔑 Change password', eBadMail:'That email does not look right', eNeedMail:'Type your email first', eWeak:'Password needs at least 6 characters', eInUse:'An account exists for this email, try Sign in', eWrong:'Wrong email or password', eMany:'Too many tries, wait a bit', eOff:'Email sign-in is not enabled yet', eRecent:'For safety, sign out and back in, then try again', eSent:'Password reset link sent to your email 📬', ePwOk:'Password saved 🔑', shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Pof Road', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
+  en: { revOut:'Watch an ad, get back in', revOutS:'Knocked out, but not over! 1 per round', revLen:'Watch an ad, keep your train', revLenS:'Get your {n}-long train back', revOk:'You\'re back! 💪', revNo:'Too late to come back', adNoFill:'No ad available right now, try again soon', adBlock:'Looks like an ad blocker is on. Turn it off to get the reward.', race:'Pof Parkour', gs_race:'Obstacle race · jump, dodge, finish first', ev_meteor:'☄️ Meteor shower!', evs_meteor:'Meteors land where red rings appear. Stay clear!', ev_golden:'⭐ Golden Pof is here!', evs_golden:'It runs! Catch it with Turbo: +30 length, +250 points', ev_frenzy:'⚡ Speed frenzy!', evs_frenzy:'Everyone is super fast for 15 seconds', ev_giant:'🍩 Giant food rain!', evs_giant:'The island is full of big food, grab it!', fzEnd:'Speed back to normal', metF:'{a} got hit by a meteor ☄️', metDead:'Meteor hit! ☄️', rockF:'{a} crashed into a rock 🪨', rockDead:'You hit a rock! 🪨', goldMe:'The Golden Pof is yours!', goldMeS:'+30 length, +{n} points', goldF:'{a} caught the Golden Pof! ⭐', goldGone:'The Golden Pof got away 💨', evL:'3 surprises every match: ☄️ meteors, ⭐ Golden Pof, ⚡ speed, 🍩 giant food', rockL:'Rocks: hit one head-first and you pop', pu_gold:'Golden Pof', goBack:'Back', fSimple:'Send the link to a friend. One tap and they join you, then you pick a game and go in together.', fCall:'Invite a friend', fCallS:'By WhatsApp or link · up to 10 players', devOn:'🛠️ Developer mode on: everything unlocked', devTag:'Developer', pu_gift:'Gift box', pus_gift:'It burst, food everywhere! Grab it fast', giftL:'Bursts and scatters lots of food', giftF:'🎁 {a} popped the gift box!', giftIn:'🎁 A gift box landed on the island!', dTitle:'Dances', dNote:'New dances unlock as you level up, buy them with stars. Your party sees you dance. Tap your character to dance too.', dLv:'Unlocks at level {n}', dNeed:'You need {n} more ⭐', dGot:'{a} is yours! 💃', sTheme:'Theme', sThemeS:'Changes the menus and the in-game look together.', gSel:'Selected game', gSelYou:'Party game · you pick', gSelLead:'Leader picked', gChange:'Change', gSee:'View', gSolo:'Single player, not for parties', gOther:'More games', pickT:'Pick a game', pickS:'Tap a game to select it. Then hit Play.', mixIn:'In the Mixed rotation', fShort:'Friends', fHero:'Invite friends, pick a game, jump in together', fCodeL:'Join with a code', gs_timed:'10 min · toxic fog · last one standing', gs_endless:'No timer, play at your pace', gs_online:'Giant island with real players', gs_war:'Turn-based shooting · 2-4 players', gs_zen:'Relaxing fruit slicing', cTab:'Chat', cNoParty:'Party chat opens here once you are in a party.', cPh:'Type a message…', cNote:'Tap a name to mute. Rude words are hidden automatically.', cFirst:'Say hi first 👋', cSlow:'Slow down a little', cMuted:'{a} muted', cUnmuted:'{a} unmuted', fAddBy:'Add a friend by ID', pu_life:'Extra life', pus_life:'If you get knocked out, you respawn once', lifeL:'Respawn once', gasL:'Toxic fog: arrives at 7:30 left, stops at 5:00. No respawns after that.', gasGo:'Toxic fog incoming!', gasSub:'The fog closes in for 2.5 minutes. Outside it your train melts, stay near the center!', gasOut:'☠️ You are in the toxic fog! Head to the center', gasF:'{a} melted in the toxic fog', gasDead:'You melted in the fog ☠️', lifeUsed:'Extra life used', lifeUsedS:'You get one more go, be careful!', lifeF:'{a} came back with an extra life ❤️', norespSub2:'No more respawns. Grab a ❤️ extra life from the ground, last one standing wins!', party:'Party', pCode:'Party code', pInvite:'Invite (link)', pLeave:'Leave party', pJoin:'Join', fList:'Your friends', myId:'Your ID', myIdL:'Your player ID', myIdS:'Friends add you with this · tap to copy', fAddPh:'Friend\'s ID', fAdd:'Add', fEmpty:'No friends yet. Ask a friend for their ID and add it above.', fInvite:'Invite', fOnline:'Online', fOffline:'Offline', fPlaying:'Playing', fInParty:'In party', fAdded:'{a} added to friends 👫', fAddedOff:'ID saved. Their name shows up when they come online.', fYouT:'{a} added you as a friend', fYouS:'Add them back to see each other', fBack:'Add', fBadId:'An ID is 6 letters/digits', fSelf:'That is your own ID 🙂', fHave:'Already in your list', pInvT:'{a} invites you to their party', iInvT:'{a} invites you to their room', pInvS:'Let\'s play together!', pSent:'Invite sent 📨', pOff:'Your friend is offline right now', pKicked:'You were removed from the party', pLeft:'You left the party', pMade:'Party created 👑 Now invite your friends', pIn:'You joined the party 🎉', pFull:'Party is full (10 players)', pGone:'This party no longer exists', pWaitLead:'👑 The party leader picks and starts the game', pWar4:'Paw Battle is for up to 4 players', pLeader:'leader', pHintL:'Tap Play and pick a game, everyone in the party joins with you.', pHintM:'👑 {a} will pick and start the game, wait here.', pTitle:'Invite to party', pHintI:'Send the link or tell them the code. Everyone who joins lands in your party on the main menu.', pOk:'OK', pMsg:'Join my Pofuduk party! 🐾 Party code: {c}. Tap to join:', idCopied:'ID copied 📋', fTitle:'Play with friends', fInvited:'You are invited to play!', fEnter:'Join room', fS1:'Create a party', fS2:'Invite friends by link or ID', fS3:'You pick the game, everyone joins together', fCreate:'Create a party', fCreateS:'Gather on the main menu · up to 10 players', fOr:'got a party or room code?', fRow:'Create a room, send the link, play together', iTitle:'Invite your friends', iHint:'Send the link or tell them the code. They type it in "Play with friends" to join this room.', iCode:'Room code', iWa:'Send on WhatsApp', iCopy:'Copy link', iShare:'Share', iGame:'Pick the game to play', iOk:'OK, back to the game', iMsg:'Play Pofuduk with me! 🐾 Room code: {c}. Tap to join:', settings:'Settings', sAcct:'Account', sSound:'Sound', sSfx:'Effects', sMusic:'Music', sVib:'Vibration', sGfx:'Display', sQual:'Graphics quality', qAuto:'Auto', qLow:'Low', qMid:'Medium', qHigh:'High', qHint:'Auto: lowers quality by itself if the game stutters.', sShake:'Screen shake', sFps:'Show FPS', sLang:'Language', eOr:'or with email', eIn:'Sign in', eUp:'Create account', eMail:'Your email', ePw:'Password (6+ characters)', eNewPw:'New password (6+ characters)', eSave:'Save', eForgot:'Forgot password', eSetPw:'🔑 Set a password', eChgPw:'🔑 Change password', eBadMail:'That email does not look right', eNeedMail:'Type your email first', eWeak:'Password needs at least 6 characters', eInUse:'An account exists for this email, try Sign in', eWrong:'Wrong email or password', eMany:'Too many tries, wait a bit', eOff:'Email sign-in is not enabled yet', eRecent:'For safety, sign out and back in, then try again', eSent:'Password reset link sent to your email 📬', ePwOk:'Password saved 🔑', shop:'Shop', freeStars:'Free stars', adLeft:'Watch an ad · {n} left today', adNone:'Done for today, come back tomorrow', pack1:'Star Pouch', pack2:'Star Basket', best:'best value', noads:'Ad-free Puffy', noadsS:'Removes ads, rewarded ads stay optional', shopNote:'Purchases are cosmetic only, no gameplay advantage.', gLogin:'Connect with Google', gLoginS:'Never lose your stars and outfits', gSaved:'☁️ Saved', gLogout:'Sign out', gHi:'Welcome {a}! Your progress is in the cloud 🎉', gErr:'Sign-in failed, try again', gBye:'Signed out', promoPh:'Promo code', promoUse:'Redeem', promoOk:'🎁 +{n} ⭐ gift!', promoBad:'This code is not valid', promoOld:'This code has expired', promoUsed:'You already used this code', promoMany:'Too many tries, try again later', promoNet:'No connection, try again', adDemo:'demo ad', adTitle:'The Puffy Islands are waiting!', x2:'Watch an ad, double your stars', storeSoon:'Purchases open in the app store version', owned:'Owned', zen:'Fruit Garden', qFruit:'Slice {n} fruits', map:'Pof Road', quests:'Quests', islands:'Puffy Islands', whint:'Level up to unlock new islands. Tap an island to play there.', qhint:'New quests every day. Finish them, collect stars!', lvNext:'Next level: {a}/{b} XP', lvMax:'All islands unlocked!', lvAt:'Lv {n}', nextIsl:'At level {n}: {a}', claim:'Claim', xpEarn:'+{n} XP', lvUp:'Level {n}! 🎉', newIsl:'New island unlocked: {a}!', qRounds:'Play {n} rounds', qTop3:'Finish top 3, {n} times', qWin:'Win 1 round', qScore:'Score {n} points in total', qKo:'Knock out {n} rivals', closet:'Closet', friends:'Friends', lvl:'Level {n}', tag:'Puff · push · pop', name:'Your name', color:'Color', hat:'Hat', eyes:'Face', skin:'Skin', ride:'Ride', char:'Character', ch_pof:'Pof', ch_robo:'Robo', ch_dino:'Dino', ch_ghost:'Ghosty', ch_shroom:'Shroom', play:'Play', create:'Create room', withcode:'Join with code', join:'Join',
     howto:'<b>Eat bubbles</b> (+1), grow and get spikes. On the island, eating grows a <b>fluffy baby train</b> behind you. Cut rivals off, if they hit your train they burst (+100). <b>⚡ Turbo</b> speeds you up. Take out the <b>king</b> (+300). Most points wins the round. Unlock hats with stars!',
     stickhint:'Drag on the left side to move', keyhint:'WASD / arrows: move · Space: Pof! · Z: Turbo', turbo:'Turbo', eaten:'You got eaten!', stLen:'length', stKo:'pops', stTime:'time', stBest:'best', newBest:'🏆 New record!', feast:'🍬 Candy rain!', feastSub:'Run to the ⭐ on the map, it falls in 5 s!', feastF:'Candy rain started! 🍬', strk2:'Double pop! 🔥', strk3:'Triple! 🔥🔥', strk5:'Unstoppable! ⚡', strk8:'Legendary! 👑', strkF:'{a} is unstoppable! {n} pops 🔥', sec:'s', feastL:'Candy rain: when a ⭐ shows on the map, run there!', emoL:'React with the emoji button (or keys 1-6)', islKick:'Giant island', bestRec:' · 🏆 Your best: {n}', emoHint:'1-6: emoji', crashed:'You hit a train!', crash:'{b} crashed into {a}\'s train! 💥', tailSub:'Your train grows, mind your head!', mousehint:'Mouse: steer · Click or Z: Turbo', gulp:'{a} gobbled up {b}! 😋', gulpme:'Yum! +{n}', danger:'Run! Z / ⚡ Turbo', room:'Room', pub:'Public room', share:'Copy link', copied:'Link copied',
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
@@ -1435,7 +1441,7 @@ function updateBubbles(now){
 /* =============================================================
    5) POF KARAKTERİ
    ============================================================= */
-import { COLORS, HATS, EYES, SKINS, RIDES, CHARS, G, M, SHINY_ENV, makeHat, STAGES, stageOf, setStage, FUR_N, setFurCount, makePof } from '/pofchar.js';
+import { COLORS, HATS, EYES, SKINS, RIDES, CHARS, G, M, SHINY_ENV, makeHat, STAGES, stageOf, setStage, FUR_N, setFurCount, makePof } from './pofchar.js';
 
 // Taç: o an en çok puanı olan Pof'un üstünde süzülür
 const kingCrown = new THREE.Group();
@@ -1547,7 +1553,7 @@ function updateFx(dt){
 let actx = null, muted = store.get('muted', false), sfxBus = null, musBus = null;
 function audio(){
   if (!actx){ try { actx = new (window.AudioContext || window.webkitAudioContext)(); sfxBus = actx.createGain(); musBus = actx.createGain(); sfxBus.connect(actx.destination); musBus.connect(actx.destination); setVolumes(); } catch {} }
-  if (actx && actx.state === 'suspended') actx.resume(); return actx;
+  if (actx && actx.state === 'suspended' && !window.__adOn) actx.resume(); return actx;
 }
 function setVolumes(){ if (sfxBus){ sfxBus.gain.value = OPT.sfx / 100; musBus.gain.value = OPT.music / 100; } }
 function vib(p){ if (OPT.vib && navigator.vibrate) try { navigator.vibrate(p); } catch {} }
@@ -1619,7 +1625,7 @@ Object.assign(PRICE.s, { candy: 25, chrome: 35, neon: 45, galaxy: 60 });
 let stars = store.get('stars', 0);
 // Test hediyesi: gizli linkle açılınca bu cihaza bir kez 1000 ⭐ eklenir (yıldızlar zaten sadece bu cihazda tutulur)
 { const q = new URLSearchParams(location.search);
-  if (q.get('hediye') === 'pk7q2m' && !store.get('gift-pk7q2m', false)){ stars += 1000; store.set('stars', stars); store.set('gift-pk7q2m', true); setTimeout(() => toast('+1000 ⭐'), 800); }
+  if (!window.POF_PORTAL && q.get('hediye') === 'pk7q2m' && !store.get('gift-pk7q2m', false)){ stars += 1000; store.set('stars', stars); store.set('gift-pk7q2m', true); setTimeout(() => toast('+1000 ⭐'), 800); }
   if (q.has('hediye')) history.replaceState(null, '', location.pathname); }
 const owned = new Set(store.get('owned', []));
 // Geliştirici hesabı: gizli kodla açılır, her şeyi deneyebilmek için bütün kilitleri kaldırır (hesapla buluta da kaydolur)
@@ -1673,7 +1679,7 @@ const Acct = (() => {
   }
   async function boot(){
     if (fb) return true;
-    fb = await import('/fb.js');
+    fb = await import('./fb.js');
     const app = fb.initializeApp(cfg); auth = fb.getAuth(app); db = fb.getFirestore(app);
     try { await fb.setPersistence(auth, fb.browserLocalPersistence); } catch {}
     fb.onAuthStateChanged(auth, onUser);
@@ -1719,7 +1725,7 @@ const Acct = (() => {
   }
   async function logout(){ try { await push(true); await fb.signOut(auth); store.set('acct', false); toast(t('gBye')); } catch {} }
   async function init(){
-    try { cfg = (await (await fetch('/config')).json()).firebase; } catch {}
+    try { cfg = (await (await fetch(POF_SRV + '/config')).json()).firebase; } catch {}
     show();
     // modül önceden yüklensin: tıklayınca açılır pencere hemen açılmalı (yoksa tarayıcı engeller)
     if (cfg) setTimeout(() => boot().catch(() => {}), store.get('acct', false) ? 0 : 2500);
@@ -1917,7 +1923,7 @@ let mixPool = (() => { const v = store.get('mix', MINIS); const ok = Array.isArr
 let stats = null;
 async function loadStats(){
   if (inGame || document.hidden) return;
-  try { const r = await fetch('/stats', { cache: 'no-store' }); if (r.ok) stats = await r.json(); } catch {}
+  try { const r = await fetch(POF_SRV + '/stats', { cache: 'no-store' }); if (r.ok) stats = await r.json(); } catch {}
   showStats();
 }
 function showStats(){
@@ -1945,14 +1951,14 @@ const GAMES = {
 const GKICK = { isl: 'm_island', mini: 'minigame', other: 'gOther' };
 // 2026-11-30: ana oyun Ada Kapışması. Mini oyunlar, Pati Savaşı ve Meyve Bahçesi menüden gizli; kodları duruyor.
 // Geri açmak için kategoriyi bu listeye eklemek yeter.
-const SHOW_CATS = ['isl', 'mini', 'other'];   // 2026-11-30: ibrahim eski oyunları geri istedi
-const HIDE_GAMES = ['zen'];   // Meyve Bahçesi gizli (ibrahim: getirme)
+const SHOW_CATS = ['isl', 'other'];   // 2026-12-01 ibrahim: "fazla oyunları çıkar" → mini oyunlar gizli (kodları duruyor)
+const HIDE_GAMES = ['zen', 'war', 'online'];   // Meyve Bahçesi, Pati Savaşı ve 100 kişilik oda gizli. Geri açmak için listeden sil.
 const gOn = k => GAMES[k] && SHOW_CATS.includes(GAMES[k].cat) && !HIDE_GAMES.includes(k);
 // 2026-11-30: Arena ana oyun oldu; eski seçimi bir kez Arena'ya çevir
 if (!store.get('selv2', false)){ store.set('selv2', true); store.set('sel', 'arena'); }
 let gsel = gOn(store.get('sel', 'arena')) ? store.get('sel', 'arena') : 'arena';
 const curSel = () => { const p = Social.party(); return p ? (gOn(p.sel) ? p.sel : 'arena') : gsel; };
-const gImg = k => k === 'mix' ? `<span class="gmix">${mixPool.map(x => `<i style="background-image:url(/img/g/${x}.jpg)"></i>`).join('')}</span>` : `<span class="gpic" style="background-image:url(/img/g/${k}.jpg)"></span>`;
+const gImg = k => k === 'mix' ? `<span class="gmix">${mixPool.map(x => `<i style="background-image:url(./img/g/${x}.jpg)"></i>`).join('')}</span>` : `<span class="gpic" style="background-image:url(./img/g/${k}.jpg)"></span>`;
 function renderGcard(){
   const k = curSel(), g = GAMES[k], p = Social.party(), lead = Social.isLead();
   $('#gcimg').innerHTML = gImg(k);
@@ -1995,9 +2001,9 @@ $('#playsheet').addEventListener('click', e => {
 function playSel(){
   const k = curSel();
   if (Social.inParty() && !Social.isLead()) return toast(t('pWaitLead'));
-  if (k === 'war'){ store.set('name', (me.name || '').trim() || $('#nm').placeholder); if (Social.inParty()){ if (Social.size() > 4) return toast(t('pWar4')); return Social.go({ game: 'war' }); } location.href = '/savas.html'; return; }
-  if (k === 'zen'){ location.href = '/meyve.html'; return; }
-  if (k === 'race'){ store.set('name', (me.name || '').trim() || $('#nm').placeholder); location.href = '/parkur.html'; return; }
+  if (k === 'war'){ store.set('name', (me.name || '').trim() || $('#nm').placeholder); if (Social.inParty()){ if (Social.size() > 4) return toast(t('pWar4')); return Social.go({ game: 'war' }); } location.href = './savas.html'; return; }
+  if (k === 'zen'){ location.href = './meyve.html'; return; }
+  if (k === 'race'){ store.set('name', (me.name || '').trim() || $('#nm').placeholder); location.href = './parkur.html'; return; }
   if (k === 'mix') return launch({ kind: 'mini', pool: mixPool });
   if (MINIS.includes(k)) return launch({ kind: 'mini', pool: [k] });
   launch({ kind: k });
@@ -2026,7 +2032,7 @@ function start(opts){
   $('#loading').textContent = t('connecting'); $('#loading').classList.remove('hidden');
   const slow = setTimeout(() => { $('#loading').textContent = t('waking'); }, 3500);
   const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-  ws = new WebSocket(proto + location.host + '/ws');
+  ws = new WebSocket(POF_WS);
   ws.onopen = () => ws.send(JSON.stringify({ t: 'join', name, color: me.color, hat: me.hat, eyes: me.eyes, skin: me.skin, ride: me.ride, char: me.char, tok: store.get('tok', ''), ...opts }));
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m, slow); };
   ws.onclose = () => { clearTimeout(slow); $('#loading').classList.add('hidden'); if (inGame) reconnect(); else if (!$('#err').textContent) showErr('lost'); inGame = false; };
@@ -2191,7 +2197,7 @@ const Social = (() => {
   const send = o => { if (sock && sock.readyState === 1) sock.send(JSON.stringify(o)); else pend.push(o); };
   function connect(){
     const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-    try { sock = new WebSocket(proto + location.host + '/ws'); } catch { return retry(); }
+    try { sock = new WebSocket(POF_WS); } catch { return retry(); }
     sock.onopen = () => { tries = 0; sock.send(JSON.stringify({ t: 'hi', key, name: myName(), look: look(), fr: friends().map(f => f.pid) })); const q = pend; pend = []; q.forEach(send); };
     sock.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m); };
     sock.onclose = () => { sock = null; retry(); };
@@ -2219,7 +2225,7 @@ const Social = (() => {
     else if (m.t === 'pmslow') toast(t('cSlow'));
     else if (m.t === 'pnone'){ const f = onPnone; onPnone = null; if (f) f(); }
     else if (m.t === 'pfull') toast(t('pFull'));
-    else if (m.t === 'pgo'){ if (m.war){ store.set('name', myName()); location.href = '/savas.html?oda=' + m.room + '&go=1'; return; }
+    else if (m.t === 'pgo'){ if (m.war){ store.set('name', myName()); location.href = './savas.html?oda=' + m.room + '&go=1'; return; }
       if (inGame) location.href = location.pathname + '?oda=' + m.room + '&pg=1'; else { document.querySelectorAll('.sheetwrap').forEach(w => w.classList.add('hidden')); start({ room: m.room }); } }
   }
   function banner(title, sub, okTxt, ok){
@@ -2254,7 +2260,7 @@ const Social = (() => {
   function add(v){ v = String(v || '').toUpperCase().replace(/[^A-Z0-9]/g, ''); if (!/^[A-Z2-9]{6}$/.test(v)) return toast(t('fBadId')); if (v === pid) return toast(t('fSelf')); if (friends().some(f => f.pid === v)) return toast(t('fHave')); send({ t: 'add', pid: v }); }
   function create(){ send({ t: 'at', name: myName(), look: look() }); send({ t: 'pc' }); }
   function join(code, fromLink){ if (!/^[A-Z]{4}$/.test(code)) return showErr('noroom'); onPnone = () => { if (fromLink) toast(t('pGone')); else start({ room: code }); }; send({ t: 'at', name: myName(), look: look() }); send({ t: 'pj', code }); }
-  function share(){ if (!party) return; showInvite(location.origin + location.pathname + '?parti=' + party.code, party.code); }
+  function share(){ if (!party) return; showInvite(inviteUrl({ parti: party.code }), party.code); }
   function copyId(){ if (!pid) return; (navigator.clipboard ? navigator.clipboard.writeText(pid) : Promise.reject()).then(() => toast(t('idCopied'))).catch(() => toast(pid)); }
   connect();
   return { me: () => pid, party: () => party, say: txt => send({ t: 'pm', txt }), touch: () => send({ t: 'at', name: myName(), look: look() }), inParty: () => !!party, isLead: () => !!party && party.leader === pid, size: () => party ? party.members.length : 0, go: o => send({ t: 'pgo', ...o }), sel: g => send({ t: 'psel', g }), dance: d => { if (party) send({ t: 'pdn', d }); },
@@ -2265,13 +2271,13 @@ function reconnect(){
   $('#conn').classList.remove('hidden'); $('#conn').classList.add('rc'); $('#conn h2').textContent = t('rcT'); $('#conn p').textContent = t('rcP');
   const t0 = Date.now();
   const tryIt = async () => {
-    try { const r = await fetch('/config', { cache: 'no-store' }); if (r.ok){ location.replace(location.pathname + '?oda=' + roomCode + '&go=1'); return; } } catch {}
+    try { const r = await fetch(POF_SRV + '/config', { cache: 'no-store' }); if (r.ok){ location.replace(location.pathname + '?oda=' + roomCode + '&go=1'); return; } } catch {}
     if (Date.now() - t0 < 120000) setTimeout(tryIt, navigator.onLine === false ? 3000 : 2000);
     else { $('#conn').classList.remove('rc'); $('#conn h2').textContent = t('lost'); $('#conn p').textContent = t('lostp'); }
   };
   setTimeout(tryIt, 800);
 }
-addEventListener('online', () => { if ($('#conn').classList.contains('rc')) fetch('/config', { cache: 'no-store' }).then(r => { if (r.ok) location.replace(location.pathname + '?oda=' + roomCode + '&go=1'); }).catch(() => {}); });
+addEventListener('online', () => { if ($('#conn').classList.contains('rc')) fetch(POF_SRV + '/config', { cache: 'no-store' }).then(r => { if (r.ok) location.replace(location.pathname + '?oda=' + roomCode + '&go=1'); }).catch(() => {}); });
 function showInvite(u, party){
   const code = party || roomCode;
   $('#ititle').textContent = t(party ? 'pTitle' : 'iTitle'); $('#ihint').textContent = t(party ? 'pHintI' : 'iHint'); $('#icodel').textContent = t(party ? 'pCode' : 'iCode');
@@ -2297,7 +2303,7 @@ function onMsg(m, slow){
     $('#lobby').classList.add('hidden'); $('#hud').classList.remove('hidden');
     setRoomTxt();
     { // her odanın kodu üstte görünür; dokununca davet kartı (link, WhatsApp, kopyala)
-      const u = location.origin + location.pathname + '?oda=' + roomCode;
+      const u = inviteUrl({ oda: roomCode });
       history.replaceState(null, '', '?oda=' + roomCode);
       $('#roomchip').onclick = e => { if (e.target.id === 'mute' || e.target.id === 'quitbtn') return; audio(); showInvite(u); };
       if (opts0.create && !opts0.want) setTimeout(() => showInvite(u), 400);
@@ -2327,6 +2333,11 @@ function onMsg(m, slow){
     { const mi = m.list.find(q => q.id === myId); if (roomKind === 'team' && mi && mi.tm != null && showEnd._team !== myId){ showEnd._team = myId; setTimeout(() => flash(t('tYour', { a: t(mi.tm ? 'tBlue' : 'tRed') }), t('tHint')), 900); } }
     return;
   }
+  if (m.t === 'died'){   // öldüm: reklam izleyip geri dönme teklifi (sunucu izin verdiyse)
+    const worth = m.out || m.ln >= 18;
+    if (m.can && worth) Revive.offer(m);
+  }
+  if (m.t === 'rev'){ Revive.hide(); if (m.ok){ toast(t('revOk')); sfx.level(); } else toast(t('revNo')); }
   if (m.t === 'round'){
     arCfg = m.ar || null; $('#trd').classList.add('hidden');
     phase = 'intro'; mode = m.mode || 'island'; roomPick = m.pick || roomPick; roomKind = m.kind || roomKind; setRoomTxt(); finalOn = false; music.fast = false; arenaR0 = arenaR = m.R0 || R_START; snaps.length = 0;
@@ -2357,7 +2368,7 @@ function onMsg(m, slow){
       m.st = st; m.at = st + net.off;
     } else { m.st = null; m.at = arr; }
     snaps.push(m); if (snaps.length > 40) snaps.shift();
-    phase = m.ph; timeLeft = m.tm; arenaR = m.R; if (m.R0) arenaR0 = m.R0; if (m.mo) mode = m.mo; gasZ = m.Z || 0;
+    phase = m.ph; if (phase === 'play') Ads.play(); timeLeft = m.tm; arenaR = m.R; if (m.R0) arenaR0 = m.R0; if (m.mo) mode = m.mo; gasZ = m.Z || 0;
     syncBubbleMsg(m);
     if (m.tv) for (let i = 0; i < tileVal.length; i++) tileVal[i] = m.tv[i] || 0;
     if (m.tc) for (const [i, v] of m.tc) tileVal[i] = v;
@@ -2894,14 +2905,75 @@ applyTheme(theme); showQuests(); renderGcard();
 addEventListener('pageshow', () => { stars = store.get('stars', 0); xp = store.get('xp', 0); showStars(); showLevel(); showQuests(); });
 
 /* ---------------- Reklam ve satın alma (mağaza sürümünde AdMob / uygulama içi satın alma bağlanır) ---------------- */
-const Ads = {
-  // Ödüllü reklam: izlenince cb(true). Uygulama içinde window.PofNative.rewarded varsa onu kullanır, yoksa deneme reklamı gösterir.
-  rewarded(cb){
-    if (window.PofNative && window.PofNative.rewarded) return window.PofNative.rewarded(cb);
+const Ads = (() => {
+  // Reklam sağlayıcısı: CrazyGames sitesinde CrazyGames reklamı, telefon uygulamasında AdMob (PofNative), kendi sitemizde deneme reklamı.
+  // Oyunun geri kalanı sadece Ads.rewarded / Ads.midgame / Ads.play / Ads.stop çağırır; sağlayıcı değişse de oyun kodu değişmez.
+  let cg = null;   // CrazyGames SDK hazırsa
+  const ready = new Promise(res => {
+    if (!window.POF_PORTAL && !/[?&]cgtest/.test(location.search)) return res();
+    const sc = document.createElement('script'); sc.src = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
+    sc.onload = async () => { try { await window.CrazyGames.SDK.init(); if (window.CrazyGames.SDK.environment !== 'disabled') cg = window.CrazyGames.SDK; } catch {} res(); };
+    sc.onerror = () => res(); document.head.appendChild(sc); setTimeout(res, 6000);
+  });
+  const pause = on => { window.__adOn = on; try { if (actx) on ? actx.suspend() : actx.resume(); } catch {} };
+  const demo = cb => {
     const ov = $('#adov'); ov.classList.remove('hidden'); let n = 5; $('#adcd').textContent = n;
     const iv = setInterval(() => { n--; $('#adcd').textContent = n > 0 ? n : '✓'; if (n <= 0){ clearInterval(iv); setTimeout(() => { ov.classList.add('hidden'); cb(true); }, 400); } }, 1000);
-  },
-};
+  };
+  let playing = false;
+  return {
+    ready, get portal(){ return !!cg; },
+    // Ödüllü reklam: sonuna kadar izlenirse cb(true). Reklam yoksa cb(false) ve kısa bir not.
+    rewarded(cb){
+      if (window.PofNative && window.PofNative.rewarded) return window.PofNative.rewarded(cb);
+      if (!cg) return demo(cb);
+      cg.ad.requestAd('rewarded', {
+        adStarted: () => pause(true),
+        adFinished: () => { pause(false); cb(true); },
+        adError: e => { pause(false); toast(t(e && e.code === 'adblock' ? 'adBlock' : 'adNoFill')); cb(false); },
+      });
+    },
+    // Tur arası reklam: sadece portal/uygulamada, reklamsız paket alınmadıysa. Sıklığı sağlayıcı kendisi sınırlar.
+    midgame(done){
+      if (store.get('noads', false)) return done();
+      if (window.PofNative && window.PofNative.interstitial) return window.PofNative.interstitial(done);
+      if (!cg) return done();
+      let fin = false; const end = () => { if (fin) return; fin = true; pause(false); done(); };
+      cg.ad.requestAd('midgame', { adStarted: () => pause(true), adFinished: end, adError: end });
+      setTimeout(() => { if (!window.__adOn) end(); }, 2500);   // reklam hiç başlamazsa oyuncuyu bekletme
+    },
+    play(){ if (cg && !playing){ playing = true; try { cg.game.gameplayStart(); } catch {} } },
+    stop(){ if (cg && playing){ playing = false; try { cg.game.gameplayStop(); } catch {} } },
+    happy(){ try { cg && cg.game.happytime(); } catch {} },
+  };
+})();
+// Davet linki: kendi sitemizde normal link, CrazyGames'te onların davet linki (oyuncu doğrudan aynı odaya gelir)
+// Reklamla yeniden doğ: elenince ya da uzun treninle düşünce 7 sn boyunca görünür
+const Revive = (() => {
+  let tm = 0;
+  const hide = () => { clearTimeout(tm); $('#revbtn').classList.add('hidden'); };
+  function offer(m){
+    $('#revt').textContent = t(m.out ? 'revOut' : 'revLen');
+    $('#revs').textContent = m.out ? t('revOutS') : t('revLenS', { n: Math.round(m.ln) });
+    const bar = $('#revbar'); bar.style.animation = 'none'; void bar.offsetWidth; bar.style.animation = ''; bar.style.animationDuration = '7s';
+    $('#revbtn').classList.remove('hidden'); clearTimeout(tm); tm = setTimeout(hide, 7000);
+    $('#revbtn').onclick = () => { clearTimeout(tm); $('#revbtn').classList.add('hidden');
+      Ads.rewarded(ok => { if (ok && ws && ws.readyState === 1) ws.send(JSON.stringify({ t: 'rev' })); }); };
+  }
+  return { offer, hide };
+})();
+function inviteUrl(p){
+  if (Ads.portal){ try { return window.CrazyGames.SDK.game.inviteLink(p); } catch {} }
+  return location.origin + location.pathname + '?' + new URLSearchParams(p).toString();
+}
+Ads.ready.then(() => {
+  if (!Ads.portal) return;
+  try { const G = window.CrazyGames.SDK.game, o = G.getInviteParam('oda'), pa = G.getInviteParam('parti');
+    if ((o || pa) && !location.search) return location.replace(location.pathname + (o ? '?oda=' + encodeURIComponent(o) + '&go=1' : '?parti=' + encodeURIComponent(pa))); } catch {}
+  try { window.CrazyGames.SDK.game.loadingStop(); } catch {}
+  document.documentElement.classList.add('portal');   // portalda: gerçek parayla satış, promosyon kodu, Google girişi ve dış bağlantılar gizli
+  try { const S = window.CrazyGames.SDK.game; if (S.settings && S.settings.muteAudio){ OPT.sfx = 0; OPT.music = 0; setVolumes(); } } catch {}
+});
 const IAP = {
   buy(id, cb){ if (window.PofNative && window.PofNative.buy) return window.PofNative.buy(id, cb); toast(t('storeSoon')); },
 };
@@ -2992,6 +3064,7 @@ function checkDaily(){
 }
 setTimeout(checkDaily, 1200);
 function showEnd(res, next, tw, ts){
+  Ads.stop(); Revive.hide(); if (res.findIndex(r => r.id === myId) === 0) Ads.happy();
   { const B = $('#tban'); if (tw == null){ B.classList.add('hidden'); } else {
     const mineT = players.get(myId)?.info.tm;
     B.innerHTML = (tw === -1 ? t('tDraw') : t(tw ? 'tWinB' : 'tWinR')) + `<br><small>🔴 ${ts[0]} · ${ts[1]} 🔵</small>` + (mineT != null && tw !== -1 ? `<br><small>${t(mineT === tw ? 'tYouWin' : 'tYouLose')}</small>` : '');
@@ -3024,7 +3097,7 @@ function showEnd(res, next, tw, ts){
   const upd = () => { const s = Math.max(0, Math.ceil((until - performance.now()) / 1000)); $('#endhome').textContent = t('toMenu', { n: s }); if (!s){ clearInterval(showEnd._i); goMenu(); } };
   upd(); showEnd._i = setInterval(upd, 250);
 }
-function goMenu(){ try { sessionStorage.removeItem('pof-rj'); if (ws) { ws.onclose = null; ws.close(); } } catch {} location.href = location.pathname; }
+function goMenu(){ Ads.stop(); if (!goMenu._ad){ goMenu._ad = 1; return Ads.midgame(goMenu); } try { sessionStorage.removeItem('pof-rj'); if (ws) { ws.onclose = null; ws.close(); } } catch {} location.href = location.pathname; }
 $('#endhome').onclick = () => { clearInterval(showEnd._i); goMenu(); };
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 $('#retry').onclick = () => location.href = location.pathname;

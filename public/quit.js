@@ -1,3 +1,9 @@
+// Sunucu adresi: oyun kendi sitemizde açılınca aynı adres; CrazyGames gibi bir oyun sitesinde açılınca Render'daki sunucumuz.
+(() => { const h = location.hostname, own = !h || h === 'localhost' || h === '127.0.0.1' || /\.onrender\.com$/.test(h) || /^192\.168\./.test(h);
+  const dev = (new URLSearchParams(location.search).get('srv') || '').match(/^localhost:\d+$/);   // sadece test: yerel sunucuya bağlan
+  window.POF_SRV = own ? '' : dev ? 'http://' + dev[0] : 'https://pofuduk-arena-1.onrender.com';
+  window.POF_WS = own ? (location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws' : dev ? 'ws://' + dev[0] + '/ws' : 'wss://pofuduk-arena-1.onrender.com/ws';
+  window.POF_PORTAL = !own; })();
 // Ortak "Oyundan çık?" onay penceresi. Tüm modlarda aynı görünür.
 // Kullanım: PofQuit.ask(() => { ...çıkış... })
 (() => {

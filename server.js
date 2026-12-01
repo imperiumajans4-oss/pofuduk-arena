@@ -189,7 +189,7 @@ class Room {
     this.jellies = []; this.jellyT = 1.5; this.jid = 1; this.survive = 0;
     this.bubbles = []; this.feast = null; this.feastT = null; this.feastAt = null;
     for (let i = 0, n = this.bubbleWant(); i < n; i++) this.spawnBubble();
-    for (const p of this.players.values()) { p.ko = 0; p.falls = 0; p.score = 0; p.out = false; p.eggCd = 0; p.vb = null; this.respawn(p); }
+    for (const p of this.players.values()) { p.ko = 0; p.falls = 0; p.score = 0; p.out = false; p.revN = 0; p.lost = null; p.eggCd = 0; p.vb = null; this.respawn(p); }
     this.crown = null; this.shrinkSaid = false; this.noRespSaid = false; this.Z = this.R0; this.lifeT = 8; this.giftT = null;
     for (const p of this.players.values()) p.lives = 0;
     this.pus = []; this.puId = 1; this.puT = 2; this.puDirty = true;
@@ -337,7 +337,9 @@ class Room {
     const val = Math.max(0.6, v.len * frac / pts.length);
     for (const q of pts) this.bubbles.push({ id: this.bubbleId++, x: q[0] + rnd(-0.2, 0.2), z: q[1] + rnd(-0.2, 0.2), big: false, pel: true, fe: true, v: val, own: v.id, ot: 0, life: 25 });
   }
-  kill(v) { Object.assign(v, { alive: false, fallT: 0, vy: 0, y: -80, vx: 0, vz: 0, lastHit: null, segs: [], boost: false, buf: {} }); v.falls++; this.markOut(v); }
+  kill(v) { if (this.mode === 'island') v.lost = { len: v.len || 0, at: Date.now() }; Object.assign(v, { alive: false, fallT: 0, vy: 0, y: -80, vx: 0, vz: 0, lastHit: null, segs: [], boost: false, buf: {} }); v.falls++; this.markOut(v); this.died(v); }
+  // ölen gerçek oyuncuya: reklamla geri dönebilir mi?
+  died(p) { if (p.bot || !p.ws || p.ws.readyState !== 1 || !p.lost) return; try { p.ws.send(JSON.stringify({ t: 'died', ln: p.lost.len, out: !!p.out, can: this.revive(p, true) })); } catch {} }
   crash(v, by, events) {
     const wasKing = this.crown === v.id;
     by.ko++; const n = this.award(by, wasKing ? PTS.crownKo : PTS.ko);
@@ -367,6 +369,21 @@ class Room {
     if (this.phase !== 'play') return 0;
     if (!this.endless && this.t <= FINAL_TIME) n *= 2;
     p.score += n; return n;
+  }
+  // Reklam izleyip yeniden doğma: öldüğün andaki trenin boyuyla geri gelirsin.
+  // Sınır: süreli turlarda tur başına 1 kez; süresiz odada 4 dakikada 1 kez. Elendiysen son 45 saniyede olmaz.
+  revive(p, dry) {
+    if (this.mode !== 'island' || this.phase !== 'play' || !p.lost || Date.now() - p.lost.at > 20000) return false;
+    const endless = this.endless || this.kind === 'endless' || this.kind === 'online';
+    if (endless ? Date.now() - (p.revAt || 0) < 240000 : (p.revN || 0) >= 1) return false;
+    if (p.out && (endless || this.t < 45)) return false;
+    if (dry) return true;
+    const len = p.lost.len; p.lost = null; p.revN = (p.revN || 0) + 1; p.revAt = Date.now();
+    if (p.out) { p.out = false; p.outAt = 0; }
+    this.respawn(p);
+    if (len > p.len) { p.len = len; p.m = lenMass(len); this.slSegs(p); }
+    p.spawnT = Math.max(p.spawnT, 3); this.fullB = true;
+    return true;
   }
   respawn(p) {
     // boş (ve sağlam taşlı) bir yer bul
@@ -649,7 +666,7 @@ class Room {
       }
       if (fell) {
         p.alive = false; p.fallT = 0; p.vy = 1.5; p.falls++;
-        if (mode === 'island') { this.burst(p, 0.5); p.segs = []; }
+        if (mode === 'island') { p.lost = { len: p.len || 0, at: Date.now() }; this.burst(p, 0.5); p.segs = []; }
         const killer = p.lastHit != null ? this.players.get(p.lastHit) : null;
         let n = 0; const wasKing = this.crown === p.id && mode === 'island';
         if (killer && killer !== p && playing) {
@@ -657,9 +674,9 @@ class Room {
           n = this.award(killer, mode === 'island' ? (wasKing ? PTS.crownKo : PTS.ko) : PTS.koMini);
         }
         if (mode === 'jelly' && playing) p.out = true;   // Jöle Yağmuru: düşen elenir
-        if (mode === 'island') { p.buf = {}; this.markOut(p); }
+        if (mode === 'island') { p.buf = {}; this.markOut(p); this.died(p); }
         if (E.holder === p.id) { E.holder = null; E.x = 0; E.z = 0; E.vx = E.vz = 0; events.push({ k: 'ereset' }); }
-        events.push({ k: 'ko', who: p.id, by: killer ? killer.id : null, n, king: wasKing, out: !!p.out });
+        events.push({ k: 'ko', who: p.id, by: killer ? killer.id : null, n, king: wasKing, out: !!p.out, ln: p.lost ? p.lost.len : 0 });
       }
     }
 
@@ -1235,13 +1252,13 @@ const server = http.createServer((req, res) => {
     for (const r of rooms.values()) { const k = r.arena ? 'arena' : r.kind; c[k] = (c[k] || 0) + r.humans(); pl[k] = (pl[k] || 0) + r.players.size; }
     pl.race = race.playerCount(); pl.war = c.war; c.pl = pl;
     c.total = c.arena + c.timed + c.endless + c.online + (c.team || 0) + c.mini + c.war + c.race;
-    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify(c));
   }
   if (url === '/config') {
     // Google girişi (Firebase) ayarları: FIREBASE_CONFIG ortam değişkeni ya da aşağıdaki sabit. Bu bilgiler gizli değildir.
     let fb = FIREBASE_WEB; try { if (process.env.FIREBASE_CONFIG) fb = JSON.parse(process.env.FIREBASE_CONFIG); } catch {}
-    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
+    res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store', 'Access-Control-Allow-Origin': '*' });
     return res.end(JSON.stringify({ firebase: fb && fb.apiKey ? fb : null }));
   }
   if (url === '/promo' && req.method === 'POST') {
@@ -1428,7 +1445,8 @@ wss.on('connection', ws => {
       me.in.x = clamp(+m.x || 0, -1, 1); me.in.z = clamp(+m.z || 0, -1, 1);
       if (m.p) me.in.pof = true;
       me.in.b = !!m.b;
-    } else if (m.t === 'emo' && me && room) room.emote(me, +m.i);
+    } else if (m.t === 'rev' && me && room) { ws.send(JSON.stringify({ t: 'rev', ok: room.revive(me) })); }
+    else if (m.t === 'emo' && me && room) room.emote(me, +m.i);
     else if (m.t === 'ping') ws.send(JSON.stringify({ t: 'pong', c: m.c }));
   });
   ws.on('close', () => {

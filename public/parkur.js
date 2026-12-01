@@ -5,7 +5,7 @@
    Burada o koordinatlar virajlı yola yerleştirilip çizilir.
    ===================================================================== */
 import * as THREE from 'three';
-import { makePof } from '/pofchar.js';
+import { makePof } from './pofchar.js';
 
 const $ = s => document.querySelector(s);
 const PI = Math.PI, TAU = PI * 2, clamp = (v, a, b) => v < a ? a : v > b ? b : v, lerp = (a, b, k) => a + (b - a) * k;
@@ -295,7 +295,7 @@ setInterval(sendInput, 50);
 let ws = null;
 function connect(){
   const proto = location.protocol === 'https:' ? 'wss://' : 'ws://';
-  ws = new WebSocket(proto + location.host + '/ws');
+  ws = new WebSocket(POF_WS);
   ws.onopen = () => ws.send(JSON.stringify({ t: 'join', game: 'race', name: pofGet('name', '') || 'Pof', color: pofGet('color', '#ff6b8b'), hat: pofGet('hat', 'none'), eyes: pofGet('eyes', 'round'), skin: pofGet('skin', 'fur'), char: pofGet('char', 'pof') }));
   ws.onmessage = e => onMsg(JSON.parse(e.data));
   ws.onclose = () => { flash(t('lost'), '', 99999); setTimeout(goMenu, 2500); };
