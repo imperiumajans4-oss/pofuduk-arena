@@ -226,3 +226,7 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 ## 2026-12-01: Pati Sandığı
 - Her maç sonunda sandık: 1. olursan Altın, ilk 3'te Gümüş, diğerlerinde Tahta (en fazla 4 birikir).
 - Ana menüde sağ üstte "🎁 N sandık" düğmesi; dokununca sandık sallanır, açılır: yıldız ya da sahip olmadığın yeni kostüm (şapka, yüz, renk, kaplama). Kostüm çıkınca "Hemen giy".
+
+## 2026-12-01: Vuruş hissi ve ilk maçlar
+- Birini düşürünce ekranda büyük "KO!" (seride "KO ×3" + Üçleme/Durdurulamaz yazısı ve puan), ekran kenarı renkli parlar, seri arttıkça ses incelir, telefon titrer.
+- İlk 3 maçta alt tarafta sırayla kısa ipuçları: nasıl yön verilir, Turbo, yem yeme, yetenek düğmesi, rakibin önünü kesme.
