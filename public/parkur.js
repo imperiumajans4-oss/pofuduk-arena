@@ -38,8 +38,7 @@ $('#leg').innerHTML = [['🚧', 'lHurdle'], ['🕳️', 'lGap'], ['🌀', 'lSwee
 /* ---------------- sahne ---------------- */
 const canvas = $('#gl');
 const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, powerPreference: 'high-performance' });
-renderer.setPixelRatio(Math.min(devicePixelRatio, touch ? 1.75 : 2));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled = true; renderer.shadowMap.type = touch ? THREE.PCFShadowMap : THREE.PCFSoftShadowMap;
 renderer.outputColorSpace = THREE.SRGBColorSpace; renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.02;
 const scene = new THREE.Scene();
 const camera = new THREE.PerspectiveCamera(58, 1, 0.1, 400);
@@ -63,7 +62,24 @@ Object.assign(sun.shadow.camera, { left: -22, right: 22, top: 22, bottom: -22, n
 const water = new THREE.Mesh(new THREE.PlaneGeometry(900, 900), new THREE.MeshStandardMaterial({ color: '#3a6d8f', roughness: .35, metalness: .1 }));
 water.rotation.x = -PI / 2; water.position.y = -14; scene.add(water);
 function resize(){ const w = innerWidth, h = innerHeight; renderer.setSize(w, h, false); camera.aspect = w / h; camera.fov = w < h ? 68 : 56; camera.updateProjectionMatrix(); }
-addEventListener('resize', resize); resize();
+addEventListener('resize', resize);
+// OTOMATİK KALİTE: oyun akıcı değilse (saniyede ~40 kareden az) önce çözünürlük, sonra gölgeler düşer.
+// Ayarlardaki grafik kalitesi seçildiyse (Düşük/Orta/Yüksek) ona uyulur.
+const QL = { lvl: -1, n: 0, t: 0, warm: 0 }, gfxOpt = OPT.gfx == null ? 'auto' : OPT.gfx;
+function setQ(l){
+  QL.lvl = l; QL.n = QL.t = 0; QL.warm = 0;
+  renderer.setPixelRatio(Math.min(devicePixelRatio, [1, 1.25, 2][l]));
+  sun.castShadow = l >= 1; const ms = l >= 2 && !touch ? 2048 : 1024;
+  if (sun.shadow.mapSize.x !== ms){ sun.shadow.mapSize.set(ms, ms); if (sun.shadow.map){ sun.shadow.map.dispose(); sun.shadow.map = null; } }
+  resize();
+}
+setQ(gfxOpt === 'auto' ? (touch ? 1 : 2) : clamp(+gfxOpt || 0, 0, 2));
+function watchQ(raw){
+  if (gfxOpt !== 'auto' || document.hidden || raw > .5 || QL.lvl <= 0) return;
+  if ((QL.warm += raw) < 2) return;           // ilk saniyeler ölçülmez (yükleme)
+  QL.n++; QL.t += raw;
+  if (QL.t >= 2.5){ const fps = QL.n / QL.t; QL.n = QL.t = 0; if (fps < 40) setQ(QL.lvl - 1); }
+}
 
 /* ---------------- parkur ---------------- */
 let T = null, trackG = null, obsM = new Map(), beltTex = [], C = null;
@@ -250,7 +266,10 @@ function goMenu(){ try { if (ws) { ws.onclose = null; ws.close(); } } catch {} l
 
 /* ---------------- kontroller ---------------- */
 const inp = { x: 0, z: 0, j: false }, keys = new Set();
-addEventListener('keydown', e => { audio(); keys.add(e.code); if (e.code === 'Space') e.preventDefault(); });
+// Zıplama her basışta sayılır ve hemen gönderilir: kısa dokunuşlar ve ekran takılsa bile zıplama kaybolmaz
+let jumpN = 0;
+function jumpPress(){ jumpN = (jumpN + 1) % 1000; sendInput(true); }
+addEventListener('keydown', e => { audio(); if (e.code === 'Space'){ e.preventDefault(); if (!e.repeat) jumpPress(); } keys.add(e.code); });
 addEventListener('keyup', e => keys.delete(e.code));
 let stickId = null, sx = 0, sy = 0, tx = 0, ty = 0;
 $('#stick').addEventListener('pointerdown', e => { audio(); stickId = e.pointerId; sx = tx = e.clientX; sy = ty = e.clientY; const k = $('#knob'); k.style.display = 'block'; k.style.left = sx + 'px'; k.style.top = sy + 'px'; $('#stick').setPointerCapture(e.pointerId); });
@@ -258,7 +277,7 @@ $('#stick').addEventListener('pointermove', e => { if (e.pointerId !== stickId) 
 const stickEnd = e => { if (e.pointerId !== stickId) return; stickId = null; $('#knob').style.display = 'none'; $('#knob i').style.transform = ''; };
 $('#stick').addEventListener('pointerup', stickEnd); $('#stick').addEventListener('pointercancel', stickEnd);
 let jumpHeld = false;
-$('#jump').addEventListener('pointerdown', e => { e.preventDefault(); audio(); jumpHeld = true; $('#jump').classList.add('on'); });
+$('#jump').addEventListener('pointerdown', e => { e.preventDefault(); audio(); jumpHeld = true; $('#jump').classList.add('on'); jumpPress(); });
 const jEnd = () => { jumpHeld = false; $('#jump').classList.remove('on'); };
 $('#jump').addEventListener('pointerup', jEnd); $('#jump').addEventListener('pointercancel', jEnd); $('#jump').addEventListener('pointerleave', jEnd);
 function readInput(){
@@ -269,7 +288,8 @@ function readInput(){
   inp.x = x; inp.z = z; inp.j = jumpHeld || keys.has('Space');
 }
 let lastSent = '';
-setInterval(() => { readInput(); if (!ws || ws.readyState !== 1) return; const m = JSON.stringify({ t: 'in', x: +inp.x.toFixed(2), z: +inp.z.toFixed(2), j: inp.j ? 1 : 0 }); if (m !== lastSent || Math.random() < .1){ ws.send(m); lastSent = m; } }, 50);
+function sendInput(force){ readInput(); if (!ws || ws.readyState !== 1) return; const m = JSON.stringify({ t: 'in', x: +inp.x.toFixed(2), z: +inp.z.toFixed(2), j: inp.j ? 1 : 0, jn: jumpN }); if (force || m !== lastSent || Math.random() < .1){ ws.send(m); lastSent = m; } }
+setInterval(sendInput, 50);
 
 /* ---------------- ağ ---------------- */
 let ws = null;
@@ -346,7 +366,7 @@ function sampleAt(rt){
 }
 function loop(now){
   requestAnimationFrame(loop);
-  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  const raw = (now - prev) / 1000, dt = Math.min(.05, raw); prev = now; watchQ(raw);
   if (!T){ renderer.render(scene, camera); return; }
   const ck = phase === 'play' ? clockK + (now - clockAt) / 1000 : clockK;
   // engel animasyonları

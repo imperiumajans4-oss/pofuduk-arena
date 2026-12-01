@@ -209,3 +209,10 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - **Hep açık odalar:** sunucu açılınca Arena, Süreli, Süresiz ve Online için birer `keep` oda kurulur. Kimse yokken `IDLE_BOTS` (10) botla yarı hızda adım atar, gerçek oyuncu gelince normal doldurmaya döner, boşalınca silinmez.
 - **Oyuncu sayısı:** `/stats` artık `pl` ile odadaki toplam oyuncuyu (bot dahil) de verir. Oyun seçme kartlarında "👥 N oyuncu · M gerçek" (Ada modları, Pof Parkur, Pati Savaşı). Oyun içinde oda çipinde "👥 30 · 1 gerçek".
 - Not: Render Free sunucusu 15 dk kimse girmezse uyur; uyurken odalar da durur. Gerçekten 7/24 açık oda ücretli plan ister.
+
+## 2026-12-01: Kasma ve Parkur takılma düzeltmesi
+- Sunucu: kimsenin olmadığı hep açık odalar artık boşuna çalışmıyor (botlar bekliyor, biri girince oyun devam ediyor). Boştaki sunucu işlemcisi ~%7'den ~%0'a indi. Render Free'nin küçük işlemcisinde bu, oyunun kasmasının ana sebebiydi.
+- Parkur: çitin dibine dayanıp zıplayınca oyuncu geri itiliyor ve hiç geçemiyordu. Artık yükselirken itilmez, geçer.
+- Parkur: zıplama her basışta sayılıyor ve hemen gönderiliyor (0,2 sn hafıza, kenarda kısa tolerans). Kısa dokunuşlar ve ekran takıldığında zıplama kaybolmuyor.
+- Parkur: otomatik grafik kalitesi (akıcı değilse çözünürlük ve gölge düşer). Telefonda daha hafif gölge.
+- Parkur botları çitin dibinde takılmıyor.

@@ -1419,7 +1419,7 @@ setInterval(() => {
   if (acc > 0.25) acc = 0.25;
   while (acc >= TICK) {
     const t0 = process.hrtime.bigint();
-    for (const r of rooms.values()) { if (r.keep && r.humans() === 0) { if ((r.idleK = (r.idleK || 0) + 1) % 2) continue; r.step(TICK * 2); } else r.step(TICK); } war.stepAll(); race.stepAll(); acc -= TICK;
+    for (const r of rooms.values()) { if (r.keep && r.humans() === 0) continue; r.step(TICK); } war.stepAll(); race.stepAll(); acc -= TICK;
     if (PROF) { PROF.n++; PROF.ms += Number(process.hrtime.bigint() - t0) / 1e6; if (PROF.n === 300) { console.log('tick ms avg', (PROF.ms / PROF.n).toFixed(2)); PROF.n = 0; PROF.ms = 0; } }
   }
 }, 1000 * TICK / 2);
