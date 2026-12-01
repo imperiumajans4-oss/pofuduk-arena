@@ -154,7 +154,11 @@ class RaceRoom {
     // ters bant
     if (p.gr) for (const b of T.belts) if (p.s > b[0] && p.s < b[1]) p.s += b[2] * dt;
     // zıplama (tuşa her basışta bir kez)
-    if (moving && I.j && !p.jb && p.gr && p.stun <= 0) { p.vy = JUMP; p.gr = false; ev.push({ k: 'jmp', id: p.id }); }
+    // basış hafızası (0.2 sn) ve kenardan düşerken kısa tolerans: gecikmeli bağlantıda da zıplama tutar
+    if (p.gr) p.coy = 0.12; else if (p.coy > 0) p.coy -= dt;
+    if (I.j && !p.jb) p.jq = Math.max(p.jq || 0, 0.2);
+    if (moving && p.jq > 0 && (p.gr || p.coy > 0) && p.vy <= 0.5 && p.stun <= 0) { p.vy = JUMP; p.gr = false; p.coy = 0; p.jq = 0; ev.push({ k: 'jmp', id: p.id }); }
+    if (p.jq > 0) p.jq -= dt;
     p.jb = !!I.j;
     const s0 = p.s;
     p.s += p.vs * dt; p.u += p.vu * dt;
@@ -163,7 +167,15 @@ class RaceRoom {
     for (const o of T.obs) {
       if (Math.abs(o.s - p.s) > 7) continue;
       if (o.k === 'hurdle') {
-        if (p.y < o.h && Math.abs(p.s - o.s) < 0.25 + PR) { p.s = o.s + (s0 < o.s ? -1 : 1) * (0.25 + PR); p.vs = (s0 < o.s ? -1 : 1) * 3; p.stun = 0.25; if (Math.random() < .5) ev.push({ k: 'bonk', id: p.id }); }
+        if (p.y < o.h && Math.abs(p.s - o.s) < 0.25 + PR) {
+          const dir = s0 < o.s ? -1 : 1;
+          p.s = o.s + dir * (0.25 + PR);
+          // Çitin dibinde durup zıplayan oyuncu yükselirken geri itilmez (eskiden burada takılıp kalıyordu).
+          // Sadece hızla çarpınca hafifçe sekip kısa sersemler; yavaşça dayanınca sadece durur.
+          if (p.vy > 0) { if (p.vs * -dir > 0) p.vs = Math.max(p.vs * -dir, SPEED * 0.8) * -dir; }
+          else if (Math.abs(p.vs) > 3) { p.vs = dir * 1.5; p.stun = 0.15; if (Math.random() < .5) ev.push({ k: 'bonk', id: p.id }); }
+          else p.vs = 0;
+        }
       } else if (o.k === 'block') {
         const inS = Math.abs(p.s - o.s) < o.ws / 2 + PR * 0.7, inU = Math.abs(p.u - o.u) < o.wu / 2 + PR * 0.7;
         if (inS && inU && p.y < o.h - 0.25) {
@@ -212,7 +224,7 @@ class RaceRoom {
     for (const g of T.gaps) { const d = g[0] - p.s; if (d > 0.2 && d < 1.3) I.j = Math.random() < p.skill + 0.12; }
     for (const o of T.obs) {
       const d = o.s - p.s; if (d < -1 || d > 6) continue;
-      if (o.k === 'hurdle' && d > 1.1 && d < 2.8) I.j = Math.random() < p.skill + 0.08;
+      if (o.k === 'hurdle' && d > 0.5 && d < 2.8 && (d > 1.1 || p.vs < 3)) I.j = Math.random() < p.skill + 0.08;
       if (o.k === 'bump' && Math.abs(o.u - tu) < 1.8 && d < 4) tu = o.u + (tu > o.u ? 2.2 : -2.2);
       if (o.k === 'push' && d < 3.5 && d > -0.5) { const u0 = obsPos(o, this.clock + 0.3).u; if (Math.abs(u0 - tu) < 2.6) tu = u0 > 0 ? u0 - 3.2 : u0 + 3.2; }
       if (o.k === 'sweep' && d > 0 && d < 2.2) { const a = obsPos(o, this.clock + 0.25).a, rel = Math.abs(Math.atan2(Math.sin(a - Math.atan2(p.u, -d)), Math.cos(a - Math.atan2(p.u, -d)))); if (rel < 0.6) I.j = Math.random() < p.skill; }
@@ -247,7 +259,7 @@ function attach(ws, m) {
   room.addPlayer(me); room.balanceBots();
   return {
     onMessage(q) {
-      if (q.t === 'in') { me.in.x = clamp(+q.x || 0, -1, 1); me.in.z = clamp(+q.z || 0, -1, 1); me.in.j = !!q.j; }
+      if (q.t === 'in') { me.in.x = clamp(+q.x || 0, -1, 1); me.in.z = clamp(+q.z || 0, -1, 1); me.in.j = !!q.j; if (q.jn != null && q.jn !== me.jn) { if (me.jn != null) me.jq = 0.2; me.jn = q.jn; } }
       else if (q.t === 'ping') ws.send(JSON.stringify({ t: 'pong', c: q.c }));
     },
     onClose() { room.removePlayer(me.id); if (room.humans() === 0) rooms.delete(room.code); else room.balanceBots(); },
