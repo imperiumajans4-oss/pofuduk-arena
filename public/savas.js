@@ -2,8 +2,8 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
-import { flatten, buildRig, rigUniforms, rigMaterial, setPose } from '/rig.js';
-import { makePof, COLORS } from '/pofchar.js';
+import { flatten, buildRig, rigUniforms, rigMaterial, setPose } from './rig.js';
+import { makePof, COLORS } from './pofchar.js';
 
 const $ = s => document.querySelector(s);
 const TR = window.Terrain, WW = TR.W, WH = TR.H;
@@ -524,7 +524,7 @@ const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
 const MODELS = {};
 let modelsReady = false;
 const ANIMALS = SPECIES.filter(s => s.id !== 'pof');
-const modelsP = Promise.all(ANIMALS.map(s => new Promise(res => loader.load('/models/' + s.id + '.glb', g => {
+const modelsP = Promise.all(ANIMALS.map(s => new Promise(res => loader.load('./models/' + s.id + '.glb', g => {
   const root = flatten(g.scene), rig = buildRig(root, s.id);
   root.traverse(o => { if (o.isMesh){ o.frustumCulled = false; if (o.material) o.material.side = THREE.FrontSide; } });
   const box = new THREE.Box3().setFromObject(root), size = box.getSize(new THREE.Vector3()), c = box.getCenter(new THREE.Vector3());
@@ -919,7 +919,7 @@ async function start(opts){
   if (!modelsReady){ $('#loading').textContent = t('loadingm'); $('#loading').classList.remove('hidden'); await modelsP; }
   $('#loading').textContent = t('connecting'); $('#loading').classList.remove('hidden');
   const slow = setTimeout(() => { $('#loading').textContent = t('waking'); }, 3500);
-  ws = new WebSocket((location.protocol === 'https:' ? 'wss://' : 'ws://') + location.host + '/ws');
+  ws = new WebSocket(POF_WS);
   ws.onopen = () => ws.send(JSON.stringify({ t: 'join', game: 'war', name: me.name, sp: me.sp, lk: myLook(), lo: loadout, ...opts }));
   ws.onmessage = ev => { let m; try { m = JSON.parse(ev.data); } catch { return; } onMsg(m, slow); };
   ws.onclose = () => { clearTimeout(slow); $('#loading').classList.add('hidden'); $('#play').disabled = $('#create').disabled = false; if (inGame) $('#conn').classList.remove('hidden'); else showErr('lost'); inGame = false; setMusic(false); };

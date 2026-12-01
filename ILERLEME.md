@@ -246,3 +246,15 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - Adanın çok altında dalgalı, güneşi yansıtan uzak deniz ve sisli kaya adacıklar.
 - Ekran kenarlarında hafif karartma (sinematik odak, karakterler öne çıkar).
 - Turun başında "X artık taçlı" haberleri art arda yığılmıyor (8 sn'de en fazla bir).
+
+## 2026-12-01 · Para kazanma altyapısı
+- Reklam katmanı sağlayıcıdan bağımsız (Ads): CrazyGames sitesinde CrazyGames SDK v3, telefonda PofNative (AdMob), kendi sitemizde deneme reklamı.
+- Ödüllü reklam yerleri: tur sonu 2x yıldız, mağazada ücretsiz yıldız, YENİ: ölünce "reklam izle, geri dön".
+  - Elendiysen oyuna geri dönersin; uzun treninle düştüysen trenin geri gelir.
+  - Sınır: süreli turlarda tur başına 1 kez, elendiysen son 45 sn'de yok; süresiz odada 4 dakikada 1.
+- Tur arası reklam: tur bitip menüye dönerken (sadece portal/uygulamada, reklamsız paket alınmadıysa).
+- Portalda gerçek parayla satış, promosyon kodu, Google girişi ve WhatsApp linki gizli (CrazyGames kuralı).
+- Davet linkleri CrazyGames'te onların davet linkiyle çalışır.
+- Tüm dosya yolları göreli yapıldı; oyun başka bir sitede açılınca Render sunucusuna bağlanır (public/quit.js → POF_SRV).
+- `bash tools/portal-build.sh` → dist/pofuduk-arena-web.zip (CrazyGames'e yüklenecek dosya).
+- Menü sadeleşti: mini oyunlar, Pati Savaşı ve 100 kişilik oda gizli (kodları duruyor).
