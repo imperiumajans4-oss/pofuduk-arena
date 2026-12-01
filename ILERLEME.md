@@ -216,3 +216,9 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - Parkur: zıplama her basışta sayılıyor ve hemen gönderiliyor (0,2 sn hafıza, kenarda kısa tolerans). Kısa dokunuşlar ve ekran takıldığında zıplama kaybolmuyor.
 - Parkur: otomatik grafik kalitesi (akıcı değilse çözünürlük ve gölge düşer). Telefonda daha hafif gölge.
 - Parkur botları çitin dibinde takılmıyor.
+
+## 2026-12-01: Karakter yetenekleri (Ada Kapışması)
+- Her karakterin kendi yeteneği var (E tuşu ya da mor düğme): Pof 🛡️ Kalkan (6 sn bir çarpmayı affeder), Robo 🧲 Mıknatıs (8 sn), Dino 🔥 Hücum (4 sn hız), Hayalet 👻 (2,5 sn trenlerin içinden geçer), Mantar 💨 Atılma (ileri fırlar).
+- Düğmede bekleme halkası ve kalan saniye. İlk kullanımda ne yaptığı ekranda yazar. Dolapta karakterin yeteneği görünür.
+- Botlar da tehlikede ya da av peşindeyken yetenek kullanır.
+- Hep açık oda boşken donuyordu; ilk gerçek oyuncu girince artık taze tur başlar (sisin ortasına düşmezsin).

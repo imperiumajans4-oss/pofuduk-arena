@@ -398,7 +398,12 @@ body:has(#hud:not(.hidden)) .sbtn,body:has(.sheetwrap:not(.hidden)) .sbtn,body:h
 .turbobtn.off .core{filter:grayscale(.8) brightness(.85)}
 .turbobtn .lbl{position:absolute;bottom:-17px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:800;color:#fff;white-space:nowrap;text-shadow:0 1px 2px rgba(0,0,0,.6)}
 @media (min-width:760px){ .turbobtn{right:max(150px,calc(var(--safe-r) + 140px))} }
-.isl .pofbtn{display:none}
+.isl .pofbtn{right:max(30px,calc(var(--safe-r) + 24px));bottom:calc(158px + var(--safe-b));width:80px;height:80px}
+.isl .pofbtn .core{width:64px;height:64px;font-size:30px;background:linear-gradient(180deg,#c4a8ff,#7b5cff);box-shadow:0 5px 0 #4b33b8,0 10px 20px rgba(0,0,0,.3)}
+.isl .pofbtn.press .core{box-shadow:0 2px 0 #4b33b8}
+.isl .pofbtn .cdn{position:absolute;inset:0;display:grid;place-items:center;font:800 22px var(--display);color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.6);pointer-events:none}
+@media (min-width:760px){ .isl .pofbtn{bottom:calc(176px + var(--safe-b));width:88px;height:88px} .isl .pofbtn .core{width:70px;height:70px} }
+.abline{margin-top:8px;display:flex;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--s2,rgba(0,0,0,.05));font-size:13px;font-weight:700;line-height:1.3}.abline b{font-size:20px}
 .isl .turbobtn{right:max(20px,calc(var(--safe-r) + 14px));bottom:calc(26px + var(--safe-b));width:104px;height:104px}
 .isl .turbobtn .core{width:84px;height:84px;font-size:34px}
 @media (min-width:760px){ .isl .turbobtn{width:118px;height:118px} .isl .turbobtn .core{width:96px;height:96px} }
@@ -748,7 +753,7 @@ html.mt .srow.col .seg{background:var(--bg)}
 <div class="sheetwrap hidden" id="closet"><div class="sheet">
   <div class="shead"><button class="bk" data-close aria-label="Geri"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-i="goBack">Geri</span></button><h2 data-i="closet">Dolap</h2></div>
   <div class="field"><label for="nm" data-i="name">Adın</label><input id="nm" class="name" maxlength="14" autocomplete="off" spellcheck="false"></div>
-  <div><span class="rowlabel" data-i="char">Karakter</span><div class="chars" id="chars"></div></div>
+  <div><span class="rowlabel" data-i="char">Karakter</span><div class="chars" id="chars"></div><div class="abline" id="abline"></div></div>
   <div><span class="rowlabel" data-i="color">Renk</span><div class="swatches" id="colors"></div></div>
   <div><span class="rowlabel" data-i="hat">Şapka</span><div class="picks" id="hats"></div></div>
   <div><span class="rowlabel" data-i="eyes">Yüz</span><div class="picks" id="eyes"></div></div>
@@ -893,7 +898,7 @@ html.mt .srow.col .seg{background:var(--bg)}
   </button>
   <button class="pofbtn off" id="pof" aria-label="Pof!">
     <svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="46" fill="none" stroke="rgba(255,255,255,.25)" stroke-width="7"/><circle id="ring" cx="50" cy="50" r="46" fill="none" stroke="#ffe066" stroke-width="7" stroke-linecap="round" stroke-dasharray="289" stroke-dashoffset="289"/></svg>
-    <span class="core">Pof!</span><span class="lbl" id="poflbl"></span>
+    <span class="core" id="pofcore">Pof!</span><span class="cdn" id="pofcdn"></span><span class="lbl" id="poflbl"></span>
   </button>
 </div>
 <div class="center hidden" id="center"><div class="big" id="cbig"></div><div class="sm" id="csm"></div><div class="cstat hidden" id="cstat"></div></div>
@@ -927,7 +932,7 @@ const T = {
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', toMenu:'Ana menü ({n})', toMenuS:'Maç bitti. Sıradaki oyunu ana menüden seç.', rcT:'Yeniden bağlanıyor', rcP:'Bağlantı bir an koptu. Seni aynı odaya geri götürüyoruz, birkaç saniye sürebilir.', rcBack:'Tekrar bağlandın 👍', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
-    pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Pati Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
+    ab_pof:'Kalkan', ab_robo:'Mıknatıs', ab_dino:'Hücum', ab_ghost:'Hayalet', ab_shroom:'Atılma', abs_pof:'6 sn boyunca bir çarpmayı affeder', abs_robo:'8 sn boyunca yemleri uzaktan çeker', abs_dino:'4 sn çok hızlı koşarsın, boyun kısalmaz', abs_ghost:'2,5 sn trenlerin içinden geçersin', abs_shroom:'Bir anda ileri fırlarsın, önünü kes!', abT:'Yetenek: {a} (E tuşu ya da 🟣 düğme)', pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Pati Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
     games:'Oyun seç', pickgame:'Oyun seç', pickhint:'Seçince yeni tur hemen başlar', close:'Kapat', mixN:'Karışık', mixR:'Her tur farklı bir oyun', nexts:'Sıradaki oyun: {m}', minigame:'Mini oyun', mode:'{m}',
     pu_speed:'Enerji içeceği!', pus_speed:'8 saniye çok hızlısın', pu_shield:'Kalkan!', pus_shield:'15 saniye içinde bir çarpmadan kurtulursun', pu_double:'2 kat yem!', pus_double:'15 saniye her yem iki kat', pu_magnet:'Mıknatıs!', pus_magnet:'12 saniye yakındaki yemler sana gelir',
     shieldSaved:'Kalkan seni kurtardı!', shieldSub:'Kalkan bitti, dikkat et', shieldF:'{a} kalkanla kurtuldu 🛡️', noresp:'Yeniden doğma kapandı!', norespSub:'Artık ölen elenir. Sona kalan kazanır!', alive:'Hayatta: {n}', spect:'İzliyorsun',
@@ -947,7 +952,7 @@ const T = {
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', toMenu:'Main menu ({n})', toMenuS:'Match over. Pick your next game from the main menu.', rcT:'Reconnecting', rcP:'The connection dropped for a moment. Taking you back to the same room, this may take a few seconds.', rcBack:'Reconnected 👍', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
-    pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Paw Brawl', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
+    ab_pof:'Shield', ab_robo:'Magnet', ab_dino:'Charge', ab_ghost:'Ghost', ab_shroom:'Dash', abs_pof:'Forgives one crash for 6 s', abs_robo:'Pulls food from afar for 8 s', abs_dino:'Run very fast for 4 s, no length cost', abs_ghost:'Pass through trains for 2.5 s', abs_shroom:'Burst forward, cut them off!', abT:'Ability: {a} (E key or the 🟣 button)', pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Paw Brawl', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
     games:'Pick game', pickgame:'Pick a game', pickhint:'A new round starts right away', close:'Close', mixN:'Mixed', mixR:'A different game every round', nexts:'Next game: {m}', minigame:'Mini game', mode:'{m}',
     pu_speed:'Energy drink!', pus_speed:'Super fast for 8 seconds', pu_shield:'Shield!', pus_shield:'Survive one crash within 15 seconds', pu_double:'Double food!', pus_double:'Every bite counts twice for 15 seconds', pu_magnet:'Magnet!', pus_magnet:'Nearby food comes to you for 12 seconds',
     shieldSaved:'Your shield saved you!', shieldSub:'Shield used up, be careful', shieldF:'{a} was saved by a shield 🛡️', noresp:'No more respawns!', norespSub:'If you die now you are out. Last one standing wins!', alive:'Alive: {n}', spect:'Spectating',
@@ -1185,6 +1190,9 @@ function nearestHead(x, z, far = 1.6){ let b = null, bd = far; for (const [id, p
    Yerde süzülen parlak bir küre + üstünde simgesi. Alınca süresi kadar etkili.
    ============================================================= */
 const PU_KEYS = ['speed', 'shield', 'double', 'magnet', 'life', 'gift', 'gold'];
+// Karakter yetenekleri (sunucudaki ABIL ile aynı bekleme süreleri)
+const ABIL = { pof: { ic: '🛡️', cd: 16, col: '#bfefff' }, robo: { ic: '🧲', cd: 16, col: '#ff8a8a' }, dino: { ic: '🔥', cd: 15, col: '#ffb347' }, ghost: { ic: '👻', cd: 18, col: '#e8e4ff' }, shroom: { ic: '💨', cd: 9, col: '#9ef0b0' } };
+const abilSeen = {};
 const PU_BIT = { speed: 1, shield: 2, double: 4, magnet: 8 }, PU_DUR = { speed: 25, shield: 25, double: 25, magnet: 25 };
 const PU_IC = { speed: '🥤', shield: '🛡️', double: '✖2', magnet: '🧲', life: '❤️', gift: '🎁', gold: '⭐' }, PU_COL = { gold: '#ffc53d', gift: '#e8b04a', speed: '#ffb13d', shield: '#4cc3ff', double: '#ff6b9a', magnet: '#9b7bff', life: '#ff4d6d' };
 const bufStart = {};
@@ -1736,6 +1744,7 @@ function buildPickers(){
   $('#hats').innerHTML = HATS.map(h => `<button class="pk${lc('h', h)}" data-h="${h}" aria-label="${h}" aria-pressed="${h === me.hat}"><svg viewBox="0 0 32 32">${HAT_SVG[h]}</svg>${lk('h', h)}</button>`).join('');
   $('#eyes').innerHTML = EYES.map(e => `<button class="pk${lc('e', e)}" data-e="${e}" aria-label="${e}" aria-pressed="${e === me.eyes}"><svg viewBox="0 0 32 32">${EYE_SVG[e]}</svg>${lk('e', e)}</button>`).join('');
   $('#chars').innerHTML = CHARS.map(e => `<button class="pk${lc('k', e)}" data-k="${e}" aria-label="${t('ch_' + e)}" aria-pressed="${e === me.char}"><svg viewBox="0 0 32 32">${CHAR_SVG[e]}</svg><em>${t('ch_' + e)}</em>${lk('k', e)}</button>`).join('');
+  { const ac = ABIL[me.char] ? me.char : 'pof'; $('#abline').innerHTML = `<b>${ABIL[ac].ic}</b><span>${t('abT', { a: t('ab_' + ac) })}<br><small>${t('abs_' + ac)}</small></span>`; }
   $('#skins').innerHTML = SKINS.map(e => `<button class="pk${lc('s', e)}" data-s="${e}" aria-label="${e}" aria-pressed="${e === me.skin}"><svg viewBox="0 0 32 32">${SKIN_SVG[e]}</svg>${lk('s', e)}</button>`).join('');
   $('#rides').innerHTML = RIDES.map(e => `<button class="pk${lc('r', e)}" data-r="${e}" aria-label="${e}" aria-pressed="${e === me.ride}"><svg viewBox="0 0 32 32">${RIDE_SVG[e]}</svg>${lk('r', e)}</button>`).join('');
   showStars();
@@ -2320,6 +2329,13 @@ function onEvent(e){
     spawnRing(e.x, e.z, 2.4, PU_COL[e.ty] || '#fff', .5, .15); spawnPuffs(e.x, e.z, 12, PU_COL[e.ty] || '#fff', 5, .8);
     if (e.id === myId){ sfx.level(); flash((PU_IC[e.ty] === '✖2' ? '2× ' : PU_IC[e.ty] + ' ') + t('pu_' + e.ty), t('pus_' + e.ty)); if (e.ty === 'life') myLife = 1; }
   }
+  else if (e.k === 'abil' && p){
+    const A = ABIL[e.a] || ABIL.pof;
+    spawnRing(e.x, e.z, 3.2, A.col, .5, .2); spawnPuffs(e.x, e.z, e.a === 'shroom' ? 14 : 10, A.col, e.a === 'shroom' ? 7 : 4, .8);
+    if (e.a === 'shroom') for (let i = 1; i <= 4; i++) spawnPuffs(e.x + Math.cos(e.h) * i * .9, e.z + Math.sin(e.h) * i * .9, 3, '#e9fff0', 2, .6);
+    if (e.id === myId){ sfx.zap(); shake = Math.max(shake, .18); vib(25); if (!abilSeen[e.a]){ abilSeen[e.a] = 1; flash(A.ic + ' ' + t('ab_' + e.a), t('abs_' + e.a)); } }
+    else { const mine = players.get(myId); if (mine && Math.hypot(mine.x - e.x, mine.z - e.z) < 9) sfx.zap(); }
+  }
   else if (e.k === 'shield' && p){
     spawnRing(e.x, e.z, 3, PU_COL.shield, .55, .2); spawnPuffs(e.x, e.z, 16, '#bfefff', 6, 1);
     if (e.id === myId){ sfx.pop(); shake = Math.max(shake, .35); flash('🛡️ ' + t('shieldSaved'), t('shieldSub')); } else feed(t('shieldF', { a: p.info.name }));
@@ -2442,6 +2458,7 @@ window.addEventListener('keydown', e => {
   const k = e.key.toLowerCase();
   if (k === ' '){ e.preventDefault(); if (!e.repeat){ if (mode === 'island') setTurbo(true); else pressPof(); } return; }
   if (k === 'z' || k === 'shift'){ e.preventDefault(); if (!e.repeat) setTurbo(true); return; }
+  if ((k === 'e' || k === 'q') && mode === 'island'){ if (!e.repeat) pressPof(); return; }
   if (k >= '1' && k <= '6'){ if (!e.repeat) sendEmo(+k - 1); return; }
   keys.add(k); keyVec(); if (!hintGone){ hintGone = true; $('#stickhint').style.opacity = 0; }
 });
@@ -2863,8 +2880,18 @@ function updateHud(){
     const charge = clamp((mine.m - 1) / (M_MAX - 1), 0, 1), ok = mine.m >= POF_MIN && mine.cd <= 0 && mine.st > 0;
     $('#ring').style.strokeDashoffset = 289 * (1 - charge);
     pofBtn.classList.toggle('off', !ok);
-    $('#poflbl').textContent = mine.m >= POF_MIN ? t('pofready') : t('pofneed');
     const isl = mode === 'island';
+    if (isl){
+      const ac = ABIL[mine.info && mine.info.char] ? mine.info.char : 'pof', A = ABIL[ac], left = mine.cd || 0;
+      $('#ring').style.strokeDashoffset = 289 * clamp(left / A.cd, 0, 1);
+      pofBtn.classList.toggle('off', left > 0 || mine.st !== 1);
+      if ($('#pofcore').textContent !== A.ic) $('#pofcore').textContent = A.ic;
+      $('#pofcdn').textContent = left > 0 ? Math.ceil(left) : '';
+      $('#poflbl').textContent = t('ab_' + ac);
+    } else {
+      if ($('#pofcore').textContent !== 'Pof!'){ $('#pofcore').textContent = 'Pof!'; $('#pofcdn').textContent = ''; }
+      $('#poflbl').textContent = mine.m >= POF_MIN ? t('pofready') : t('pofneed');
+    }
     turboBtn.classList.toggle('hidden', !isl); $('#hud').classList.toggle('isl', isl);
     if (isl){ $('#tring').style.strokeDashoffset = 283 * (1 - clamp(mine.en ?? 1, 0, 1)); turboBtn.classList.toggle('off', (mine.en ?? 1) < .05 || mine.st === 0); }
     if (mine.st > 0){ eatenMe = false; if (life.shown || !life.start){ life.start = performance.now(); life.max = 0; life.ko = 0; life.shown = false; $('#cstat').classList.add('hidden'); } life.max = Math.max(life.max, mine.len || 0); }
