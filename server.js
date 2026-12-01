@@ -48,7 +48,9 @@ const ISL = { R: 56, R_TOP: 105, R_MIN: 10, GAS0: +process.env.ISL_GAS0 || 150, 
 const MINI = ['paint', 'egg', 'jelly', 'balloon'];
 // Arena (ana oyun): 3 dk. 0:45'te sis başlar, 1:40'ta durur; son 80 sn yeniden doğma yok (2026-11-30 ibrahim: daha erken kapansın).
 const ARENA = { TIME: +process.env.AR_TIME || 180, GAS0: +process.env.AR_GAS0 || 45, NORESP: +process.env.AR_NORESP || 100 };
-const KINDS = ['arena', 'timed', 'endless', 'online'];
+const KINDS = ['arena', 'timed', 'endless', 'online', 'team'];
+// Takım Kapışması: 4 dk, iki takım (0 kırmızı, 1 mavi), takım arkadaşının treni öldürmez, toplam puan kazanır
+const TEAM = { TIME: +process.env.TEAM_TIME || 240 };
 // Arena çeşitliliği: her maç farklı harita (kaya dizilimi), farklı ada görünümü ve maç ortasında 3 sürpriz olay
 const AR_LAYOUTS = ['open', 'rocks', 'ring', 'cross', 'rocks', 'ring'];
 const AR_EVENTS = ['meteor', 'golden', 'frenzy', 'giant'];
@@ -138,11 +140,12 @@ class Room {
   constructor(code, isPublic, kind = 'mini', pool = MINI) {
     // Arena: 3 dakikalık süreli dev ada (ana oyun). Kurallar 'timed' ile aynı, süreler kısa; kupa kazandırır.
     this.arena = kind === 'arena'; if (this.arena) kind = 'timed';
-    this.cfg = this.arena ? ARENA : { TIME: ISL.TIME, GAS0: ISL.GAS0, NORESP: ISL.NORESPAWN };
+    this.team = kind === 'team';
+    this.cfg = this.arena ? ARENA : this.team ? { TIME: TEAM.TIME, GAS0: 1e9, NORESP: 1e9 } : { TIME: ISL.TIME, GAS0: ISL.GAS0, NORESP: ISL.NORESPAWN };
     // kind: 'timed' / 'endless' (büyük ada) ya da 'mini' (mini oyunlar; pool = sırayla dönen oyunlar)
     this.code = code; this.isPublic = isPublic; this.kind = kind; this.pool = pool;
     // online = Süresiz dev ada, gerçek oyuncular öncelikli (botlar 🤖 işaretli)
-    this.big = kind === 'timed' || kind === 'endless' || kind === 'online'; this.endless = kind === 'endless' || kind === 'online';
+    this.big = kind === 'timed' || kind === 'endless' || kind === 'online' || kind === 'team'; this.endless = kind === 'endless' || kind === 'online';
     this.players = new Map();
     this.bubbles = []; this.bubbleId = 1;
     this.tick = 0; this.ev = [];
@@ -151,6 +154,14 @@ class Room {
     this.startRound();
   }
   humans() { let n = 0; for (const p of this.players.values()) if (!p.bot) n++; return n; }
+  // takım seçimi: özel odada (arkadaşlarla) bütün gerçek oyuncular aynı takımda; açık odada az olan takıma
+  pickTeam(p) {
+    if (!p.bot && !this.isPublic) return 0;
+    const c = [0, 0], h = [0, 0]; for (const q of this.players.values()) { if (q.tm == null) continue; c[q.tm]++; if (!q.bot) h[q.tm]++; }
+    if (!p.bot) return h[0] !== h[1] ? (h[0] < h[1] ? 0 : 1) : (c[0] <= c[1] ? 0 : 1);
+    return c[0] <= c[1] ? 0 : 1;
+  }
+  teamScores() { const t = [0, 0]; for (const q of this.players.values()) if (q.tm != null) t[q.tm] += q.score || 0; return t; }
   computeNext() {
     if (this.big) return 'island';
     if (this.pick !== 'mix') return this.pick;
@@ -275,7 +286,7 @@ class Room {
       const ra = radiusOf(a.m) * 0.55;
       let hit = null;
       for (const b of list) {
-        if (b === a || !b.alive || b.spawnT > 0 || !b.segs.length) continue;
+        if (b === a || !b.alive || b.spawnT > 0 || !b.segs.length || (this.team && a.tm === b.tm)) continue;
         const lim = ra + b.sr * 0.72, bb = b.bb;
         if (a.x < bb[0] - lim || a.x > bb[1] + lim || a.z < bb[2] - lim || a.z > bb[3] + lim) continue;
         const skip = 1 + Math.ceil(((b.boost ? SL.BOOST : SL.SPEED) * LAG) / segGap(b.m));
@@ -384,6 +395,7 @@ class Room {
   addPlayer(p) {
     // hep açık oda boşken donmuştu: ilk gerçek oyuncu gelince taze bir tur başlar (sisin ortasına düşmesin)
     if (this.keep && !p.bot && this.humans() === 0 && this.phase === 'play') this.startRound();
+    if (this.team) p.tm = this.pickTeam(p);
     this.players.set(p.id, p); this.fullB = true; p.vb = null;
     if (this.noRespawn()) { this.respawn(p); Object.assign(p, { out: true, outAt: 0, alive: false, fallT: 0, vy: 0, y: -80, segs: [] }); }
     else if (this.phase === 'play' && this.mode === 'jelly') { p.out = true; p.alive = false; p.fallT = 0; p.vy = 0; p.y = -80; p.x = p.z = p.vx = p.vz = 0; p.m = M_START; p.cd = 0; p.spawnT = 0; }
@@ -419,7 +431,7 @@ class Room {
   }
 
   sendRoster() {
-    const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, skin: p.skin, ride: p.ride, char: p.char, bot: p.bot }));
+    const list = [...this.players.values()].map(p => ({ id: p.id, name: p.name, color: p.color, hat: p.hat, eyes: p.eyes, skin: p.skin, ride: p.ride, char: p.char, bot: p.bot, tm: p.tm }));
     this.broadcast({ t: 'roster', list, host: this.host, kind: this.kind });
   }
   broadcast(msg) {
@@ -889,7 +901,7 @@ class Room {
     // baloncuklar: her mesajda tam liste yerine sadece eklenen/silinenler (ağ yükü ~%70 azalır);
     // tam liste 2 saniyede bir ve yeni biri katıldığında gider
     const row = x => x.pel ? [x.id, r2(x.x), r2(x.z), 2, x.own, Math.round(x.v * 10)] : [x.id, r2(x.x), r2(x.z), x.big ? 1 : 0];
-    const msg = { t: 's', tk: this.tick, ph: this.phase, mo: this.mode, tm: this.endless ? -1 : r2(this.t), R: r2(this.R), R0: r2(this.R0), Z: this.big && this.kind === 'timed' && this.Z < this.R0 ? r2(this.Z) : undefined, cr: this.crown, p, ev: events.length ? events : undefined };
+    const msg = { t: 's', tk: this.tick, ph: this.phase, mo: this.mode, tm: this.endless ? -1 : r2(this.t), R: r2(this.R), R0: r2(this.R0), Z: this.big && this.kind === 'timed' && this.Z < this.R0 ? r2(this.Z) : undefined, cr: this.crown, ts: this.team ? this.teamScores() : undefined, p, ev: events.length ? events : undefined };
     if (this.big && (this.puDirty || this.tick % 30 === 0)) { msg.pu = this.pus.map(q => [q.id, r2(q.x), r2(q.z), PU_ALL.indexOf(q.ty)]); this.puDirty = false; }
     if (this.big) return this.sendNear(msg, row);
     const ids = new Set();
@@ -943,10 +955,12 @@ class Room {
     const surv = p => this.kind === 'timed' ? (p.out ? p.outAt || 0 : 1e9) : 0;
     const res = [...this.players.values()]
       .sort((a, b) => surv(b) - surv(a) || b.score - a.score || b.ko - a.ko || a.falls - b.falls)
-      .map((p, i) => ({ id: p.id, name: p.name, ko: p.ko, falls: p.falls, score: p.score, stars: [5, 3, 2][i] || 1 }));
+      .map((p, i) => ({ id: p.id, name: p.name, ko: p.ko, falls: p.falls, score: p.score, stars: [5, 3, 2][i] || 1, tm: p.tm }));
+    let tw, ts;
+    if (this.team) { ts = this.teamScores(); tw = ts[0] === ts[1] ? -1 : ts[0] > ts[1] ? 0 : 1; for (const r of res) r.stars = r.tm === tw ? 4 + (r.stars > 1 ? 1 : 0) : tw === -1 ? 2 : 1; }
     this.nextMode = this.computeNext();
     this.jellies = [];
-    this.broadcast({ t: 'end', res, next: BREAK_TIME, mode: this.mode, nm: this.nextMode });
+    this.broadcast({ t: 'end', res, next: BREAK_TIME, mode: this.mode, nm: this.nextMode, tw, ts });
     if (this.arena) {
       // Kupa: sıraya göre. İlk 500 kupada kaybedilmez. Kupalar imzalı bilette (sunucu sırrı ile) tutulur, oyuncu elle değiştiremez.
       const n = res.length;
@@ -982,7 +996,7 @@ function slBot(room, p) {
   const R = room.R, obs = [], rh = radiusOf(p.m);
   let target = null, tv = -1e9, threat = null, prey = null;
   for (const o of room.players.values()) {
-    if (o === p || !o.alive) continue;
+    if (o === p || !o.alive || (room.team && o.tm === p.tm)) continue;
     const dh = Math.hypot(o.x - p.x, o.z - p.z);
     if (dh > 9) continue;
     for (const sg of o.segs) obs.push([sg[0], sg[1], o.sr + rh * 0.7 + 0.25]);
@@ -1002,7 +1016,7 @@ function slBot(room, p) {
   else if (!threat && p.len > 24) {
     // kendinden kısa birinin önünü kesmeye çalış
     for (const o of room.players.values()) {
-      if (o === p || !o.alive || o.len > p.len) continue;
+      if (o === p || !o.alive || o.len > p.len || (room.team && o.tm === p.tm)) continue;
       const d = Math.hypot(o.x - p.x, o.z - p.z);
       if (d < 5 && Math.random() < 0.5) { target = [o.x + Math.cos(o.h) * 3, o.z + Math.sin(o.h) * 3]; p.hunt = d < 3.5; break; }
     }
@@ -1133,7 +1147,7 @@ function findPublicRoom(kind, pool) {
 }
 
 // 2026-11-30 ibrahim: Ada odaları hep açık dursun, giren direkt katılsın (boşken botlar oynar)
-for (const k of ['arena', 'timed', 'endless', 'online']) { const r = findPublicRoom(k, []); r.keep = true; }
+for (const k of ['arena', 'timed', 'endless', 'online', 'team']) { const r = findPublicRoom(k, []); r.keep = true; }
 setTimeout(() => { for (const r of rooms.values()) if (r.keep) r.balanceBots(); }, 50);
 
 /* ------------------------------------------------------------------ */
@@ -1220,7 +1234,7 @@ const server = http.createServer((req, res) => {
     const pl = {};
     for (const r of rooms.values()) { const k = r.arena ? 'arena' : r.kind; c[k] = (c[k] || 0) + r.humans(); pl[k] = (pl[k] || 0) + r.players.size; }
     pl.race = race.playerCount(); pl.war = c.war; c.pl = pl;
-    c.total = c.arena + c.timed + c.endless + c.online + c.mini + c.war + c.race;
+    c.total = c.arena + c.timed + c.endless + c.online + (c.team || 0) + c.mini + c.war + c.race;
     res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
     return res.end(JSON.stringify(c));
   }

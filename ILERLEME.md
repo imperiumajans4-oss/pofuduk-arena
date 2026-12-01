@@ -233,3 +233,9 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 
 ## 2026-12-01: Günlük giriş ödülü
 - Her gün ilk açılışta 7 günlük seri kartı: 10⭐, 15⭐, Tahta sandık, 25⭐, Gümüş sandık, 40⭐, Altın sandık. Bir gün kaçarsa baştan başlar.
+
+## 2026-12-01: Takım Kapışması
+- Yeni mod (oyun seç → Ada Kapışması → Takım Kapışması): 4 dk, 🔴 Kırmızı vs 🔵 Mavi. Takım arkadaşının treni öldürmez; toplam puanı yüksek takım kazanır.
+- Arkadaşlarla (parti/özel oda) girince bütün gerçek oyuncular aynı takımda, botlar karşı takımı doldurur. Açık odada az olan takıma girilir.
+- Trenler takım renginde, isimlerde 🔴/🔵, üstte canlı takım skoru çubuğu, maç sonunda kazanan takım kartı. Kazanan takım daha çok yıldız alır.
+- Hep açık odalara eklendi; oyuncu sayısı seçme ekranında görünür.
