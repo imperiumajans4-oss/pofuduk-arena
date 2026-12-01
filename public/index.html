@@ -57,6 +57,22 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-o
 .pk svg{width:30px;height:30px}
 .cta{display:flex;flex-direction:column;gap:8px}
 #endhome{margin-top:12px;width:100%}
+.chestb{border:0;font:inherit;cursor:pointer;animation:chp 1.6s ease-in-out infinite}
+@keyframes chp{0%,100%{transform:scale(1)}50%{transform:scale(1.08)}}
+.chestov{position:fixed;inset:0;z-index:80;display:grid;place-items:center;padding:16px;background:rgba(10,8,20,.72);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)}
+.chestbox{width:min(340px,100%);text-align:center;color:#fff}
+.chk{font:800 13px var(--display);letter-spacing:.12em;text-transform:uppercase;opacity:.85}
+.chem{font-size:120px;line-height:1.1;margin:14px 0 6px;cursor:pointer;filter:drop-shadow(0 12px 30px rgba(0,0,0,.5));transition:transform .15s}
+.chem.shake{animation:chs .45s ease-in-out infinite}
+@keyframes chs{0%,100%{transform:rotate(0) scale(1)}25%{transform:rotate(-9deg) scale(1.05)}75%{transform:rotate(9deg) scale(1.05)}}
+.chem.pop{animation:chpop .35s ease-out forwards}
+@keyframes chpop{0%{transform:scale(1)}60%{transform:scale(1.5);opacity:.6}100%{transform:scale(.2);opacity:0}}
+.chrw{margin:4px auto 8px;padding:18px 14px;border-radius:22px;background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.06));box-shadow:0 0 0 1px rgba(255,255,255,.18) inset,0 0 60px var(--rc,#ffd76a);animation:chin .4s cubic-bezier(.2,1.4,.4,1)}
+@keyframes chin{0%{transform:scale(.3);opacity:0}100%{transform:none;opacity:1}}
+.chrw .ri{font-size:64px;line-height:1}.chrw b{display:block;margin-top:8px;font:800 22px var(--display)}.chrw small{display:block;margin-top:4px;font-weight:700;opacity:.8}
+.chrw .sw{display:inline-block;width:56px;height:56px;border-radius:50%;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
+.chhint{font-weight:700;opacity:.85;min-height:20px}
+.chbtns{display:flex;gap:8px;margin-top:10px}.chbtns .btn{flex:1}
 .btn{font:800 20px var(--display);padding:12px 16px;border-radius:18px;background:linear-gradient(180deg,var(--accent-2),var(--accent));color:#fff;
   box-shadow:0 5px 0 #c23a5b,0 10px 20px rgba(255,93,115,.35);transition:transform .08s}
 .btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c23a5b}
@@ -727,6 +743,7 @@ html.mt .srow.col .seg{background:var(--bg)}
     <div class="topr">
       <button class="stars trp" id="trTop" aria-label="Kupa">🏆 0</button>
       <div class="stars" id="starsTop">⭐ 0</div>
+      <button class="stars chestb hidden" id="chestTop" aria-label="Pati Sandığı"></button>
     </div>
   </div>
   <h1 class="logo" id="logo">Pofuduk<small data-i="tag">Şiş · it · patlat</small></h1>
@@ -906,6 +923,7 @@ html.mt .srow.col .seg{background:var(--bg)}
 <div id="intro" class="hidden"><div class="introcard"><div class="ic" id="iic"></div><div class="kick" id="ikick"></div><h2 id="iname"></h2><p id="irule"></p><div class="ileg hidden" id="ileg"></div><div class="cd" id="icd"></div></div></div>
 <div id="conn" class="hidden"><div class="endcard"><h2 data-i="lost">Bağlantı koptu</h2><p data-i="lostp">İnternet bağlantını kontrol et ve tekrar dene.</p><button class="btn" id="retry" data-i="back">Ana ekrana dön</button></div></div>
 <div class="toast" id="toast"></div>
+<div class="chestov hidden" id="chestov"><div class="chestbox"><div class="chk" id="chk"></div><div class="chem" id="chem">🎁</div><div class="chrw hidden" id="chrw"></div><p class="chhint" id="chhint"></p><div class="chbtns"><button class="btn hidden" id="chwear"></button><button class="btn" id="chok"></button></div></div></div>
 <div class="pinv hidden" id="pinv" role="alert"><span class="pie">👫</span><span class="pit"><b id="pinvt"></b><small id="pinvs"></small></span><button class="pib" id="pinvok" data-i="pJoin">Katıl</button><button class="pix" id="pinvno" aria-label="Kapat">✕</button></div>
 <div class="carrow hidden" id="carrow" aria-hidden="true"><b></b><i></i><span>👑</span></div>
 <div class="loading hidden" id="loading"></div>
@@ -932,7 +950,7 @@ const T = {
     shrinking:'Ada küçülüyor!', fell:'Düştün!', back3:'{n} sn sonra geri dönüyorsun', ko:'{a}, {b} adlı oyuncuyu düşürdü', selfko:'{b} düştü',
     roundover:'Tur bitti!', you:'Sen', yourank:'Sıran: {r}. · {k} puan', nextin:'Yeni tur {n} sn sonra', toMenu:'Ana menü ({n})', toMenuS:'Maç bitti. Sıradaki oyunu ana menüden seç.', rcT:'Yeniden bağlanıyor', rcP:'Bağlantı bir an koptu. Seni aynı odaya geri götürüyoruz, birkaç saniye sürebilir.', rcBack:'Tekrar bağlandın 👍', lost:'Bağlantı koptu', lostp:'İnternet bağlantını kontrol et ve tekrar dene.',
     back:'Ana ekrana dön', noroom:'Bu kodla bir oda yok', full:'Oda dolu', connecting:'Sunucuya bağlanılıyor…', waking:'Sunucu uyanıyor, bu ilk girişte 1 dakika kadar sürebilir…',
-    ab_pof:'Kalkan', ab_robo:'Mıknatıs', ab_dino:'Hücum', ab_ghost:'Hayalet', ab_shroom:'Atılma', abs_pof:'6 sn boyunca bir çarpmayı affeder', abs_robo:'8 sn boyunca yemleri uzaktan çeker', abs_dino:'4 sn çok hızlı koşarsın, boyun kısalmaz', abs_ghost:'2,5 sn trenlerin içinden geçersin', abs_shroom:'Bir anda ileri fırlarsın, önünü kes!', abT:'Yetenek: {a} (E tuşu ya da 🟣 düğme)', pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Pati Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
+    ab_pof:'Kalkan', ab_robo:'Mıknatıs', ab_dino:'Hücum', ab_ghost:'Hayalet', ab_shroom:'Atılma', abs_pof:'6 sn boyunca bir çarpmayı affeder', abs_robo:'8 sn boyunca yemleri uzaktan çeker', abs_dino:'4 sn çok hızlı koşarsın, boyun kısalmaz', abs_ghost:'2,5 sn trenlerin içinden geçersin', abs_shroom:'Bir anda ileri fırlarsın, önünü kes!', abT:'Yetenek: {a} (E tuşu ya da 🟣 düğme)', chChip:'sandık', chT0:'Tahta Pati Sandığı', chT1:'Gümüş Pati Sandığı', chT2:'Altın Pati Sandığı', chTap:'Açmak için sandığa dokun', chStars:'yıldız', earnTot:'Toplam {t} ⭐', chFace:'Yeni yüz', chColor:'Yeni renk', chNew:'Dolabına eklendi', chWear:'Hemen giy', chWorn:'Giydin! 👕', chOk:'Harika!', chNext:'Sıradaki sandık', chMore:'{n} sandık daha var', chGot:'{a} kazandın! Ana menüde aç', pofready:'hazır', pofneed:'baloncuk ye', tip:'Baloncuk ye, büyü, en çok puanı topla!', pts:'puan', final:'SON 20 SANİYE!', finalSub:'Puanlar 2 kat!', st2:'Parlak oldun!', st3:'Dikenli oldun!', st4:'DEV oldun!', stSub:'Pof! seni bir aşama küçültür', kingko:'{a} TAÇLIYI düşürdü! +300', newking:'{a} artık taçlı 👑', youking:'Taç sende!', youkingSub:'Herkes seni kovalıyor, düşme!', earn:'+{n} ⭐ kazandın · Toplam {t} ⭐', unlocked:'Açıldı!', need:'{n} ⭐ gerekiyor. Tur oynayarak yıldız kazan!', kinghint:'Taçlıyı düşür: +300', war:'Pati Savaşı', new:'YENİ', ready:'Hazır!', go:'Başla!', newround:'Yeni tur!', ko_s:'düşürme',
     games:'Oyun seç', pickgame:'Oyun seç', pickhint:'Seçince yeni tur hemen başlar', close:'Kapat', mixN:'Karışık', mixR:'Her tur farklı bir oyun', nexts:'Sıradaki oyun: {m}', minigame:'Mini oyun', mode:'{m}',
     pu_speed:'Enerji içeceği!', pus_speed:'8 saniye çok hızlısın', pu_shield:'Kalkan!', pus_shield:'15 saniye içinde bir çarpmadan kurtulursun', pu_double:'2 kat yem!', pus_double:'15 saniye her yem iki kat', pu_magnet:'Mıknatıs!', pus_magnet:'12 saniye yakındaki yemler sana gelir',
     shieldSaved:'Kalkan seni kurtardı!', shieldSub:'Kalkan bitti, dikkat et', shieldF:'{a} kalkanla kurtuldu 🛡️', noresp:'Yeniden doğma kapandı!', norespSub:'Artık ölen elenir. Sona kalan kazanır!', alive:'Hayatta: {n}', spect:'İzliyorsun',
@@ -952,7 +970,7 @@ const T = {
     shrinking:'Shrinking!', fell:'You fell!', back3:'Back in {n} s', ko:'{a} knocked out {b}', selfko:'{b} fell off',
     roundover:'Round over!', you:'You', yourank:'Your rank: #{r} · {k} points', nextin:'Next round in {n} s', toMenu:'Main menu ({n})', toMenuS:'Match over. Pick your next game from the main menu.', rcT:'Reconnecting', rcP:'The connection dropped for a moment. Taking you back to the same room, this may take a few seconds.', rcBack:'Reconnected 👍', lost:'Connection lost', lostp:'Check your internet connection and try again.',
     back:'Back to menu', noroom:'No room with this code', full:'Room is full', connecting:'Connecting to server…', waking:'Server is waking up, the first visit can take about a minute…',
-    ab_pof:'Shield', ab_robo:'Magnet', ab_dino:'Charge', ab_ghost:'Ghost', ab_shroom:'Dash', abs_pof:'Forgives one crash for 6 s', abs_robo:'Pulls food from afar for 8 s', abs_dino:'Run very fast for 4 s, no length cost', abs_ghost:'Pass through trains for 2.5 s', abs_shroom:'Burst forward, cut them off!', abT:'Ability: {a} (E key or the 🟣 button)', pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Paw Brawl', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
+    ab_pof:'Shield', ab_robo:'Magnet', ab_dino:'Charge', ab_ghost:'Ghost', ab_shroom:'Dash', abs_pof:'Forgives one crash for 6 s', abs_robo:'Pulls food from afar for 8 s', abs_dino:'Run very fast for 4 s, no length cost', abs_ghost:'Pass through trains for 2.5 s', abs_shroom:'Burst forward, cut them off!', abT:'Ability: {a} (E key or the 🟣 button)', chChip:'chests', chT0:'Wooden Paw Chest', chT1:'Silver Paw Chest', chT2:'Golden Paw Chest', chTap:'Tap the chest to open', chStars:'stars', earnTot:'Total {t} ⭐', chFace:'New face', chColor:'New color', chNew:'Added to your closet', chWear:'Wear it now', chWorn:'Looking good! 👕', chOk:'Awesome!', chNext:'Next chest', chMore:'{n} more chests', chGot:'You won a {a}! Open it in the main menu', pofready:'ready', pofneed:'eat bubbles', tip:'Eat bubbles, grow, score the most points!', pts:'pts', final:'FINAL 20 SECONDS!', finalSub:'Double points!', st2:'You glow!', st3:'You got spikes!', st4:'You are GIANT!', stSub:'Pof! shrinks you one stage', kingko:'{a} knocked out the KING! +300', newking:'{a} has the crown 👑', youking:'You have the crown!', youkingSub:'Everyone is chasing you, stay on!', earn:'+{n} ⭐ earned · Total {t} ⭐', unlocked:'Unlocked!', need:'Needs {n} ⭐. Play rounds to earn stars!', kinghint:'Knock out the king: +300', war:'Paw Brawl', new:'NEW', ready:'Ready!', go:'Go!', newround:'New round!', ko_s:'KOs',
     games:'Pick game', pickgame:'Pick a game', pickhint:'A new round starts right away', close:'Close', mixN:'Mixed', mixR:'A different game every round', nexts:'Next game: {m}', minigame:'Mini game', mode:'{m}',
     pu_speed:'Energy drink!', pus_speed:'Super fast for 8 seconds', pu_shield:'Shield!', pus_shield:'Survive one crash within 15 seconds', pu_double:'Double food!', pus_double:'Every bite counts twice for 15 seconds', pu_magnet:'Magnet!', pus_magnet:'Nearby food comes to you for 12 seconds',
     shieldSaved:'Your shield saved you!', shieldSub:'Shield used up, be careful', shieldF:'{a} was saved by a shield 🛡️', noresp:'No more respawns!', norespSub:'If you die now you are out. Last one standing wins!', alive:'Alive: {n}', spect:'Spectating',
@@ -2813,6 +2831,48 @@ $('#adx2').onclick = () => { clearInterval(showEnd._i); $('#endhome').textConten
   Ads.rewarded(ok => { if (!ok) return; stars += lastEarn; store.set('stars', stars); showStars(); toast('+' + lastEarn + ' ⭐'); sfx.crown(); lastEarn = 0; $('#adx2').classList.add('hidden'); });
 };
 
+/* ---------- PATİ SANDIĞI: her maçtan bir sandık; açınca yıldız ya da yeni kostüm ---------- */
+// t: 0 tahta, 1 gümüş, 2 altın. En fazla 4 sandık birikir.
+let chests = store.get('chests', []);
+const CH_T = [{ ic: '📦', col: '#c08a55', item: .25, st: [3, 6], cap: 10 }, { ic: '🎁', col: '#b8c2d6', item: .45, st: [8, 14], cap: 20 }, { ic: '👑', col: '#ffc53d', item: .8, st: [18, 30], cap: 99 }];
+const CH_KIND = { h: 'hat', e: 'eyes', c: 'color', s: 'skin' };
+function giveChest(ty){ if (chests.length >= 4) return false; chests.push(ty); store.set('chests', chests); showChests(); return true; }
+function showChests(){ const b = $('#chestTop'); if (!b) return; b.classList.toggle('hidden', !chests.length); b.textContent = '🎁 ' + chests.length + ' ' + t('chChip'); }
+function rollChest(ty){
+  const T_ = CH_T[ty], pool = [];
+  for (const k of Object.keys(CH_KIND)) for (const [v, c] of Object.entries(PRICE[k])) if (c > 0 && c <= T_.cap && !owned.has(k + ':' + v)) pool.push([k, v, c]);
+  if (pool.length && Math.random() < T_.item){
+    pool.sort((a, b) => b[2] - a[2]); const top = pool.slice(0, Math.max(3, Math.ceil(pool.length * (ty === 2 ? .4 : 1)))); const r = top[(Math.random() * top.length) | 0];
+    owned.add(r[0] + ':' + r[1]); store.set('owned', [...owned]); return { item: r };
+  }
+  const n = T_.st[0] + ((Math.random() * (T_.st[1] - T_.st[0] + 1)) | 0); stars += n; store.set('stars', stars); showStars(); return { st: n };
+}
+function openChestUI(){
+  if (!chests.length) return;
+  audio(); const ty = Math.max(...chests), T_ = CH_T[ty];
+  chests.splice(chests.indexOf(ty), 1); store.set('chests', chests); showChests();
+  const res = rollChest(ty);
+  $('#chk').textContent = t('chT' + ty); $('#chem').textContent = T_.ic; $('#chem').className = 'chem shake';
+  $('#chrw').classList.add('hidden'); $('#chwear').classList.add('hidden'); $('#chok').classList.add('hidden'); $('#chhint').textContent = t('chTap');
+  $('#chestov').classList.remove('hidden'); sfx.tick && sfx.tick();
+  let opened = false;
+  const reveal = () => {
+    if (opened) return; opened = true; $('#chem').className = 'chem pop'; sfx.pop(); vib([20, 30, 40]);
+    setTimeout(() => {
+      $('#chem').textContent = ''; const R = $('#chrw'); R.style.setProperty('--rc', T_.col);
+      if (res.st) R.innerHTML = `<span class="ri">⭐</span><b>+${res.st} ${esc(t('chStars'))}</b><small>${esc(t('earnTot', { t: stars }))}</small>`;
+      else { const [k, v] = res.item; R.innerHTML = (k === 'c' ? `<span class="sw" style="background:${v}"></span>` : `<span class="ri">${RW_IC[k] || '🎁'}</span>`) + `<b>${esc(t({ h: 'rwHat', s: 'rwSkin', e: 'chFace', c: 'chColor' }[k]))}</b><small>${esc(t('chNew'))}</small>`; $('#chwear').classList.remove('hidden'); }
+      R.classList.remove('hidden'); $('#chok').classList.remove('hidden'); $('#chhint').textContent = chests.length ? t('chMore', { n: chests.length }) : '';
+      $('#chok').textContent = chests.length ? t('chNext') : t('chOk'); sfx.level();
+    }, 330);
+  };
+  $('#chem').onclick = reveal; setTimeout(reveal, 1600);
+  $('#chwear').textContent = t('chWear');
+  $('#chwear').onclick = () => { const [k, v] = res.item; me[CH_KIND[k]] = v; store.set(CH_KIND[k], v); $('#chestov').classList.add('hidden'); try { buildPickers(); rebuildPreview(); } catch {} toast(t('chWorn')); };
+  $('#chok').onclick = () => { $('#chestov').classList.add('hidden'); if (chests.length) setTimeout(openChestUI, 150); };
+}
+$('#chestTop').onclick = openChestUI;
+showChests();
 function showEnd(res, next){
   const top = res.slice(0, 3), order = [1, 0, 2], H = [96, 70, 54], C = ['#ffc53d', '#b8c2d6', '#e09a63'];
   $('#podium').innerHTML = order.map(i => {
@@ -2832,6 +2892,7 @@ function showEnd(res, next){
     questProgress({ rounds: 1, top3: myRank < 3 ? 1 : 0, win: myRank === 0 ? 1 : 0, score: me_.score, ko: me_.ko || 0 });
     $('#earn').innerHTML = esc(t('earn', { n, t: stars })) + ' · ' + esc(t('xpEarn', { n: gx })) + (up ? `<div class="lvup">${esc(up)}</div>` : '');
     if (myRank === 0 || up) sfx.crown();
+    { const ty = myRank === 0 ? 2 : myRank < 3 ? 1 : 0; if (giveChest(ty)) $('#earn').innerHTML += `<div class="lvup">${CH_T[ty].ic} ${esc(t('chGot', { a: t('chT' + ty) }))}</div>`; }
   }
   else { $('#earn').textContent = ''; $('#adx2').classList.add('hidden'); }
   $('#endc').classList.remove('hidden');

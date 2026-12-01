@@ -222,3 +222,7 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - Düğmede bekleme halkası ve kalan saniye. İlk kullanımda ne yaptığı ekranda yazar. Dolapta karakterin yeteneği görünür.
 - Botlar da tehlikede ya da av peşindeyken yetenek kullanır.
 - Hep açık oda boşken donuyordu; ilk gerçek oyuncu girince artık taze tur başlar (sisin ortasına düşmezsin).
+
+## 2026-12-01: Pati Sandığı
+- Her maç sonunda sandık: 1. olursan Altın, ilk 3'te Gümüş, diğerlerinde Tahta (en fazla 4 birikir).
+- Ana menüde sağ üstte "🎁 N sandık" düğmesi; dokununca sandık sallanır, açılır: yıldız ya da sahip olmadığın yeni kostüm (şapka, yüz, renk, kaplama). Kostüm çıkınca "Hemen giy".
