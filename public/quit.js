@@ -41,7 +41,7 @@
     ['pointerdown', 'touchstart', 'mousedown', 'keydown'].forEach(ev => wrap.addEventListener(ev, stop));
     wrap.addEventListener('click', e => { if (e.target === wrap) close(); });
     wrap.querySelector('#pqNo').onclick = close;
-    wrap.querySelector('#pqYes').onclick = () => { const f = onYes; close(); (f || (() => { location.href = '/'; }))(); };
+    wrap.querySelector('#pqYes').onclick = () => { const f = onYes; close(); (f || (() => { location.href = location.pathname.replace(/[^/]*$/, '') + 'index.html'; }))(); };
     addEventListener('keydown', e => { if (e.key === 'Escape' && wrap.classList.contains('on')) { e.stopPropagation(); close(); } }, true);
   }
   function close(){ wrap && wrap.classList.remove('on'); onYes = null; }
