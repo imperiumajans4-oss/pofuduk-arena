@@ -272,3 +272,10 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 
 ## 2026-12-02 · Süreli modu gizlendi
 - ibrahim: Süreli, Arena'nın uzun hali gibiydi. Menüden kalktı (HIDE_GAMES'e 'timed' eklendi, kodu duruyor). Eskiden Süreli seçmiş olanlar otomatik Arena'ya geçer.
+
+## 2026-12-02 · Telefon düzeni
+- Sohbet ve dans düğmeleri ekranın ortasında yüzüp kartların üstüne biniyordu: dikeyde sol üstte, yatayda üst sırada küçük düğmeler.
+- Yatay telefonda menü yeniden dizildi: logo ve isim solda, oyun kartı ve OYNA sağda; kısa ekranlarda Sonraki ödül kartı gizli (Pof Yolu'nda duruyor).
+- Küçük dikey ekranlarda logo alt yazısı gizli, kartlar sıkılaştı.
+- Dolap'ta renk seçiciler ayar düğmesi (aç/kapa) gibi görünüyor ve kilit etiketleri üst üste biniyordu: düzeldi.
+- Dar telefonlarda Arkadaşlar başlığı küçüldü, oyun içi oda çipinde ses düğmesi gizli (Ayarlar'da var).
