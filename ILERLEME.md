@@ -269,3 +269,6 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - Telefonda: sağdaki sıralama tablosu artık ekrandan taşmıyor; oda çipi kısaldı. Menüdeki sohbet/dans düğmeleri ödül kartının üstüne binmiyor.
 - Sekme arka plana geçince ses durur; ok tuşları ve boşluk sayfayı (oyun sitesini) kaydırmaz; zayıf telefonlar düşük grafikle başlar.
 - "Oyundan çık" ve Parkur'dan dönüş artık her sitede doğru sayfaya gider (CrazyGames'te sitenin ana sayfasına atmıyordu).
+
+## 2026-12-02 · Süreli modu gizlendi
+- ibrahim: Süreli, Arena'nın uzun hali gibiydi. Menüden kalktı (HIDE_GAMES'e 'timed' eklendi, kodu duruyor). Eskiden Süreli seçmiş olanlar otomatik Arena'ya geçer.

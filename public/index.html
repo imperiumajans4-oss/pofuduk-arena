@@ -1971,7 +1971,7 @@ const GKICK = { isl: 'm_island', mini: 'minigame', other: 'gOther' };
 // 2026-11-30: ana oyun Ada Kapışması. Mini oyunlar, Pati Savaşı ve Meyve Bahçesi menüden gizli; kodları duruyor.
 // Geri açmak için kategoriyi bu listeye eklemek yeter.
 const SHOW_CATS = ['isl', 'other'];   // 2026-12-01 ibrahim: "fazla oyunları çıkar" → mini oyunlar gizli (kodları duruyor)
-const HIDE_GAMES = ['zen', 'war', 'online'];   // Meyve Bahçesi, Pati Savaşı ve 100 kişilik oda gizli. Geri açmak için listeden sil.
+const HIDE_GAMES = ['zen', 'war', 'online', 'timed'];   // Meyve Bahçesi, Pati Savaşı, 100 kişilik oda ve Süreli (2026-12-02 ibrahim: Arena'ya çok benziyor) gizli. Geri açmak için listeden sil.
 const gOn = k => GAMES[k] && SHOW_CATS.includes(GAMES[k].cat) && !HIDE_GAMES.includes(k);
 // 2026-11-30: Arena ana oyun oldu; eski seçimi bir kez Arena'ya çevir
 if (!store.get('selv2', false)){ store.set('selv2', true); store.set('sel', 'arena'); }
