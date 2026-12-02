@@ -9,6 +9,7 @@ const path = require('path');
 const { WebSocketServer } = require('ws');
 const war = require('./war'), war_ = war;   // Ada Savaşı (ayrı oyun)
 const race = require('./race');   // Pof Parkur (engelli yarış)   // Ada Savaşı (ayrı oyun)
+const analytics = require('./analytics');   // oyuncu analitiği (/ev, /panel)
 
 const PORT = process.env.PORT || 8080;
 const PUBLIC = path.join(__dirname, 'public');
@@ -89,7 +90,23 @@ const MODE_TIME = { island: 90, paint: 60, egg: 75, jelly: 75, balloon: 75 };
 const roundTime = mode => +process.env.ROUND_TIME || MODE_TIME[mode];
 const JELLY_WARN = 1.4, JELLY_R = 1.75, JELLY_PUSH = 3;
 
-const BOT_NAMES = ['Lokum', 'Fıstık', 'Pamuk', 'Boncuk', 'Mochi', 'Bubbles', 'Zıpzıp', 'Puffy', 'Köpük', 'Jelly', 'Nova', 'Kiwi', 'Mango', 'Pixel', 'Tofu', 'Zeytin', 'Biber', 'Comet', 'Luna', 'Ozzy', 'Rüzgar', 'Kaju', 'Yuki', 'Taco'];
+// Bilgisayar oyuncularının isimleri: gerçek oyuncuların takma adlarına benzer (TR + dünya karışık), bazen sayı ya da küçük harfli
+const BOT_NAMES = ['Lokum', 'Fıstık', 'Pamuk', 'Boncuk', 'Mochi', 'Zıpzıp', 'Köpük', 'Nova', 'Kiwi', 'Mango', 'Pixel', 'Tofu', 'Zeytin', 'Biber', 'Comet', 'Luna', 'Ozzy', 'Rüzgar', 'Kaju', 'Yuki', 'Taco',
+  'Efe', 'Kaan', 'Mert', 'Elif', 'Zeynep', 'Deniz', 'Arda', 'Ece', 'Emir', 'Yusuf', 'Defne', 'Berk', 'Asel', 'Ömer', 'Selin', 'Baran', 'Ada', 'Kerem', 'Nehir', 'Alp', 'Duru', 'Can', 'Miray', 'Eymen', 'Ayaz',
+  'Leo', 'Mia', 'Noah', 'Lucas', 'Emma', 'Liam', 'Sofia', 'Mateo', 'Hugo', 'Nina', 'Max', 'Lena', 'Felix', 'Iris', 'Theo', 'Mila', 'Jonas', 'Chloe', 'Ivan', 'Kenji', 'Aiko', 'Rafa', 'Diego', 'Yara', 'Omar', 'Sami', 'Lia',
+  'Shadow', 'Blaze', 'Frosty', 'Ninja', 'Turbo', 'Rocket', 'Ghosty', 'Sparky', 'Storm', 'Viper', 'Zed', 'Ace', 'Kobra', 'Bulut', 'Kartal', 'Şimşek', 'Tilki', 'Panda', 'Kurt', 'Fırtına', 'Kuzgun', 'Pofçu', 'Tüylü', 'Yumak'];
+function botName(used) {
+  if (Math.random() < 0.12) { const n = 'Pof' + (100 + Math.floor(Math.random() * 900)); if (!used.has(n)) return n; }   // yeni oyuncuların varsayılan adı gibi
+  for (let k = 0; k < 12; k++) {
+    let n = pick(BOT_NAMES); const r = Math.random();
+    if (r < 0.22) n += Math.floor(Math.random() * 99 + 1);            // Efe27
+    else if (r < 0.3) n = n.toLocaleLowerCase('tr');                    // luna
+    else if (r < 0.36) n += pick(['_tr', 'XD', 'YT', '_07', 'Pro', '34']);
+    else if (r < 0.4) n = 'x' + n + 'x';
+    n = n.slice(0, 14); if (!used.has(n)) return n;
+  }
+  return 'Pof' + (100 + Math.floor(Math.random() * 900));
+}
 // dev ada: 14 Pof'a kadar 56 birim; daha kalabalıksa alan kişi başına aynı kalacak şekilde büyür (en fazla 66)
 const islandR = n => Math.min(ISL.R_TOP, Math.round(ISL.R * Math.sqrt(Math.max(1, n / ISL.BOT_FILL))));
 const COLORS = ['#ff6b8b', '#ffb347', '#ffe066', '#7bdc8c', '#5ec8f2', '#8d7bff', '#ff8ad8', '#f4f1ea', '#2fd3c0', '#e8395a', '#b5835a', '#3a3a48'];
@@ -438,7 +455,7 @@ class Room {
     if (bots.length < want) {
       for (let i = bots.length; i < want; i++) {
         const used = new Set([...this.players.values()].map(p => p.name));
-        const free0 = BOT_NAMES.filter(n => !used.has(n)); const name = free0.length ? pick(free0) : 'Pof' + (10 + Math.floor(Math.random() * 90));
+        const name = botName(used);
         const usedC = new Set([...this.players.values()].map(p => p.color)), free = COLORS.filter(c => !usedC.has(c));
         this.addPlayer(newPlayer({ name, color: pick(free.length ? free : COLORS), hat: pick(HATS), eyes: pick(EYES), skin: Math.random() < .25 ? pick(SKINS) : 'fur', ride: Math.random() < .2 ? pick(RIDES) : 'none', char: Math.random() < .5 ? 'pof' : pick(CHARS) }, null, true));
       }
@@ -515,6 +532,12 @@ class Room {
     // kalabalıklaştıkça ada yavaşça büyür (kişi başı alan aynı kalsın); arena %80 boyda
     if (this.big) { const want = Math.round(islandR(list.length) * (this.arena ? 0.8 : 1)); if (want > this.R0 && this.R >= this.R0 - 0.01) { this.R0 = Math.min(want, this.R0 + dt * 2.5); this.R = this.R0; if (this.Z >= this.R0 - 3) this.Z = this.R0; } }
     for (const p of list) if (p.bot) botThink(this, p, dt);
+    // Oda canlı dursun: arada bir, elenmiş bir bilgisayar oyuncusu ayrılır, birkaç saniye sonra yeni biri katılır (gerçek odalar gibi)
+    if (this.big && mode === 'island' && playing && !this.noRespawn() && this.humans() > 0) {
+      this.churnT = (this.churnT == null ? rnd(30, 70) : this.churnT) - dt;
+      if (this.churnT <= 0) { this.churnT = rnd(30, 80); const dead = list.filter(p => p.bot && !p.alive && !p.out); if (dead.length) { this.removePlayer(pick(dead).id); this.refillT = rnd(2, 9); } }
+      if (this.refillT != null && (this.refillT -= dt) <= 0) { this.refillT = null; this.balanceBots(); }
+    }
     const E = this.egg, B = this.bl;
 
     // hareket
@@ -1034,18 +1057,23 @@ function slBot(room, p) {
     // kendinden kısa birinin önünü kesmeye çalış
     for (const o of room.players.values()) {
       if (o === p || !o.alive || o.len > p.len || (room.team && o.tm === p.tm)) continue;
+      if (o.rk && Math.random() < 0.85) continue;   // yeni oyuncuya göz yum
       const d = Math.hypot(o.x - p.x, o.z - p.z);
-      if (d < 5 && Math.random() < 0.5) { target = [o.x + Math.cos(o.h) * 3, o.z + Math.sin(o.h) * 3]; p.hunt = d < 3.5; break; }
+      if (d < 5 && Math.random() < 0.5 * (p.sk || 1)) { target = [o.x + Math.cos(o.h) * 3, o.z + Math.sin(o.h) * 3]; p.hunt = d < 3.5; break; }
     }
   }
   if (!target) target = [Math.cos(p.h + 0.4) * R * 0.4, Math.sin(p.h + 0.4) * R * 0.4];
   const ta = Math.atan2(target[1] - p.z, target[0] - p.x);
   let best = p.h, bs = -1e9;
+  // acemi botlar daha az ileriyi görür ve ara sıra dalgınlaşır (insan gibi hata yapar)
+  const sk = p.sk || 1, LOOK = sk > 0.75 ? [0.8, 1.6, 2.6, 3.8] : sk > 0.5 ? [0.8, 1.6, 2.6] : [0.8, 1.7];
+  if (sk < 1 && Math.random() < (1 - sk) * 0.025 && Math.hypot(p.x, p.z) < R - 6) { p.daze = rnd(0.3, 0.8); }
+  if (p.daze > 0) { p.daze -= 0.12; p.in.x = Math.cos(p.h + rnd(-0.3, 0.3)); p.in.z = Math.sin(p.h + rnd(-0.3, 0.3)); p.in.b = false; return; }
   for (let k = 0; k < 16; k++) {
     const a = p.h + (k / 16) * Math.PI * 2;
     let sc = Math.cos(wrapA(a - ta)) * 2 - Math.abs(wrapA(a - p.h)) * 0.35;
     if (threat) sc -= Math.cos(wrapA(a - Math.atan2(threat.o.z - p.z, threat.o.x - p.x))) * 2.5;
-    for (const d of [0.8, 1.6, 2.6, 3.8]) {
+    for (const d of LOOK) {
       const qx = p.x + Math.cos(a) * d, qz = p.z + Math.sin(a) * d;
       if (Math.hypot(qx, qz) > R - 1) sc -= 9 / d;
       for (const o of obs) { const dx = o[0] - qx, dz = o[1] - qz; if (dx * dx + dz * dz < o[2] * o[2]) { sc -= 12 / d; break; } }
@@ -1063,7 +1091,7 @@ function botThink(room, p, dt) {
   p.think = (p.think || 0) - dt;
   if (p.think > 0) return;
   p.think = rnd(0.15, 0.35);
-  if (room.mode === 'island') { p.think = rnd(0.08, 0.16); return slBot(room, p); }
+  if (room.mode === 'island') { p.think = rnd(0.08, 0.16) + (1 - (p.sk || 1)) * 0.2; return slBot(room, p); }
   const d0 = Math.hypot(p.x, p.z), mode = room.mode;
   let tx = 0, tz = 0, done = false;
   const toward = (x, z) => { tx = x - p.x; tz = z - p.z; done = true; };
@@ -1151,6 +1179,9 @@ function newPlayer(o, ws, bot = false) {
     char: CHARS.includes(o.char) ? o.char : 'pof',
     in: { x: 0, z: 0, pof: false, b: false }, en: 1, ko: 0, falls: 0, score: 0,
     prof: bot ? null : readProf(o.tok),
+    // sk: bilgisayar oyuncusunun ustalığı (0.4 acemi … 1 usta). Herkes aynı oynamasın, bazıları hata yapsın.
+    // rk: ilk maçlarını oynayan yeni oyuncu; botlar onun önünü kesmeye pek çalışmaz (ilk maç keyifli geçsin)
+    sk: bot ? (Math.random() < 0.3 ? rnd(0.35, 0.6) : rnd(0.6, 1)) : 1, rk: !bot && Number(o.rk) < 2,
   };
 }
 // aynı oyunu (aynı mod + aynı mini oyun listesi) seçenler aynı odada buluşur
@@ -1245,6 +1276,7 @@ const FIREBASE_WEB = {
 const server = http.createServer((req, res) => {
   const url = decodeURIComponent((req.url || '/').split('?')[0]);
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
+  if (analytics.handle(req, res, url, new URLSearchParams((req.url || '').split('?')[1] || ''))) return;   // oyuncu analitiği: /ev ve /panel
   if (url === '/stats') {
     // şu an kaç gerçek kişi oynuyor (ana ekran ve oyun seçme ekranı için)
     const c = { arena: 0, timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount(), race: race.humanCount() };
