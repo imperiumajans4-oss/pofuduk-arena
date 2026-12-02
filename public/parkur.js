@@ -262,7 +262,7 @@ function flash(big, sm = '', ms = 1600){ $('#flash b').textContent = big; $('#fl
 function feed(s){ const d = document.createElement('div'); d.textContent = s; $('#feed').prepend(d); setTimeout(() => d.remove(), 3000); while ($('#feed').children.length > 3) $('#feed').lastChild.remove(); }
 function setProgMarks(){ $('#prog').querySelectorAll('.cp').forEach(e => e.remove()); for (const c of T.cps.slice(1)){ const e = document.createElement('span'); e.className = 'cp'; e.style.left = (c / T.L * 100) + '%'; $('#prog').appendChild(e); } }
 $('#quit').onclick = () => (window.PofQuit ? PofQuit.ask(goMenu) : goMenu());
-function goMenu(){ try { if (ws) { ws.onclose = null; ws.close(); } } catch {} location.href = '/'; }
+function goMenu(){ try { if (ws) { ws.onclose = null; ws.close(); } } catch {} location.href = './index.html'; }
 
 /* ---------------- kontroller ---------------- */
 const inp = { x: 0, z: 0, j: false }, keys = new Set();
@@ -301,7 +301,7 @@ function connect(){
   ws.onclose = () => { flash(t('lost'), '', 99999); setTimeout(goMenu, 2500); };
 }
 function onMsg(m){
-  if (m.t === 'welcome'){ myId = m.id; buildTrack(m.T); setProgMarks(); setPhase(m.phase, m.time); return; }
+  if (m.t === 'welcome'){ if (!myId && window.Track){ Track.ev('ms', { k: 'race' }); Track.where = () => $('#end').classList.contains('hidden') ? 'parkur' : 'end'; } myId = m.id; buildTrack(m.T); setProgMarks(); setPhase(m.phase, m.time); return; }
   if (m.t === 'track'){ buildTrack(m.T); setProgMarks(); return; }
   if (m.t === 'roster'){
     const ids = new Set(m.list.map(p => p.id));
@@ -342,6 +342,7 @@ function showEnd(res){
   $('#ek').textContent = t('endK'); $('#et').textContent = t('endT');
   $('#res').innerHTML = res.slice(0, 12).map(r => { const pl = players.get(r.id); return `<div class="${r.id === myId ? 'me' : ''}"><b>${r.rank}</b><span class="d" style="background:${pl ? pl.info.color : '#888'}"></span>${esc(r.id === myId ? t('you') : r.name)}<em>${r.fin ? r.tm.toFixed(1) + ' sn' : t('dnf')}</em></div>`; }).join('');
   const mine = res.find(r => r.id === myId);
+  if (window.Track){ Track.ev('me', { k: 'race', r: mine ? mine.rank : 0, n: res.length }); Track.flush(); }
   if (mine){ const n = mine.stars || 1; pofSet('stars', (pofGet('stars', 0) | 0) + n); $('#earn').textContent = t('earn', { n }); }
   $('#end').classList.remove('hidden');
   const until = performance.now() + 12000;

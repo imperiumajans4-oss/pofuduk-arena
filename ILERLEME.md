@@ -258,3 +258,17 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - Tüm dosya yolları göreli yapıldı; oyun başka bir sitede açılınca Render sunucusuna bağlanır (public/quit.js → POF_SRV).
 - `bash tools/portal-build.sh` → dist/pofuduk-arena-web.zip (CrazyGames'e yüklenecek dosya).
 - Menü sadeleşti: mini oyunlar, Pati Savaşı ve 100 kişilik oda gizli (kodları duruyor).
+
+## 2026-12-02 · Tutması için: dolu odalar, ilk 30 saniye, oyuncu paneli
+- **Odalar hep canlı:** bilgisayar oyuncularının 100'den fazla doğal ismi var (TR + dünya, bazen sayılı ya da küçük harfli: "Efe27", "luna", "xKurtx", "Pof482"). Her birinin ustalığı farklı: bazıları acemi, geç tepki verir, ara sıra dalgınlaşıp hata yapar; bazıları usta. Büyük odalarda arada bir elenen biri odadan ayrılır, birkaç saniye sonra yeni biri gelir.
+- Sıralama tablosundaki 🤖 işareti ve "N gerçek" yazıları kalktı. Ana menüde "Şu an arenada N oyuncu".
+- **Yeni oyuncuya göz yumma:** ilk 2 maçında botlar onun önünü kesmeye pek çalışmaz.
+- **İlk açılış:** hiç maç oynamamış oyuncu sadece Pof'u ve büyük OYNA düğmesini görür ("3 dakikalık maç · hemen başlar"). Tek dokunuşla Arena maçına girer. Günlük ödül penceresi ilk maçtan sonra çıkar. Menünün geri kalanı ilk maçtan sonra açılır.
+- **Öğretici:** ilk maçta 5 adım (yön ver → yem ye → Turbo → yetenek → önünü kes). Her adım oyuncu onu yapınca yeşil olup geçer (yapmazsa birkaç saniyede kendi geçer). Turbo ve yetenek adımında ilgili düğme parlar. İlk maçta "reklam izle, geri dön" teklifi çıkmaz.
+- **Oyuncu paneli:** `/panel` (Türkçe). Oyuncu, oturum, oturum süresi, maç sayısı, maça giren oran, ilk maça kadar geçen süre, 2. maça devam, ertesi gün dönen, nerede çıktılar, hangi oyun, reklam/ödül sayıları, öğretici, platform, dil, oyunda görülen hatalar. Oyun `public/track.js` ile olayları `/ev` adresine yollar; sunucu `analytics.js` ile toplar ve `data/analytics.json`'a yazar. Kişisel bilgi yok. `PANEL_KEY` ortam değişkeni konursa panel `?k=ANAHTAR` ister.
+- Telefonda: sağdaki sıralama tablosu artık ekrandan taşmıyor; oda çipi kısaldı. Menüdeki sohbet/dans düğmeleri ödül kartının üstüne binmiyor.
+- Sekme arka plana geçince ses durur; ok tuşları ve boşluk sayfayı (oyun sitesini) kaydırmaz; zayıf telefonlar düşük grafikle başlar.
+- "Oyundan çık" ve Parkur'dan dönüş artık her sitede doğru sayfaya gider (CrazyGames'te sitenin ana sayfasına atmıyordu).
+
+## 2026-12-02 · Süreli modu gizlendi
+- ibrahim: Süreli, Arena'nın uzun hali gibiydi. Menüden kalktı (HIDE_GAMES'e 'timed' eklendi, kodu duruyor). Eskiden Süreli seçmiş olanlar otomatik Arena'ya geçer.
