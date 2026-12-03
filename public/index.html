@@ -3077,7 +3077,7 @@ Ads.ready.then(() => {
     if ((o || pa) && !location.search) return location.replace(location.pathname + (o ? '?oda=' + encodeURIComponent(o) + '&go=1' : '?parti=' + encodeURIComponent(pa))); } catch {}
   try { window.CrazyGames.SDK.game.loadingStop(); } catch {}
   // oyun açıkken davetle gelen: aynı odaya / partiye geç
-  try { window.CrazyGames.SDK.game.addJoinRoomListener(p => { if (p && (p.oda || p.parti)) location.replace(location.pathname + (p.oda ? '?oda=' + encodeURIComponent(p.oda) + '&go=1' : '?parti=' + encodeURIComponent(p.parti))); }); } catch {}
+  try { window.CrazyGames.SDK.game.addJoinRoomListener(p => { if (!p || (!p.oda && !p.parti)) return; const pt = Social.party(); if ((p.oda && (p.oda === roomCode || new URLSearchParams(location.search).get('oda') === p.oda)) || (p.parti && pt && pt.code === p.parti)) return; try { const lj = +sessionStorage.getItem('pof-cgjoin') || 0; if (Date.now() - lj < 15000) return; sessionStorage.setItem('pof-cgjoin', String(Date.now())); } catch {} location.replace(location.pathname + (p.oda ? '?oda=' + encodeURIComponent(p.oda) + '&go=1' : '?parti=' + encodeURIComponent(p.parti))); }); } catch {}
   // 'Arkadaşlarla oyna' ile gelen: hemen bir parti kur, davet edilebilir olsun
   try { if (window.CrazyGames.SDK.game.isInstantMultiplayer && !/[?&](oda|parti)=/.test(location.search) && !Social.inParty()) Social.invite(); } catch {}
   document.documentElement.classList.add('portal');   // portalda: gerçek parayla satış, promosyon kodu, Google girişi ve dış bağlantılar gizli
