@@ -14,6 +14,7 @@ cp $T/build/three.module.js "$OUT/vendor/three/build/"
 cp $T/examples/jsm/loaders/GLTFLoader.js "$OUT/vendor/three/examples/jsm/loaders/"
 cp $T/examples/jsm/libs/meshopt_decoder.module.js "$OUT/vendor/three/examples/jsm/libs/"
 cp $T/examples/jsm/utils/BufferGeometryUtils.js "$OUT/vendor/three/examples/jsm/utils/"
+python3 tools/portal-fonts.py "$OUT"
 # kontrol: kök adresle başlayan yol kalmasın
 if grep -nE "[\"'(]/(vendor|img|models|quit|pof|rig|parkur|terrain)" "$OUT"/*.html "$OUT"/*.js | grep -v fb.js; then echo "HATA: mutlak yol var"; exit 1; fi
 rm -f dist/pofuduk-arena-web.zip; (cd "$OUT" && zip -qr ../pofuduk-arena-web.zip .)

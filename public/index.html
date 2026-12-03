@@ -1786,7 +1786,7 @@ const Acct = (() => {
     try { cfg = (await (await fetch(POF_SRV + '/config')).json()).firebase; } catch {}
     show();
     // modül önceden yüklensin: tıklayınca açılır pencere hemen açılmalı (yoksa tarayıcı engeller)
-    if (cfg) setTimeout(() => boot().catch(() => {}), store.get('acct', false) ? 0 : 2500);
+    if (cfg && !window.POF_PORTAL) setTimeout(() => boot().catch(() => {}), store.get('acct', false) ? 0 : 2500);
   }
   addEventListener('visibilitychange', () => { if (document.visibilityState === 'hidden') push(false); });
   return { init, login, logout, push, email, forgot, setPw };
