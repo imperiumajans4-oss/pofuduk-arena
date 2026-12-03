@@ -1682,10 +1682,8 @@ Object.assign(PRICE.h, { beanie: 8, cat: 10, bunny: 10, bow: 6, party: 8, chef: 
 Object.assign(PRICE.e, { heart: 10, glasses: 8, sparkle: 12, dizzy: 6 });
 Object.assign(PRICE.s, { candy: 25, chrome: 35, neon: 45, galaxy: 60 });
 let stars = store.get('stars', 0);
-// Test hediyesi: gizli linkle açılınca bu cihaza bir kez 1000 ⭐ eklenir (yıldızlar zaten sadece bu cihazda tutulur)
-{ const q = new URLSearchParams(location.search);
-  if (!window.POF_PORTAL && q.get('hediye') === 'pk7q2m' && !store.get('gift-pk7q2m', false)){ stars += 1000; store.set('stars', stars); store.set('gift-pk7q2m', true); setTimeout(() => toast('+1000 ⭐'), 800); }
-  if (q.has('hediye')) history.replaceState(null, '', location.pathname); }
+// (Eski test hediyesi linki 2026-12-03'te kaldırıldı: herkese açık depoda durduğu için bedava yıldız kapısı oluyordu)
+if (new URLSearchParams(location.search).has('hediye')) history.replaceState(null, '', location.pathname);
 const owned = new Set(store.get('owned', []));
 // Geliştirici hesabı: gizli kodla açılır, her şeyi deneyebilmek için bütün kilitleri kaldırır (hesapla buluta da kaydolur)
 const DEV = !!store.get('dev', false);

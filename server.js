@@ -1163,9 +1163,22 @@ function botThink(room, p, dt) {
 /* ------------------------------------------------------------------ */
 /* Oyuncu ve bağlantı                                                   */
 /* ------------------------------------------------------------------ */
+// Kaba kelime filtresi (isim + sohbet; TR + EN; harf oyunlarına karşı sadeleştirerek bakar)
+const BAD = ['amk', 'aq', 'amq', 'amcik', 'amına', 'amina', 'orospu', 'orsp', 'piç', 'pic', 'sik', 'sikerim', 'siktir', 'yarrak', 'yarak', 'göt', 'got', 'gavat', 'kahpe', 'pezevenk', 'ibne', 'puşt', 'pust', 'mal', 'salak', 'gerizekalı', 'aptal', 'oç', 'oc', 'ananı', 'anani', 'bok',
+  'fuck', 'fck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'asshole', 'bastard', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'retard'];
+const fold = w => w.toLocaleLowerCase('tr').replace(/[0@]/g, 'o').replace(/1|!/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5|\$/g, 's').replace(/7/g, 't').replace(/(.)\1+/g, '$1');
+const BADF = new Set(BAD.map(fold));
+const BADL = [...BADF].filter(b => b.length >= 4);
+function maskBad(txt) {
+  return txt.split(' ').map(w => { const f = fold(w.replace(/[^\p{L}\p{N}@$!]/gu, '')); return f && (BADF.has(f) || BADL.some(b => f.startsWith(b))) ? '✿'.repeat(Math.min(5, w.length)) : w; }).join(' ');
+}
+// Sohbette link paylaşılamaz (çocukları dışarıdaki sitelere yönlendirmeye karşı)
+const LINK = /(https?:\/\/|www\.|\b[a-z0-9-]{2,}\.(com|net|org|io|gg|me|ru|xyz|tk|ly|co|tr|app|link|site|online|shop|club)\b|discord|t\.me\/)/i;
 function cleanName(s) {
-  s = String(s || '').replace(/[\u0000-\u001f<>]/g, '').trim().slice(0, 14);
-  return s || 'Pof';
+  // HTML işaretleri, görünmez/yön değiştiren karakterler ve kaba kelimeler isimden atılır
+  s = String(s || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff<>"'`&]/g, '').replace(/\s+/g, ' ').trim().slice(0, 14);
+  if (!s) return 'Pof';
+  return maskBad(s).trim() || 'Pof';
 }
 function newPlayer(o, ws, bot = false) {
   return {
@@ -1273,10 +1286,23 @@ const FIREBASE_WEB = {
   appId: "1:469745721385:web:084b408e7682e4d553bc38",
   measurementId: "G-QQVZBEKNK8"
 };
+// Güvenlik başlıkları: tarayıcıya "dosya türünü tahmin etme, kamerayı/mikrofonu isteme, sadece https kullan" der.
+// Oyun CrazyGames gibi portallarda çerçeve içinde açıldığı için çerçeveye koymayı yasaklamıyoruz.
+const SEC_HEADERS = {
+  'X-Content-Type-Options': 'nosniff',
+  'Referrer-Policy': 'strict-origin-when-cross-origin',
+  'Permissions-Policy': 'camera=(), microphone=(), geolocation=(), payment=(), usb=()',
+  'Strict-Transport-Security': 'max-age=15552000',
+  'Content-Security-Policy': "object-src 'none'; base-uri 'self'",
+  'Cross-Origin-Opener-Policy': 'same-origin-allow-popups',
+};
+const ipOf = req => String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
 const server = http.createServer((req, res) => {
-  const url = decodeURIComponent((req.url || '/').split('?')[0]);
+  for (const k in SEC_HEADERS) res.setHeader(k, SEC_HEADERS[k]);
+  let url; try { url = decodeURIComponent((req.url || '/').split('?')[0]); } catch { res.writeHead(400); return res.end(); }
+  if (url.includes('\0')) { res.writeHead(400); return res.end(); }
   if (url === '/health') { res.writeHead(200); return res.end('ok'); }
-  if (analytics.handle(req, res, url, new URLSearchParams((req.url || '').split('?')[1] || ''))) return;   // oyuncu analitiği: /ev ve /panel
+  if (analytics.handle(req, res, url, new URLSearchParams((req.url || '').split('?')[1] || ''), ipOf(req), { token: !!process.env.TOKEN_SECRET, panel: !!process.env.PANEL_KEY, promo: !!process.env.PROMO_CODES })) return;   // oyuncu analitiği: /ev ve /panel
   if (url === '/stats') {
     // şu an kaç gerçek kişi oynuyor (ana ekran ve oyun seçme ekranı için)
     const c = { arena: 0, timed: 0, endless: 0, online: 0, mini: 0, war: war.humanCount(), race: race.humanCount() };
@@ -1298,7 +1324,7 @@ const server = http.createServer((req, res) => {
     req.on('data', d => { body += d; if (body.length > 300) req.destroy(); });
     req.on('end', () => {
       let code = ''; try { code = JSON.parse(body).code; } catch {}
-      const ip = String(req.headers['x-forwarded-for'] || req.socket.remoteAddress || '').split(',')[0].trim();
+      const ip = ipOf(req);
       res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' });
       res.end(JSON.stringify(checkPromo(code, ip)));
     });
@@ -1325,20 +1351,17 @@ const WATCH = new Map();   // pid -> Set(ws) : bu oyuncuyu arkadaş listesinde t
 const cleanLook = l => l && typeof l === 'object' ? { color: COLORS.includes(l.color) ? l.color : '#ff6b8b', char: CHARS.includes(l.char) ? l.char : 'pof',
   hat: HATS.includes(l.hat) ? l.hat : 'none', eyes: EYES.includes(l.eyes) ? l.eyes : 'round', skin: SKINS.includes(l.skin) ? l.skin : 'fur', ride: RIDES.includes(l.ride) ? l.ride : 'none' } : null;
 // Parti sohbeti: kısa mesaj, hız sınırı, basit küfür filtresi (TR + EN; harf oyunlarına karşı sadeleştirerek bakar)
-const BAD = ['amk', 'aq', 'amq', 'amcik', 'amına', 'amina', 'orospu', 'orsp', 'piç', 'pic', 'sik', 'sikerim', 'siktir', 'yarrak', 'yarak', 'göt', 'got', 'gavat', 'kahpe', 'pezevenk', 'ibne', 'puşt', 'pust', 'mal', 'salak', 'gerizekalı', 'aptal', 'oç', 'oc', 'ananı', 'anani', 'bok',
-  'fuck', 'fck', 'shit', 'bitch', 'cunt', 'dick', 'pussy', 'asshole', 'bastard', 'slut', 'whore', 'nigger', 'nigga', 'faggot', 'retard'];
-const fold = w => w.toLocaleLowerCase('tr').replace(/[0@]/g, 'o').replace(/1|!/g, 'i').replace(/3/g, 'e').replace(/4/g, 'a').replace(/5|\$/g, 's').replace(/7/g, 't').replace(/(.)\1+/g, '$1');
-const BADF = new Set(BAD.map(fold));
 function cleanChat(txt) {
-  return String(txt || '').replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120)
-    .split(' ').map(w => { const f = fold(w.replace(/[^\p{L}\p{N}@$!]/gu, '')); return BADF.has(f) || [...BADF].some(b => b.length >= 4 && f.startsWith(b)) ? '✿'.repeat(Math.min(5, w.length)) : w; }).join(' ');
+  const s = String(txt || '').replace(/[\u0000-\u001f\u007f-\u009f\u200b-\u200f\u202a-\u202e\u2060-\u206f\ufeff<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, 120);
+  return maskBad(s.split(' ').map(w => LINK.test(w) ? '🔗' : w).join(' '));
 }
 const presOf = pid => { const e = PRES.get(pid); return e && e.socks.size ? { pid, on: 1, name: e.name, room: e.room || null } : { pid, on: 0 }; };
 const tellWatchers = pid => { const w = WATCH.get(pid); if (!w) return; const msg = JSON.stringify({ t: 'fu', ...presOf(pid) }); for (const x of w) if (x.readyState === 1) x.send(msg); };
 function presMsg(ws, st, m) {
+  if (typeof m.t !== 'string') return;
   if (m.t === 'hi' && !st.pid) {
     const key = String(m.key || ''); if (!/^[A-Za-z0-9]{16,40}$/.test(key)) return;
-    st.pid = pidOf(key); st.name = String(m.name || 'Pof').slice(0, 14);
+    st.pid = pidOf(key); st.name = cleanName(m.name);
     let e = PRES.get(st.pid); if (!e) PRES.set(st.pid, e = { socks: new Set(), name: st.name, room: null });
     e.socks.add(ws); e.name = st.name; e.look = cleanLook(m.look);
     const g = PGONE.get(st.pid); if (g) { clearTimeout(g); PGONE.delete(st.pid); }
@@ -1348,7 +1371,7 @@ function presMsg(ws, st, m) {
   } else if (!st.pid) return;
   else if (m.t === 'fr') presWatch(ws, st, m.fr);
   else if (m.t[0] === 'p' && m.t.length <= 5) partyMsg(ws, st, m);
-  else if (m.t === 'at') { const e = PRES.get(st.pid); if (e){ e.room = /^[A-Z]{4}$/.test(m.room || '') ? m.room : null; if (m.name) e.name = String(m.name).slice(0, 14); if (m.look) e.look = cleanLook(m.look); tellWatchers(st.pid); const pt = e.party && PARTIES.get(e.party); if (pt) partyState(pt); } }
+  else if (m.t === 'at') { const e = PRES.get(st.pid); if (e){ e.room = /^[A-Z]{4}$/.test(m.room || '') ? m.room : null; if (m.name) e.name = cleanName(m.name); if (m.look) e.look = cleanLook(m.look); tellWatchers(st.pid); const pt = e.party && PARTIES.get(e.party); if (pt) partyState(pt); } }
   else if (m.t === 'add' && /^[A-Z2-9]{6}$/.test(m.pid || '') && m.pid !== st.pid) {
     const e = PRES.get(m.pid); ws.send(JSON.stringify({ t: 'added', ...presOf(m.pid) }));
     if (e) for (const x of e.socks) x.send(JSON.stringify({ t: 'addedyou', pid: st.pid, name: (PRES.get(st.pid) || {}).name || st.name }));
@@ -1378,6 +1401,7 @@ function partyLeave(pid, quiet) {
   partyState(pt);
 }
 function partyGo(pt, m) {
+  if (rooms.size >= ROOMS_MAX) return;
   const n = pt.members.length; let code, war = false;
   if (m.game === 'war') { code = war_.createPrivate(); war = true; }
   else {
@@ -1408,6 +1432,7 @@ function partyMsg(ws, st, m) {
     const pt = e.party && PARTIES.get(e.party); if (!pt) return;
     const now = Date.now(); st.pms = (st.pms || []).filter(x => now - x < 10000); if (st.pms.length >= 5) { ws.send(JSON.stringify({ t: 'pmslow' })); return; } st.pms.push(now);
     const txt = cleanChat(m.txt); if (!txt) return;
+    if (txt === st.lastPm && now - (st.lastPmAt || 0) < 8000) return; st.lastPm = txt; st.lastPmAt = now;
     const msg = { t: 'pm', pid: st.pid, name: e.name, txt, ts: now }; (pt.log = pt.log || []).push(msg); if (pt.log.length > 30) pt.log.shift(); partySend(pt, msg);
   }
   else if (m.t === 'pdn') {   // ana menüde dans: partideki herkes görür
@@ -1439,18 +1464,26 @@ function presClose(ws, st) {
   }
   tellWatchers(st.pid);
 }
-wss.on('connection', ws => {
-  let me = null, room = null, msgs = 0, warS = null, pres = null;
-  const rate = setInterval(() => { msgs = 0; }, 1000);
+// Aynı internet adresinden en fazla bu kadar açık bağlantı (mobil hatlarda birçok kişi aynı adresi paylaşır, o yüzden cömert)
+const IP_MAX = +process.env.IP_MAX || 60, ipConns = new Map();
+const ROOMS_MAX = +process.env.ROOMS_MAX || 400;   // sunucuyu boş odalarla doldurmaya karşı üst sınır
+wss.on('connection', (ws, req) => {
+  const ip = ipOf(req), nIp = (ipConns.get(ip) || 0) + 1;
+  if (nIp > IP_MAX) { ws.close(1008, 'too many'); return; }
+  ipConns.set(ip, nIp);
+  let me = null, room = null, msgs = 0, warS = null, pres = null, flood = 0;
+  const rate = setInterval(() => { if (msgs > 80 && ++flood >= 5) ws.terminate(); else if (msgs <= 80) flood = 0; msgs = 0; }, 1000);
   ws.on('message', raw => {
-    if (++msgs > 80) return; // saniyede 80'den fazla mesajı yok say
+    if (++msgs > 80) return; // saniyede 80'den fazla mesajı yok say (5 sn üst üste aşan bağlantı kapatılır)
     let m; try { m = JSON.parse(raw); } catch { return; }
+    if (!m || typeof m !== 'object' || typeof m.t !== 'string') return;
     if (warS) return warS.onMessage(m);
     if (pres || (m.t === 'hi' && !me)) { if (!pres) pres = {}; return presMsg(ws, pres, m); }
     if (m.t === 'join' && !me && m.game === 'war') { warS = war.attach(ws, m); return; }
     if (m.t === 'join' && !me && m.game === 'race') { warS = race.attach(ws, m); return; }
     if (m.t === 'join' && !me) {
       let code = String(m.room || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 4);
+      if (m.create && rooms.size >= ROOMS_MAX) { ws.send(JSON.stringify({ t: 'err', e: 'full' })); return; }
       if (m.create) {
         // yeniden bağlanma: sunucu yeniden başladıysa özel oda aynı kodla yeniden kurulur (davet linkleri bozulmasın)
         const want = String(m.want || '').toUpperCase(); const c = /^[A-Z]{4}$/.test(want) && !rooms.has(want) ? want : makeCode();
@@ -1483,6 +1516,7 @@ wss.on('connection', ws => {
   });
   ws.on('close', () => {
     clearInterval(rate);
+    { const n = (ipConns.get(ip) || 1) - 1; if (n > 0) ipConns.set(ip, n); else ipConns.delete(ip); }
     if (warS) { warS.onClose(); return; }
     if (pres) { presClose(ws, pres); return; }
     if (me && room) {
