@@ -3014,9 +3014,11 @@ const Ads = (() => {
   let cg = null;   // CrazyGames SDK hazırsa
   const ready = new Promise(res => {
     if (!window.POF_PORTAL && !/[?&]cgtest/.test(location.search)) return res();
+    const go = async () => { try { await window.CrazyGames.SDK.init(); if (window.CrazyGames.SDK.environment !== 'disabled') cg = window.CrazyGames.SDK; } catch {} res(); };
+    setTimeout(res, 6000);
+    if (window.CrazyGames && window.CrazyGames.SDK) return go();   // portal paketinde SDK <head>'in en başında yüklü (CrazyGames kontrolü bunu istiyor)
     const sc = document.createElement('script'); sc.src = 'https://sdk.crazygames.com/crazygames-sdk-v3.js';
-    sc.onload = async () => { try { await window.CrazyGames.SDK.init(); if (window.CrazyGames.SDK.environment !== 'disabled') cg = window.CrazyGames.SDK; } catch {} res(); };
-    sc.onerror = () => res(); document.head.appendChild(sc); setTimeout(res, 6000);
+    sc.onload = go; sc.onerror = () => res(); document.head.appendChild(sc);
   });
   const pause = on => { window.__adOn = on; try { if (actx) on ? actx.suspend() : actx.resume(); } catch {} };
   const demo = cb => {
