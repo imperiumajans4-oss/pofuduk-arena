@@ -279,3 +279,13 @@ Plan: https://claude.ai/artifact/7cY1rb64gpXAb7DqiQ7jLq (tek ana oyun önerisi: 
 - Küçük dikey ekranlarda logo alt yazısı gizli, kartlar sıkılaştı.
 - Dolap'ta renk seçiciler ayar düğmesi (aç/kapa) gibi görünüyor ve kilit etiketleri üst üste biniyordu: düzeldi.
 - Dar telefonlarda Arkadaşlar başlığı küçüldü, oyun içi oda çipinde ses düğmesi gizli (Ayarlar'da var).
+
+## 2026-12-03 · Güvenlik ve hile koruması
+- Sunucu zaten otoriter: telefon sadece yön/turbo/Pof! tuşu yollar; konum, hız, çarpışma, puan, kupa sunucuda hesaplanır. Kupa sunucunun imzaladığı bilette (TOKEN_SECRET).
+- İsimler: HTML işaretleri, görünmez/yön değiştiren karakterler ve kaba kelimeler temizlenir (oyun, parti ve arkadaş listesi).
+- Parti sohbeti: link paylaşımı engellendi (🔗), aynı mesajı art arda yollama engellendi; kaba kelime filtresi ortak `maskBad`.
+- WebSocket: bozuk mesajlar yok sayılır; aynı adresten en fazla 60 bağlantı (IP_MAX); 5 sn üst üste saniyede 80+ mesaj yollayan kapatılır; en fazla 400 oda (ROOMS_MAX).
+- HTTP: güvenlik başlıkları (nosniff, HSTS, Referrer/Permissions-Policy, CSP object-src/base-uri; çerçeve yasağı yok çünkü portallar iframe kullanır), bozuk adres 400.
+- Analitik (/ev): adres başına dakikada 120 paket, kimlik biçimi kontrolü, günlük olay adı sayısına üst sınır. Panel anahtarı sabit zamanlı karşılaştırılıyor; panelin altında "Güvenlik ayarları" kutusu TOKEN_SECRET / PANEL_KEY / PROMO_CODES tanımlı mı gösterir.
+- Herkese açık `?hediye=` test linki (1000 ⭐) kaldırıldı; test için geliştirici kodu kullanılıyor.
+- npm audit: 0 açık.

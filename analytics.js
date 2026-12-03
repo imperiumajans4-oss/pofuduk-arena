@@ -9,7 +9,9 @@ const path = require('path');
 const DIR = process.env.DATA_DIR || path.join(__dirname, 'data');
 const FILE = path.join(DIR, 'analytics.json');
 const KEEP_DAYS = 30, MAX_SES = 20000;
-const EVN = /^[a-z0-9_]{1,16}$/;
+const EVN = /^[a-z0-9_]{1,16}$/, ID = /^[A-Za-z0-9_-]{4,24}$/;
+const KEYS_MAX = 300;   // bir günde en fazla bu kadar farklı olay/oyun adı (sahte veriyle şişirmeye karşı)
+const bump = (o, k) => { if (o[k] != null || Object.keys(o).length < KEYS_MAX) o[k] = (o[k] || 0) + 1; };
 
 let DB = { days: {}, seen: {} };   // days[gün] = { ses: { sid: kayıt }, ev: {ad: sayı}, kinds: {}, err: {} } · seen[aid] = [gün, ...]
 try { DB = JSON.parse(fs.readFileSync(FILE, 'utf8')); DB.days = DB.days || {}; DB.seen = DB.seen || {}; } catch {}
@@ -35,7 +37,7 @@ process.on('SIGTERM', () => { save(); process.exit(0); });
 // Bir paket olay: { a, s, p, l, n, c, e: [[ad, ms, veri], ...] }
 function ingest(b) {
   if (!b || typeof b !== 'object' || !Array.isArray(b.e)) return;
-  const a = clip(b.a, 24), sid = clip(b.s, 24); if (!a || !sid) return;
+  const a = clip(b.a, 24), sid = clip(b.s, 24); if (!ID.test(a) || !ID.test(sid)) return;
   const now = Date.now(), dk = dayOf(now), D = day(dk);
   let r = D.ses[sid];
   if (!r) {
@@ -49,12 +51,12 @@ function ingest(b) {
     const name = String(it[0] || ''), ms = +it[1] || 0, d = it[2] && typeof it[2] === 'object' ? it[2] : {};
     if (!EVN.test(name)) continue;
     if (ms > (r.dm || 0) && ms < 6 * 3600e3) r.dm = ms;
-    D.ev[name] = (D.ev[name] || 0) + 1;
-    if (name === 'ms') { r.m++; if (r.mf == null) r.mf = Math.max(0, ms); const k = clip(d.k, 12); D.kinds[k] = (D.kinds[k] || 0) + 1; }
-    else if (name === 'me') { r.me++; const k = 'end_' + clip(d.k, 12); D.kinds[k] = (D.kinds[k] || 0) + 1; if (d.r === 1) D.ev.win = (D.ev.win || 0) + 1; }
+    bump(D.ev, name);
+    if (name === 'ms') { r.m++; if (r.mf == null) r.mf = Math.max(0, ms); bump(D.kinds, clip(d.k, 12)); }
+    else if (name === 'me') { r.me++; bump(D.kinds, 'end_' + clip(d.k, 12)); if (d.r === 1) bump(D.ev, 'win'); }
     else if (name === 'quit') r.q++;
     else if (name === 'err') { const m = clip(d.m, 140); if (Object.keys(D.err).length < 200 || D.err[m]) D.err[m] = (D.err[m] || 0) + 1; }
-    else if (name === 'ad' || name === 'tut') { const k = name + '_' + clip(d.t, 10) + (d.ok === false ? '_no' : ''); D.ev[k] = (D.ev[k] || 0) + 1; }
+    else if (name === 'ad' || name === 'tut') bump(D.ev, name + '_' + clip(d.t, 10) + (d.ok === false ? '_no' : ''));
   }
   dirty = true;
 }
@@ -163,9 +165,24 @@ table{width:100%;border-collapse:collapse;font-size:14px;font-variant-numeric:ta
 </body></html>`;
 }
 
-function handle(req, res, url, q) {
+// Aynı adresten dakikada en fazla 120 paket (oyun normalde dakikada birkaç tane yollar)
+const evHits = new Map();
+setInterval(() => evHits.clear(), 60000).unref();
+const safeEq = (a, b) => { a = Buffer.from(String(a)); b = Buffer.from(String(b)); return a.length === b.length && require('crypto').timingSafeEqual(a, b); };
+function secBox(sec) {
+  if (!sec) return '';
+  const row = (ok, t, fix) => `<div class="bar" style="grid-template-columns:22px 1fr"><span>${ok ? '✅' : '⚪'}</span><span>${t}${ok ? '' : ` <small class="muted">· ${fix}</small>`}</span></div>`;
+  return `<h2>Güvenlik ayarları</h2><div class="box">
+${row(sec.token, 'Kupa imza anahtarı (TOKEN_SECRET)', "Render → Environment'a uzun rastgele bir değerle ekle")}
+${row(sec.panel, 'Panel şifresi (PANEL_KEY)', 'Eklersen bu sayfa sadece ?k=ŞİFRE ile açılır')}
+${row(sec.promo, 'Promosyon kodları (PROMO_CODES)', 'İsteğe bağlı')}
+</div>`;
+}
+function handle(req, res, url, q, ip, sec) {
   if (url === '/ev' && req.method === 'OPTIONS') { res.writeHead(204, { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'POST', 'Access-Control-Allow-Headers': 'Content-Type' }); res.end(); return true; }
   if (url === '/ev' && req.method === 'POST') {
+    const n = (evHits.get(ip) || 0) + 1; evHits.set(ip, n);
+    if (n > 120) { req.resume(); res.writeHead(429, { 'Access-Control-Allow-Origin': '*' }); res.end(); return true; }
     let body = '';
     req.on('data', d => { body += d; if (body.length > 16000) req.destroy(); });
     req.on('end', () => { try { ingest(JSON.parse(body)); } catch {} res.writeHead(204, { 'Access-Control-Allow-Origin': '*' }); res.end(); });
@@ -173,9 +190,9 @@ function handle(req, res, url, q) {
   }
   if (url === '/panel' || url === '/panel.json') {
     const key = process.env.PANEL_KEY;
-    if (key && q.get('k') !== key) { res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Anahtar gerekli: /panel?k=...'); return true; }
+    if (key && !safeEq(q.get('k') || '', key)) { res.writeHead(401, { 'Content-Type': 'text/plain; charset=utf-8' }); res.end('Anahtar gerekli: /panel?k=...'); return true; }
     if (url === '/panel.json') { const S = summary([dayOf()]); res.writeHead(200, { 'Content-Type': 'application/json', 'Cache-Control': 'no-store' }); res.end(JSON.stringify(S)); return true; }
-    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); res.end(panelHtml(q)); return true;
+    res.writeHead(200, { 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'no-store', 'X-Robots-Tag': 'noindex' }); res.end(panelHtml(q).replace('</body>', secBox(sec) + '</body>')); return true;
   }
   return false;
 }
