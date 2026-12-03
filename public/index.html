@@ -2286,7 +2286,7 @@ const Social = (() => {
     else if (m.t === 'party'){ const was = party; party = m.code ? m : null; if (m.kicked) toast(t('pKicked')); else if (!party && was) toast(t('pLeft'));
       if (party && !was){ if (wantShare){ wantShare = false; setTimeout(share, 80); } else toast(t(party.leader === pid ? 'pMade' : 'pIn')); try { sessionStorage.setItem('pof-party', party.code); } catch {} }
       if (!party) try { sessionStorage.removeItem('pof-party'); } catch {}
-      renderParty(); PartyLobby.sync(party, pid); if (party && party.leader === pid && !party.sel && gsel !== 'zen') send({ t: 'psel', g: gsel }); renderGcard(); if (!party) Chat.reset([]); }
+      renderParty(); PartyLobby.sync(party, pid); if (party) cgRoom({ roomId: 'P' + party.code, isJoinable: party.members.length < 10, inviteParams: { parti: party.code } }); else if (!inGame) cgRoom(null); if (party && party.leader === pid && !party.sel && gsel !== 'zen') send({ t: 'psel', g: gsel }); renderGcard(); if (!party) Chat.reset([]); }
     else if (m.t === 'pdn'){ if (m.pid !== pid) PartyLobby.dance(m.pid, m.d); }
     else if (m.t === 'pm'){ Chat.add(m, true); }
     else if (m.t === 'pmlog'){ Chat.reset(m.list); }
@@ -2377,6 +2377,7 @@ function onMsg(m, slow){
       $('#roomchip').onclick = e => { if (e.target.id === 'mute' || e.target.id === 'quitbtn') return; audio(); showInvite(u); };
       if (opts0.create && !opts0.want) setTimeout(() => showInvite(u), 400);
       Social.at(roomCode);
+      cgRoom({ roomId: roomCode, isJoinable: true, inviteParams: { oda: roomCode } });
     }
     snaps.length = 0; resetTiles(); music.on = true; finalOn = m.phase === 'play' && m.time >= 0 && m.time <= 20; music.fast = finalOn;
     mode = m.mode || 'island'; hostId = m.host ?? null; roomPick = m.pick || 'mix'; roomKind = m.kind || 'mini'; arenaR0 = arenaR = m.R0 || R_START; updateHostUi(); arVariety(m);
@@ -3064,6 +3065,8 @@ const Revive = (() => {
   }
   return { offer, hide };
 })();
+// CrazyGames oda bilgisi: oyuncunun arkadaşları CrazyGames'in kendi listesinden 'katıl' diyebilsin
+function cgRoom(o){ if (!Ads.portal) return; try { const G = window.CrazyGames.SDK.game; if (o) G.updateRoom(o); else G.leftRoom(); } catch {} }
 function inviteUrl(p){
   if (Ads.portal){ try { return window.CrazyGames.SDK.game.inviteLink(p); } catch {} }
   return location.origin + location.pathname + '?' + new URLSearchParams(p).toString();
@@ -3073,6 +3076,10 @@ Ads.ready.then(() => {
   try { const G = window.CrazyGames.SDK.game, o = G.getInviteParam('oda'), pa = G.getInviteParam('parti');
     if ((o || pa) && !location.search) return location.replace(location.pathname + (o ? '?oda=' + encodeURIComponent(o) + '&go=1' : '?parti=' + encodeURIComponent(pa))); } catch {}
   try { window.CrazyGames.SDK.game.loadingStop(); } catch {}
+  // oyun açıkken davetle gelen: aynı odaya / partiye geç
+  try { window.CrazyGames.SDK.game.addJoinRoomListener(p => { if (p && (p.oda || p.parti)) location.replace(location.pathname + (p.oda ? '?oda=' + encodeURIComponent(p.oda) + '&go=1' : '?parti=' + encodeURIComponent(p.parti))); }); } catch {}
+  // 'Arkadaşlarla oyna' ile gelen: hemen bir parti kur, davet edilebilir olsun
+  try { if (window.CrazyGames.SDK.game.isInstantMultiplayer && !/[?&](oda|parti)=/.test(location.search) && !Social.inParty()) Social.invite(); } catch {}
   document.documentElement.classList.add('portal');   // portalda: gerçek parayla satış, promosyon kodu, Google girişi ve dış bağlantılar gizli
   try { const S = window.CrazyGames.SDK.game; cgMute = !!(S.settings && S.settings.muteAudio); setVolumes();
     S.addSettingsChangeListener(st => { cgMute = !!(st && st.muteAudio); setVolumes(); }); } catch {}
