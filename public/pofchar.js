@@ -188,10 +188,10 @@ const furFS = `
     if (r < vH * .92 || d > (1.0 - vH) * .62 + .1) discard;
     vec3 n = normalize(vN);
     vec3 L = normalize(vec3(.4, .9, .5));
-    float dif = max(dot(n, L), 0.0) * .6 + .5;
+    float dif = max(dot(n, L), 0.0) * .5 + .62;
     vec3 V = normalize(cameraPosition - vW);
     float rim = pow(1.0 - max(dot(n, V), 0.0), 2.5) * .45 * vH;
-    vec3 base = col * (.72 + .4 * vH);                   // dipte koyu, uçta açık (yumuşak gölge)
+    vec3 base = col * (.86 + .28 * vH);                   // dipte koyu, uçta açık (yumuşak gölge)
     vec3 o = base * dif + rim * mix(col, vec3(1.0), .6) + emi * emiI;
     gl_FragColor = vec4(o, 1.0);
     #include <colorspace_fragment>

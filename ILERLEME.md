@@ -1,5 +1,12 @@
 # İlerleme notu (yarım kalırsa buradan devam)
 
+## 2026-12-09 CrazyGames kalite turu (red: "genel kalite beklentileri karşılamıyor")
+- 5 adanın olgun temalı zemini koyulaştırıldı, kontrast arttı (WM paleti); yemler 8 renkte, içten parlayan boncuk + yerde ışık halkası.
+- Kamera ~%10 yakın; ada üstündeki düğmeler (emoji, taç oku, öğretici kutusu) birbirine binmiyor; herkese açık odada oda kodu gizli.
+- Art arda yemede yükselen ses, renkli yeme efekti; ilk 2 maçını oynayan oyuncu (rk) kayaya çarpınca patlamaz, seker (server.js).
+- Ana menü: yeni logo (altın geçişli yazı), güneş parlaması azaltıldı, ilk açılışta isim etiketi gizli. Tüy dipleri daha aydınlık.
+- Yerel deneme: WD_TEST=0..4 ile adanın görünümü sabitlenir.
+
 ## Pati Savaşı (dal: pati-savasi) — onaylı plan (2026-11-27)
 Ada Savaşı'nın yerine geçti. Klasik sıra tabanlı 2D topçu oyunu mantığı, isim/çizim/harita bize ait.
 - Dosyalar: public/savas.html (istemci), war.js (sunucu), public/terrain.js (sunucu+istemci ortak arazi üretimi), public/models/*.glb (ibrahim'in 6 hayvanı, meshopt ile sıkıştırılmış).
