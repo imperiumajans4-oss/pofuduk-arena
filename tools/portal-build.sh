@@ -15,6 +15,9 @@ cp $T/examples/jsm/loaders/GLTFLoader.js "$OUT/vendor/three/examples/jsm/loaders
 cp $T/examples/jsm/libs/meshopt_decoder.module.js "$OUT/vendor/three/examples/jsm/libs/"
 cp $T/examples/jsm/utils/BufferGeometryUtils.js "$OUT/vendor/three/examples/jsm/utils/"
 python3 tools/portal-fonts.py "$OUT"
+# CrazyGames SDK'sı her şeyden önce yüklensin: QA aracı SDK'dan önce istenen dosyaları "Missing resource" sayıyor
+sed -i 's#<meta charset="utf-8">#<meta charset="utf-8">\n<script src="https://sdk.crazygames.com/crazygames-sdk-v3.js"></script>#' "$OUT/index.html"
+grep -q 'crazygames-sdk-v3.js"></script>' "$OUT/index.html" || { echo "HATA: SDK etiketi eklenemedi"; exit 1; }
 # kontrol: kök adresle başlayan yol kalmasın
 if grep -nE "[\"'(]/(vendor|img|models|quit|pof|rig|parkur|terrain)" "$OUT"/*.html "$OUT"/*.js | grep -v fb.js; then echo "HATA: mutlak yol var"; exit 1; fi
 rm -f dist/pofuduk-arena-web.zip; (cd "$OUT" && zip -qr ../pofuduk-arena-web.zip .)

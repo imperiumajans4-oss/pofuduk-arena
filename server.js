@@ -196,7 +196,7 @@ class Room {
       // arena biraz daha sıkı: karşılaşma çok, boş dolaşma az
       this.R0 = this.R = Math.round(this.R0 * 0.8);
       this.lay = pick(AR_LAYOUTS.filter(l => l !== this.lay)); this.rocks = makeRocks(this.lay, this.R0);
-      this.wd = (Math.random() * 1000) | 0;
+      this.wd = process.env.WD_TEST ? +process.env.WD_TEST : (Math.random() * 1000) | 0;   // WD_TEST: sadece yerel denemede ada görünümünü sabitler
       const evs = process.env.AR_EVS ? process.env.AR_EVS.split(',') : [...AR_EVENTS].sort(() => Math.random() - 0.5).slice(0, 3);
       this.aev = { list: evs, at: AR_EV_AT.map(f => f * this.cfg.TIME + rnd(-4, 4)), i: 0 };
     }
@@ -670,7 +670,7 @@ class Room {
         let rk = null; for (const r of this.rocks) if (Math.hypot(p.x - r[0], p.z - r[1]) < r[2] + pr * 0.55) { rk = r; break; }
         if (rk) {
           const dx = p.x - rk[0], dz = p.z - rk[1], d = Math.hypot(dx, dz) || 1;
-          if (!playing || p.spawnT > 0 || p.safeT > 0 || this.useShield(p, events)) {
+          if (!playing || p.spawnT > 0 || p.safeT > 0 || p.rk || this.useShield(p, events)) {   // rk: ilk 2 maçını oynayan yeni oyuncu kayadan seker, patlamaz
             // korunuyorsa kayadan dışarı itilir, kayayı teğet geçecek yöne döner
             p.x = rk[0] + dx / d * (rk[2] + pr * 0.6 + 0.05); p.z = rk[1] + dz / d * (rk[2] + pr * 0.6 + 0.05);
             if (Math.cos(p.h) * dx + Math.sin(p.h) * dz < 0) { const a = Math.atan2(dz, dx); p.h = p.ta = wrapA(a + (wrapA(p.h - a) > 0 ? Math.PI / 2 : -Math.PI / 2)); }
